@@ -109,3 +109,26 @@ button { border:none; border-radius:10px; padding:10px 16px; font-size:.88rem; f
 #compass { width:100%; height:auto; display:block; }
 #ring { transition:transform .15s linear; }
 #compass.ok #kaaba rect { stroke:#3fb6a8; fill:#12343a; } #compass.ok polygon { fill:#3fb6a8; }
+
+/* Tema claro; el oscuro (arriba) se usa si el teléfono tiene activado el modo oscuro */
+@media (prefers-color-scheme: light) {
+  :root { --bg:#f4f6fb; --bg2:#ffffff; --card:#ffffff; --card2:#e9eef7; --line:rgba(20,40,70,.13); --text:#17243a; --muted:#586a85; --gold:#9a6a10; --gold2:#815708; --teal:#0f7a6e; }
+  .hero, #onb { background:linear-gradient(180deg,#cfe0f7 0%,#e6eefb 60%,#f4f6fb 100%); }
+  .hero::before { filter:invert(1); }
+  input[type=text], input[type=number], select { color-scheme:light; }
+  .secondary:hover, #results-list li:hover { background:#dde6f5; }
+  .bar { background:rgba(20,40,70,.12); }
+  .primary { background:#e0b45c; color:#2a1d05; }
+  .sw input[type=checkbox] { background:#b9c5d8; } .sw input[type=checkbox]:checked { background:var(--teal); }
+  .prow.minor { background:transparent; }
+  .prow.now { background:#fff1cf; border-color:#c8962f; box-shadow:0 0 0 1px #c8962f inset,0 8px 20px rgba(80,60,10,.15); }
+  .prow.now .tm, .prow.now .nm b { color:#17243a; }
+  .cal button.eid { background:#fff1cf; } .cal button.sel { background:#d6e4fb; }
+  .warn { background:#fff6df; border-color:#d9b45a; }
+  .tabs { background:rgba(255,255,255,.95); }
+  #compass circle[r="92"] { fill:#fff; stroke:rgba(20,40,70,.2); } #compass circle[r="70"] { stroke:rgba(20,40,70,.12); }
+  #compass circle[r="5"] { fill:#17243a; } #ring line:not(#kaaba line) { stroke:#586a85; }
+  .prow.past { opacity:.65; }
+  .brand svg circle:first-child { fill:#c8962f; } .brand svg circle:last-child { fill:#d3e2f8; }
+  #compass text:not([fill="#ff6b5e"]) { fill:var(--muted); }
+}
