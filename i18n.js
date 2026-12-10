@@ -2,6 +2,7 @@
 window.I18N = {
   es: {
     _name: 'Español',
+    snd_adhan: 'Athan (voz)', voice: 'Voz del athan', voice_missing: 'falta el archivo', voice_custom: 'Mi archivo de audio…', pick_file: 'Elegir archivo de audio', file_loaded: 'Archivo cargado: {n}', play: 'Escuchar', stop: 'Detener', voice_note: 'Las grabaciones se colocan en la carpeta audio/ (ver audio/LEEME.md). Con «Mi archivo de audio» puedes usar cualquier athan de tu móvil. En Fajr se usa la versión «-fajr» si existe.',
     tab_qibla: 'Qibla', qibla_dir: 'Dirección de la Qibla', compass_enable: 'Activar brújula', compass_unsupported: 'Este dispositivo no tiene brújula. La Qibla está a {n}° desde el norte.', compass_denied: 'Permiso de brújula denegado.', compass_aligned: '✓ Estás mirando hacia la Qibla', compass_turn: 'Gira hasta que la Kaaba quede arriba', compass_dist: 'Distancia a la Kaaba: {n} km', compass_note: 'Mantén el móvil plano y lejos de metales e imanes. Si la aguja se ve inestable, mueve el móvil en forma de 8 para calibrar.', choose_lang: 'Elige tu idioma', choose_city: 'Elige tu ciudad', welcome_sub: 'Horarios de oración en cualquier lugar del mundo',
     search_ph: 'Ciudad (Lyon, Logroño, Casablanca…)', search: 'Buscar', my_location: 'Mi ubicación', searching: 'Buscando…',
     no_results: 'Sin resultados.', search_fail: 'No se pudo buscar (sin conexión).', geo_fail: 'No se pudo obtener la ubicación.',
@@ -31,6 +32,7 @@ window.I18N = {
   },
   fr: {
     _name: 'Français',
+    snd_adhan: 'Athan (voix)', voice: 'Voix de l\'athan', voice_missing: 'fichier manquant', voice_custom: 'Mon fichier audio…', pick_file: 'Choisir un fichier audio', file_loaded: 'Fichier chargé : {n}', play: 'Écouter', stop: 'Arrêter', voice_note: 'Les enregistrements se placent dans le dossier audio/ (voir audio/LEEME.md). Avec « Mon fichier audio » vous pouvez utiliser n\'importe quel athan de votre téléphone. Pour le Fajr, la version « -fajr » est utilisée si elle existe.',
     tab_qibla: 'Qibla', qibla_dir: 'Direction de la Qibla', compass_enable: 'Activer la boussole', compass_unsupported: 'Cet appareil n\'a pas de boussole. La Qibla est à {n}° depuis le nord.', compass_denied: 'Autorisation de la boussole refusée.', compass_aligned: '✓ Vous faites face à la Qibla', compass_turn: 'Tournez jusqu\'à ce que la Kaaba soit en haut', compass_dist: 'Distance jusqu\'à la Kaaba : {n} km', compass_note: 'Tenez le téléphone à plat, loin des métaux et des aimants. Si l\'aiguille est instable, faites un mouvement en 8 pour calibrer.', choose_lang: 'Choisissez votre langue', choose_city: 'Choisissez votre ville', welcome_sub: 'Horaires de prière partout dans le monde',
     search_ph: 'Ville (Lyon, Logroño, Casablanca…)', search: 'Chercher', my_location: 'Ma position', searching: 'Recherche…',
     no_results: 'Aucun résultat.', search_fail: 'Recherche impossible (hors connexion).', geo_fail: 'Impossible d\'obtenir la position.',
@@ -60,6 +62,7 @@ window.I18N = {
   },
   en: {
     _name: 'English',
+    snd_adhan: 'Athan (voice)', voice: 'Athan voice', voice_missing: 'file missing', voice_custom: 'My audio file…', pick_file: 'Choose an audio file', file_loaded: 'File loaded: {n}', play: 'Listen', stop: 'Stop', voice_note: 'Recordings go in the audio/ folder (see audio/LEEME.md). With “My audio file” you can use any athan from your phone. For Fajr the “-fajr” version is used if it exists.',
     tab_qibla: 'Qibla', qibla_dir: 'Qibla direction', compass_enable: 'Enable compass', compass_unsupported: 'This device has no compass. The Qibla is {n}° from north.', compass_denied: 'Compass permission denied.', compass_aligned: '✓ You are facing the Qibla', compass_turn: 'Turn until the Kaaba is at the top', compass_dist: 'Distance to the Kaaba: {n} km', compass_note: 'Hold the phone flat and away from metal and magnets. If the needle is unstable, move the phone in a figure 8 to calibrate.', choose_lang: 'Choose your language', choose_city: 'Choose your city', welcome_sub: 'Prayer times anywhere in the world',
     search_ph: 'City (Lyon, Logroño, Casablanca…)', search: 'Search', my_location: 'My location', searching: 'Searching…',
     no_results: 'No results.', search_fail: 'Search failed (offline).', geo_fail: 'Could not get your location.',
@@ -89,6 +92,7 @@ window.I18N = {
   },
   ar: {
     _name: 'العربية',
+    snd_adhan: 'الأذان (صوت)', voice: 'صوت الأذان', voice_missing: 'الملف غير موجود', voice_custom: 'ملفي الصوتي…', pick_file: 'اختر ملفًا صوتيًا', file_loaded: 'تم تحميل الملف: {n}', play: 'استماع', stop: 'إيقاف', voice_note: 'توضع التسجيلات في مجلد audio/ (انظر audio/LEEME.md). ومع «ملفي الصوتي» يمكنك استعمال أي أذان من هاتفك. وللفجر تُستعمل نسخة «-fajr» إن وُجدت.',
     tab_qibla: 'القبلة', qibla_dir: 'اتجاه القبلة', compass_enable: 'تفعيل البوصلة', compass_unsupported: 'لا توجد بوصلة في هذا الجهاز. القبلة على {n}° من الشمال.', compass_denied: 'تم رفض إذن البوصلة.', compass_aligned: '✓ أنت تواجه القبلة', compass_turn: 'أدر الجهاز حتى تصبح الكعبة في الأعلى', compass_dist: 'المسافة إلى الكعبة: {n} كم', compass_note: 'أمسك الهاتف أفقيًا وبعيدًا عن المعادن والمغانط. إذا كانت الإبرة غير مستقرة فحرّك الهاتف على شكل 8 للمعايرة.', choose_lang: 'اختر لغتك', choose_city: 'اختر مدينتك', welcome_sub: 'مواقيت الصلاة في أي مكان في العالم',
     search_ph: 'المدينة (ليون، لوغرونيو، الدار البيضاء…)', search: 'بحث', my_location: 'موقعي', searching: 'جارٍ البحث…',
     no_results: 'لا نتائج.', search_fail: 'تعذّر البحث (لا اتصال).', geo_fail: 'تعذّر تحديد الموقع.',

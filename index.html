@@ -163,7 +163,13 @@
     <div class="card">
       <label class="f" for="s-remind" data-i="remind_before"></label><select id="s-remind"></select>
       <label class="f" for="s-sound" data-i="sound"></label>
-      <select id="s-sound"><option value="chime" data-i="snd_chime"></option><option value="none" data-i="snd_silent"></option></select>
+      <select id="s-sound"><option value="chime" data-i="snd_chime"></option><option value="adhan" data-i="snd_adhan"></option><option value="none" data-i="snd_silent"></option></select>
+      <div id="voice-box" class="hidden">
+        <label class="f" for="s-voice" data-i="voice"></label><select id="s-voice"></select>
+        <div id="custom-box" class="hidden" style="margin-top:8px"><input type="file" id="s-file" accept="audio/*" class="hidden"><button class="secondary" id="btnFile" data-i="pick_file"></button><div class="meta" id="file-name" style="margin-top:4px"></div></div>
+        <div class="row2" style="margin-top:8px"><button class="secondary" id="btnVoice" data-i="play"></button></div>
+        <div class="hint" data-i="voice_note"></div>
+      </div>
       <label class="f" for="s-vol" data-i="volume"></label><input id="s-vol" type="range" min="10" max="100" step="5">
       <div class="sw" style="margin-top:8px"><span data-i="vibrate"></span><input type="checkbox" id="s-vib"></div>
       <button class="secondary" id="btnTest" style="width:100%;margin-top:10px" data-i="test"></button>

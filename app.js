@@ -6,7 +6,7 @@
 
   // ---------- Estado ----------
   var DEF = { lang: null, place: null, method: 'mwl', asr: 'standard', highlats: 'angle', imsakMin: '', cfajr: 18, cisha: 17, cishamin: 0,
-    adj: {}, hijri: 0, fmt: '24', notif: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, remind: 0, sound: 'chime', vol: 70, vib: true };
+    adj: {}, hijri: 0, fmt: '24', notif: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, remind: 0, sound: 'chime', voice: 'alafasy', vol: 70, vib: true };
   var S = (function () {
     var s = {}; try { s = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) {}
     for (var k in DEF) if (s[k] === undefined) s[k] = DEF[k];
@@ -30,7 +30,7 @@
     document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
     document.querySelectorAll('[data-i]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i')); });
     document.querySelectorAll('[data-ph]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-ph')); });
-    buildSelects(); buildLists();
+    buildSelects(); buildLists(); buildVoices();
   }
 
   // ---------- Zona horaria y cálculo ----------
@@ -289,7 +289,7 @@
   }
   bind('s-fmt', 'fmt'); bind('s-hijri', 'hijri', Number); bind('s-method', 'method'); bind('s-asr', 'asr'); bind('s-hl', 'highlats');
   bind('s-cfajr', 'cfajr'); bind('s-cisha', 'cisha'); bind('s-cishamin', 'cishamin'); bind('s-imsak', 'imsakMin');
-  bind('s-remind', 'remind', Number); bind('s-sound', 'sound'); bind('s-vol', 'vol', Number);
+  bind('s-remind', 'remind', Number); bind('s-sound', 'sound'); $('s-sound').addEventListener('change', function () { buildVoices(); }); bind('s-vol', 'vol', Number);
   $('s-vib').addEventListener('change', function () { S.vib = this.checked; save(); });
   $('s-lang').addEventListener('change', function () { S.lang = this.value; save(); applyLang(); renderAll(); });
   $('btnChangeCity').addEventListener('click', function () { showOnb('city'); });
@@ -308,8 +308,8 @@
     try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {}
   }
   document.addEventListener('pointerdown', ensureAudio, { once: true });
-  function chime() {
-    if (S.sound === 'none') return; ensureAudio(); if (!actx) return;
+  function chime(force) {
+    if (S.sound === 'none' && !force) return; ensureAudio(); if (!actx) return;
     var vol = Math.max(0.05, S.vol / 100) * 0.35, t0 = actx.currentTime + 0.02;
     [[523.25, 0], [659.25, .35], [783.99, .7], [1046.5, 1.1]].forEach(function (n) {
       var o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = n[0];
@@ -317,15 +317,72 @@
       o.connect(g); g.connect(actx.destination); o.start(t0 + n[1]); o.stop(t0 + n[1] + 1.7);
     });
   }
-  function fire(title, body, tag) {
-    chime(); if (S.vib && navigator.vibrate) navigator.vibrate([250, 120, 250]);
+  var MAIN = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  function fire(title, body, tag, key) {
+    if (S.sound === 'adhan' && key && MAIN.indexOf(key) >= 0) playAdhan(key); else chime(); if (S.vib && navigator.vibrate) navigator.vibrate([250, 120, 250]);
     if ('Notification' in window && Notification.permission === 'granted') {
       var opts = { body: body, icon: 'icon-192.png', tag: tag };
       if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(function (reg) { reg.showNotification(title, opts); }).catch(function () { new Notification(title, opts); });
       else new Notification(title, opts);
     }
   }
-  $('btnTest').addEventListener('click', function () { ensureAudio(); fire(t('test_title'), S.place ? S.place.name : '', 'athan-test'); });
+  $('btnTest').addEventListener('click', function () { ensureAudio(); fire(t('test_title'), S.place ? S.place.name : '', 'athan-test', 'dhuhr'); });
+
+
+  // ---------- Voces del athan ----------
+  var VOICES = [
+    ['alafasy', 'Mishary Alafasy', 'مشاري العفاسي'], ['makkah', 'Makkah · Ali Mulla', 'مكة المكرمة · علي ملا'], ['madinah', 'Madinah · Essam Bukhari', 'المدينة المنورة · عصام بخاري'],
+    ['aqsa', 'Al-Aqsa · Jerusalem', 'المسجد الأقصى'], ['abdulbasit', 'Abdul Basit Abdus Samad', 'عبد الباسط عبد الصمد'], ['zahrani', 'Mansour Az-Zahrani', 'منصور الزهراني'],
+    ['qatami', 'Nasser Al-Qatami', 'ناصر القطامي'], ['ozcan', 'Hafiz Mustafa Özcan', 'حافظ مصطفى أوزجان'], ['rifat', 'Muhammad Rifat', 'محمد رفعت']
+  ];
+  var avail = {}, curAudio = null, customUrl = null;
+  function voiceLabel(v) { return (loc() === 'ar' ? v[2] : v[1]) + (avail[v[0]] === false ? ' — ' + t('voice_missing') : ''); }
+  function buildVoices() {
+    var sel = $('s-voice'); sel.textContent = '';
+    VOICES.forEach(function (v) { var o = document.createElement('option'); o.value = v[0]; o.textContent = voiceLabel(v); sel.appendChild(o); });
+    var c = document.createElement('option'); c.value = 'custom'; c.textContent = t('voice_custom'); sel.appendChild(c);
+    sel.value = S.voice || 'alafasy';
+    $('voice-box').classList.toggle('hidden', S.sound !== 'adhan');
+    $('custom-box').classList.toggle('hidden', S.voice !== 'custom');
+  }
+  function probeVoices() {
+    if (location.protocol.indexOf('http') !== 0) return;
+    VOICES.forEach(function (v) {
+      fetch('audio/' + v[0] + '.mp3', { method: 'HEAD' }).then(function (r) { avail[v[0]] = r.ok; buildVoices(); }).catch(function () { avail[v[0]] = false; });
+    });
+  }
+  // archivo propio guardado en IndexedDB
+  function idb(mode, fn) {
+    return new Promise(function (res, rej) {
+      var rq = indexedDB.open('athan', 1);
+      rq.onupgradeneeded = function () { rq.result.createObjectStore('f'); };
+      rq.onerror = function () { rej(rq.error); };
+      rq.onsuccess = function () { var tx = rq.result.transaction('f', mode), out = fn(tx.objectStore('f')); tx.oncomplete = function () { res(out && out.result); }; tx.onerror = function () { rej(tx.error); }; };
+    });
+  }
+  function loadCustom() {
+    return idb('readonly', function (st) { return st.get('custom'); }).then(function (f) {
+      if (f && f.blob) { customUrl = URL.createObjectURL(f.blob); $('file-name').textContent = t('file_loaded', { n: f.name }); }
+    }).catch(function () {});
+  }
+  $('btnFile').addEventListener('click', function () { $('s-file').click(); });
+  $('s-file').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    idb('readwrite', function (st) { st.put({ name: f.name, blob: f }, 'custom'); }).then(loadCustom);
+  });
+  function stopAdhan() { if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; } $('btnVoice').textContent = t('play'); }
+  function playAdhan(key) {
+    stopAdhan();
+    var srcs = [];
+    if (S.voice === 'custom') { if (customUrl) srcs.push(customUrl); }
+    else { if (key === 'fajr') srcs.push('audio/' + S.voice + '-fajr.mp3'); srcs.push('audio/' + S.voice + '.mp3'); }
+    var a = new Audio(); a.volume = Math.max(0.05, S.vol / 100); curAudio = a;
+    var i = 0, next = function () { if (i < srcs.length) { a.src = srcs[i++]; a.play().catch(next); } else { curAudio = null; $('btnVoice').textContent = t('play'); chime(true); } };
+    a.addEventListener('error', next); a.addEventListener('ended', stopAdhan);
+    next(); $('btnVoice').textContent = t('stop');
+  }
+  $('btnVoice').addEventListener('click', function () { if (curAudio) stopAdhan(); else { ensureAudio(); playAdhan('dhuhr'); } });
+  $('s-voice').addEventListener('change', function () { S.voice = this.value; save(); $('custom-box').classList.toggle('hidden', S.voice !== 'custom'); stopAdhan(); });
 
   function checkAlerts() {
     if (!S.place) return;
@@ -338,7 +395,7 @@
       var T = r.v[k];
       function due(at, id, title) {
         var late = (n.h - at) * 3600;
-        if (late >= 0 && late <= 90 && !fired.k[id]) { fired.k[id] = 1; changed = true; fire(title, S.place.name, id); }
+        if (late >= 0 && late <= 90 && !fired.k[id]) { fired.k[id] = 1; changed = true; fire(title, S.place.name, id, id === k ? k : null); }
       }
       if (S.remind > 0) due(T - S.remind / 60, 'r-' + k, t('remind_title', { p: t(k), n: S.remind }));
       due(T, k, t(k) + ' · ' + fmt(T));
@@ -412,7 +469,7 @@
 
   // ---------- Arranque ----------
   function renderAll() { if (!S.place) return; renderHome(); renderTimes(); renderSettings(); drawCompass(); }
-  applyLang();
+  applyLang(); probeVoices(); loadCustom();
   if (!S.lang) showOnb('lang'); else if (!S.place) showOnb('city'); else renderAll();
   renderSettings();
   setInterval(function () { renderHome(); if (ds(placeNow()) !== ds(viewDay || placeNow())) {} checkAlerts(); }, 5000);
