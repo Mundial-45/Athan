@@ -1,5 +1,5 @@
-const CACHE = 'athan-v6';
-const FILES = ['./', 'index.html', 'prayer-times.js?v=6', 'style.css?v=6', 'i18n.js?v=6', 'adhkar.js?v=6', 'app.js?v=6', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'athan-v7';
+const FILES = ['./', 'index.html', 'prayer-times.js?v=7', 'style.css?v=7', 'i18n.js?v=7', 'adhkar.js?v=7', 'app.js?v=7', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

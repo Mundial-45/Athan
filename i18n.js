@@ -24,11 +24,11 @@ window.I18N = {
     i_about: 'Sobre Athan', i_about_txt: 'Athan calcula los horarios de oración en cualquier lugar del mundo con las mismas fórmulas astronómicas que usan las calculadoras de las mezquitas. No se conecta a MAWAQIT.',
     i_calc: 'Cómo se calcula', i_calc_1: 'Salida y puesta del Sol según las series de NOAA (verificadas, diferencia de unos 3 segundos).', i_calc_2: 'Maghrib = puesta del Sol + 1 minuto de margen.',
     i_calc_3: 'Imsak = Fajr menos 20 / 15 / 10 / 5 minutos según el ángulo de Fajr (12° / 14° / 15° / 18°); para otros ángulos, el más cercano. Puedes fijar los minutos en Ajustes.',
-    i_calc_4: 'Isha por ángulo, o por minutos tras Maghrib en los métodos que lo definen (p. ej. Umm al-Qura).', i_calc_5: 'La fecha hijri sigue el calendario Umm al-Qura y puede diferir un día del de tu mezquita.',
+    i_calc_4: 'Isha por ángulo, o por minutos tras Maghrib en los métodos que lo definen (p. ej. Umm al-Qura).', i_calc_5: 'La fecha hijri sigue el calendario Umm al-Qura corregido con los avistamientos anunciados por Arabia Saudí (API de AlAdhan; sin conexión, sin corregir). Puede diferir de la de tu mezquita: usa la corrección en Ajustes.',
     i_notices: 'Avisos importantes', i_n1: 'Son horarios orientativos: en caso de duda prevalece el horario de tu mezquita.', i_n2: 'El ángulo de Fajr (12°, 14°, 15°, 18°…) es una cuestión de criterio religioso: pregunta a un erudito o a tu mezquita qué método seguir.',
     i_n3: 'Cerca de los polos o en verano en latitudes altas puede que el Sol no alcance los ángulos; usa la opción de latitudes altas.', i_n4: 'Los zikr y duas mostrados son textos conocidos del Corán y de la Sunna; verifica con un erudito antes de basarte en ellos para una práctica.',
-    i_privacy: 'Privacidad', i_privacy_txt: 'Tus ajustes se guardan solo en este dispositivo. La única consulta externa es la búsqueda de ciudades (Open-Meteo).', i_sources: 'Fuentes', version: 'Versión',
-    src_quran: 'Corán', src_bukhari: 'Bujari', src_muslim: 'Muslim', src_tirmidhi: 'Tirmidhi', src_abudawud: 'Abu Dawud'
+    i_privacy: 'Privacidad', i_privacy_txt: 'Tus ajustes se guardan solo en este dispositivo. Las consultas externas son la búsqueda de ciudades (Open-Meteo) y la fecha hijri (AlAdhan, sin enviar tu ubicación).', i_sources: 'Fuentes', version: 'Versión',
+    src_quran: 'Corán', src_bukhari: 'Bujari', src_muslim: 'Muslim', src_tirmidhi: 'Tirmidhi', src_abudawud: 'Abu Dawud', src_ibnmajah: 'Ibn Maja'
   },
   fr: {
     _name: 'Français',
@@ -54,11 +54,11 @@ window.I18N = {
     i_about: 'À propos d\'Athan', i_about_txt: 'Athan calcule les horaires de prière partout dans le monde avec les mêmes formules astronomiques que les calculateurs des mosquées. Il n\'est pas connecté à MAWAQIT.',
     i_calc: 'Comment c\'est calculé', i_calc_1: 'Lever et coucher du soleil d\'après les séries de NOAA (vérifiées, écart d\'environ 3 secondes).', i_calc_2: 'Maghrib = coucher du soleil + 1 minute de marge.',
     i_calc_3: 'Imsak = Fajr moins 20 / 15 / 10 / 5 minutes selon l\'angle du Fajr (12° / 14° / 15° / 18°) ; pour les autres angles, le plus proche. Vous pouvez fixer les minutes dans Réglages.',
-    i_calc_4: 'Isha par angle, ou en minutes après Maghrib pour les méthodes qui le définissent (ex. Umm al-Qura).', i_calc_5: 'La date hégirienne suit le calendrier Umm al-Qura et peut différer d\'un jour de celle de votre mosquée.',
+    i_calc_4: 'Isha par angle, ou en minutes après Maghrib pour les méthodes qui le définissent (ex. Umm al-Qura).', i_calc_5: 'La date hégirienne suit le calendrier Umm al-Qura corrigé par les observations annoncées par l\'Arabie saoudite (API AlAdhan ; hors connexion, sans correction). Elle peut différer de celle de votre mosquée : utilisez la correction dans Réglages.',
     i_notices: 'Avis importants', i_n1: 'Horaires indicatifs : en cas de doute, l\'horaire de votre mosquée prévaut.', i_n2: 'L\'angle du Fajr (12°, 14°, 15°, 18°…) relève d\'un avis religieux : demandez à un savant ou à votre mosquée quelle méthode suivre.',
     i_n3: 'Près des pôles ou en été aux hautes latitudes, le soleil peut ne pas atteindre les angles ; utilisez l\'option des hautes latitudes.', i_n4: 'Les dhikr et invocations affichés sont des textes connus du Coran et de la Sunna ; vérifiez auprès d\'un savant avant de vous y appuyer pour une pratique.',
-    i_privacy: 'Confidentialité', i_privacy_txt: 'Vos réglages restent sur cet appareil. La seule requête externe est la recherche de villes (Open-Meteo).', i_sources: 'Sources', version: 'Version',
-    src_quran: 'Coran', src_bukhari: 'Boukhari', src_muslim: 'Mouslim', src_tirmidhi: 'Tirmidhi', src_abudawud: 'Abou Dawoud'
+    i_privacy: 'Confidentialité', i_privacy_txt: 'Vos réglages restent sur cet appareil. Les requêtes externes sont la recherche de villes (Open-Meteo) et la date hégirienne (AlAdhan, sans envoyer votre position).', i_sources: 'Sources', version: 'Version',
+    src_quran: 'Coran', src_bukhari: 'Boukhari', src_muslim: 'Mouslim', src_tirmidhi: 'Tirmidhi', src_abudawud: 'Abou Dawoud', src_ibnmajah: 'Ibn Majah'
   },
   en: {
     _name: 'English',
@@ -84,11 +84,11 @@ window.I18N = {
     i_about: 'About Athan', i_about_txt: 'Athan computes prayer times anywhere in the world using the same astronomical formulas as mosque calculators. It is not connected to MAWAQIT.',
     i_calc: 'How it is calculated', i_calc_1: 'Sunrise and sunset from the NOAA series (verified, within about 3 seconds).', i_calc_2: 'Maghrib = sunset + 1 minute safety margin.',
     i_calc_3: 'Imsak = Fajr minus 20 / 15 / 10 / 5 minutes depending on the Fajr angle (12° / 14° / 15° / 18°); nearest angle otherwise. You can fix the minutes in Settings.',
-    i_calc_4: 'Isha by angle, or minutes after Maghrib for methods that define it so (e.g. Umm al-Qura).', i_calc_5: 'The Hijri date follows the Umm al-Qura calendar and may differ by a day from your mosque\'s.',
+    i_calc_4: 'Isha by angle, or minutes after Maghrib for methods that define it so (e.g. Umm al-Qura).', i_calc_5: 'The Hijri date follows the Umm al-Qura calendar corrected with the moon sightings announced by Saudi Arabia (AlAdhan API; uncorrected when offline). It may differ from your mosque\'s: use the correction in Settings.',
     i_notices: 'Important notices', i_n1: 'Times are indicative: if in doubt, your mosque\'s timetable prevails.', i_n2: 'The Fajr angle (12°, 14°, 15°, 18°…) is a matter of religious judgement: ask a scholar or your mosque which method to follow.',
     i_n3: 'Near the poles, or in summer at high latitudes, the sun may not reach the angles; use the high-latitude option.', i_n4: 'The dhikr and duas shown are well-known texts from the Quran and Sunnah; check with a scholar before relying on them for a practice.',
-    i_privacy: 'Privacy', i_privacy_txt: 'Your settings stay on this device. The only external request is the city search (Open-Meteo).', i_sources: 'Sources', version: 'Version',
-    src_quran: 'Quran', src_bukhari: 'Bukhari', src_muslim: 'Muslim', src_tirmidhi: 'Tirmidhi', src_abudawud: 'Abu Dawud'
+    i_privacy: 'Privacy', i_privacy_txt: 'Your settings stay on this device. The external requests are the city search (Open-Meteo) and the Hijri date (AlAdhan, without sending your location).', i_sources: 'Sources', version: 'Version',
+    src_quran: 'Quran', src_bukhari: 'Bukhari', src_muslim: 'Muslim', src_tirmidhi: 'Tirmidhi', src_abudawud: 'Abu Dawud', src_ibnmajah: 'Ibn Majah'
   },
   ar: {
     _name: 'العربية',
@@ -114,11 +114,11 @@ window.I18N = {
     i_about: 'عن أذان', i_about_txt: 'يحسب «أذان» مواقيت الصلاة في أي مكان في العالم بالمعادلات الفلكية نفسها التي تستعملها حاسبات المساجد. وهو غير مرتبط بـ MAWAQIT.',
     i_calc: 'طريقة الحساب', i_calc_1: 'الشروق والغروب وفق سلاسل NOAA (تم التحقق، فرق نحو 3 ثوانٍ).', i_calc_2: 'المغرب = الغروب + دقيقة احتياط.',
     i_calc_3: 'الإمساك = الفجر ناقص 20 / 15 / 10 / 5 دقائق حسب زاوية الفجر (12° / 14° / 15° / 18°)، وللزوايا الأخرى الأقرب. يمكنك تحديد الدقائق من الإعدادات.',
-    i_calc_4: 'العشاء بالزاوية، أو بدقائق بعد المغرب في الطرق التي تحدده كذلك (مثل أم القرى).', i_calc_5: 'التاريخ الهجري وفق تقويم أم القرى وقد يختلف يومًا عن تاريخ مسجدك.',
+    i_calc_4: 'العشاء بالزاوية، أو بدقائق بعد المغرب في الطرق التي تحدده كذلك (مثل أم القرى).', i_calc_5: 'التاريخ الهجري وفق تقويم أم القرى مصحَّحًا برؤية الهلال المعلنة في السعودية (عبر AlAdhan، ودون تصحيح عند انقطاع الاتصال). وقد يختلف عن تاريخ مسجدك: استعمل التصحيح في الإعدادات.',
     i_notices: 'تنبيهات مهمة', i_n1: 'المواقيت استرشادية: عند الشك يُعتمد توقيت مسجدك.', i_n2: 'زاوية الفجر (12°، 14°، 15°، 18°…) مسألة اجتهاد شرعي: اسأل أحد أهل العلم أو مسجدك عن الطريقة المتّبعة.',
     i_n3: 'قرب القطبين أو في الصيف عند خطوط العرض العالية قد لا تبلغ الشمس الزوايا؛ استعمل خيار خطوط العرض العالية.', i_n4: 'الأذكار والأدعية المعروضة نصوص معروفة من القرآن والسنة؛ راجع أهل العلم قبل الاعتماد عليها في عمل.',
-    i_privacy: 'الخصوصية', i_privacy_txt: 'تبقى إعداداتك على هذا الجهاز. الطلب الخارجي الوحيد هو البحث عن المدن (Open-Meteo).', i_sources: 'المصادر', version: 'الإصدار',
-    src_quran: 'القرآن', src_bukhari: 'البخاري', src_muslim: 'مسلم', src_tirmidhi: 'الترمذي', src_abudawud: 'أبو داود'
+    i_privacy: 'الخصوصية', i_privacy_txt: 'تبقى إعداداتك على هذا الجهاز. الطلبات الخارجية هي البحث عن المدن (Open-Meteo) والتاريخ الهجري (AlAdhan، دون إرسال موقعك).', i_sources: 'المصادر', version: 'الإصدار',
+    src_quran: 'القرآن', src_bukhari: 'البخاري', src_muslim: 'مسلم', src_tirmidhi: 'الترمذي', src_abudawud: 'أبو داود', src_ibnmajah: 'ابن ماجه'
   }
 };
 

@@ -82,9 +82,57 @@
     return String(hh).padStart(2, '0') + ':' + mm;
   }
   function fmtDate(o, opts) { return new Intl.DateTimeFormat(loc(), Object.assign({ timeZone: 'UTC' }, opts)).format(new Date(Date.UTC(o.y, o.m - 1, o.d, 12))); }
+  // Fecha hijri con los avistamientos anunciados por Arabia Saudí (API de AlAdhan, método HJCoSA).
+  // Se guarda la diferencia en días con el calendario Umm al-Qura; sin red se usa este último.
+  var HSTORE = 'athan-hijri', hBusy = {};
+  var H = (function () { try { return JSON.parse(localStorage.getItem(HSTORE) || '{}') || {}; } catch (e) { return {}; } })();
+  function uaqParts(date) {
+    var v = {};
+    new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' })
+      .formatToParts(date).forEach(function (p) { v[p.type] = parseInt(p.value, 10); });
+    return v;
+  }
+  function hijriOffsets(rows) {
+    var off = {};
+    rows.forEach(function (r) {
+      var g = r.gregorian.date.split('-'), h = r.hijri; // DD-MM-YYYY
+      var steps = [0, 1, -1, 2, -2];
+      for (var i = 0; i < steps.length; i++) {
+        var p = uaqParts(new Date(Date.UTC(+g[2], +g[1] - 1, +g[0] + steps[i], 12)));
+        if (p.day === +h.day && p.month === +h.month.number) { off[+g[0]] = steps[i]; break; }
+      }
+    });
+    return off;
+  }
+  function hijriMonth(y, m) {
+    var key = y + '-' + m;
+    if (hBusy[key]) return;
+    hBusy[key] = true;
+    fetch('https://api.aladhan.com/v1/gToHCalendar/' + m + '/' + y + '?calendarMethod=HJCoSA')
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) {
+        H[key] = { at: Date.now(), off: hijriOffsets(d.data) };
+        try { localStorage.setItem(HSTORE, JSON.stringify(H)); } catch (e) {}
+        hBusy[key] = false; renderAll();
+      })
+      .catch(function () { setTimeout(function () { hBusy[key] = false; }, 600000); }); // reintentar en 10 min
+  }
+  // Mes actual y siguiente. Se vuelve a pedir cada semana y, a fin o principio de mes hijri, cada 6 horas.
+  function refreshHijri() {
+    if (!S.place) return;
+    var n = placeNow(), day;
+    try { day = uaqParts(new Date(Date.UTC(n.y, n.m - 1, n.d, 12))).day; } catch (e) { return; }
+    var maxAge = (day >= 28 || day <= 2 ? 6 : 7 * 24) * 3600e3;
+    var next = addDays({ y: n.y, m: n.m, d: 1 }, 32);
+    [[n.y, n.m], [next.y, next.m]].forEach(function (ym) {
+      var c = H[ym[0] + '-' + ym[1]];
+      if (!c || Date.now() - c.at > maxAge) hijriMonth(ym[0], ym[1]);
+    });
+  }
   function fmtHijri(o) {
+    var c = H[o.y + '-' + o.m], sight = (c && c.off && c.off[o.d]) || 0;
     try { return new Intl.DateTimeFormat(loc() + '-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-      .format(new Date(Date.UTC(o.y, o.m - 1, o.d + (parseInt(S.hijri, 10) || 0), 12))); } catch (e) { return ''; }
+      .format(new Date(Date.UTC(o.y, o.m - 1, o.d + sight + (parseInt(S.hijri, 10) || 0), 12))); } catch (e) { return ''; }
   }
 
   // ---------- País → método ----------
@@ -204,6 +252,7 @@
     var s = z.src, label;
     if (s[0] === 'q') label = t('src_quran') + ' ' + s[1];
     else label = s.slice(1).map(function (x) { return t('src_' + x); }).join(' · ');
+    if (z.by && z.by[loc()]) label += ' · ' + z.by[loc()];
     $('z-src').textContent = label;
   }
   $('zikr').addEventListener('click', function () { zOff++; renderZikr(true); });
@@ -472,7 +521,8 @@
   applyLang(); probeVoices(); loadCustom();
   if (!S.lang) showOnb('lang'); else if (!S.place) showOnb('city'); else renderAll();
   renderSettings();
-  setInterval(function () { renderHome(); if (ds(placeNow()) !== ds(viewDay || placeNow())) {} checkAlerts(); }, 5000);
+  refreshHijri();
+  setInterval(function () { renderHome(); if (ds(placeNow()) !== ds(viewDay || placeNow())) {} checkAlerts(); refreshHijri(); }, 5000);
   setInterval(function () { if (S.place && $('tab-times').classList.contains('on') && !viewDay) renderTimes(); }, 30000);
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
