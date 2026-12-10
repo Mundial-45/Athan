@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b1424">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -82,6 +82,21 @@
     <div class="hint" id="tzinfo"></div>
     <div class="card warn hidden" id="latwarn" style="margin-top:12px"></div>
     <div class="row2" style="margin-top:12px"><button class="secondary" id="btnToday" data-i="today"></button></div>
+  </div></section>
+
+  <!-- Calendario gregoriano + hijri -->
+  <section class="tab" id="tab-cal"><div class="section">
+    <div class="daynav">
+      <button id="cPrev" aria-label="-">&#8249;</button>
+      <div class="d" id="cLabel"></div>
+      <button id="cNext" aria-label="+">&#8250;</button>
+    </div>
+    <div class="cal" id="cgrid"></div>
+    <div id="cday" class="card"></div>
+    <div class="row2"><button class="secondary" id="cToday" data-i="today"></button></div>
+    <h3 class="sub" data-i="cal_upcoming"></h3>
+    <div id="cnext"></div>
+    <div class="hint" data-i="cal_note"></div>
   </div></section>
 
   <!-- Qibla -->
@@ -191,15 +206,17 @@
 <nav class="tabs"><div class="in">
   <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span data-i="tab_home"></span></button>
   <button data-tab="times"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i="tab_times"></span></button>
+  <button data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i="tab_cal"></span></button>
   <button data-tab="qibla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span data-i="tab_qibla"></span></button>
   <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span data-i="tab_settings"></span></button>
   <button data-tab="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span data-i="tab_info"></span></button>
 </div></nav>
 
-<script src="prayer-times.js?v=8"></script>
-<script src="i18n.js?v=8"></script>
-<script src="i18n-more.js?v=8"></script>
-<script src="adhkar.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="prayer-times.js?v=9"></script>
+<script src="i18n.js?v=9"></script>
+<script src="i18n-more.js?v=9"></script>
+<script src="adhkar.js?v=9"></script>
+<script src="calendar.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

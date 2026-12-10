@@ -66,7 +66,7 @@ button { border:none; border-radius:10px; padding:10px 16px; font-size:.88rem; f
 /* Lista de horarios */
 .daynav { display:flex; align-items:center; justify-content:space-between; margin:16px 0 10px; }
 .daynav button { background:var(--card); border:1px solid var(--line); color:var(--text); width:42px; height:42px; padding:0; font-size:1.2rem; }
-.daynav .d { text-align:center; } .daynav .d b { display:block; font-size:1.05rem; text-transform:capitalize; } .daynav .d span { font-size:.82rem; color:var(--gold2); }
+.daynav .d { text-align:center; } .daynav .d b { display:block; font-size:1.05rem; } .daynav .d b::first-letter, #cday b::first-letter { text-transform:uppercase; } .daynav .d span { font-size:.82rem; color:var(--gold2); }
 .prow { display:grid; grid-template-columns:1fr auto; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px 16px; margin-bottom:8px; }
 .prow .nm { display:flex; flex-direction:column; } .prow .nm b { font-weight:600; font-size:1.02rem; } .prow .nm .ar { color:var(--gold2); font-size:.98rem; opacity:.9; }
 .prow .tm { font-size:1.35rem; font-weight:600; font-variant-numeric:tabular-nums; }
@@ -75,9 +75,23 @@ button { border:none; border-radius:10px; padding:10px 16px; font-size:.88rem; f
 .prow.now { background:linear-gradient(135deg,#24467a,#1b3560); border-color:var(--gold); box-shadow:0 0 0 1px var(--gold) inset,0 8px 24px rgba(0,0,0,.35); opacity:1; }
 .prow.now .tm { font-size:1.55rem; color:#fff; } .prow.now .nm b { color:#fff; }
 
+/* Calendario */
+.cal { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+.cal .dow { text-align:center; font-size:.68rem; color:var(--muted); padding:2px 0; overflow:hidden; white-space:nowrap; }
+.cal button { min-height:50px; padding:4px 0; border-radius:10px; background:var(--card); border:1px solid var(--line); color:var(--text); display:flex; flex-direction:column; align-items:center; gap:1px; font-weight:600; }
+.cal button small { font-size:.66rem; color:var(--gold2); font-weight:500; }
+.cal button i { width:6px; height:6px; border-radius:50%; background:transparent; }
+.cal button.ev i { background:var(--teal); } .cal button.eid { background:#3a2f14; } .cal button.eid i { background:var(--gold); }
+.cal button.today { border:2px solid var(--gold); }
+.cal button.sel { background:#24467a; }
+#cday b { display:block; } #cday span { display:block; color:var(--gold2); font-size:.88rem; } #cday em { display:block; font-style:normal; color:var(--teal); font-weight:600; margin-top:6px; }
+.evrow { display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; text-align:start; background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:14px; padding:11px 14px; margin-bottom:8px; }
+.evrow span { display:block; font-size:.78rem; color:var(--muted); font-weight:500; } .evrow em { font-style:normal; color:var(--teal); font-size:.8rem; flex:none; }
+.evrow.eid { border-color:var(--gold); }
+
 /* Pestañas */
 .tabs { position:fixed; left:0; right:0; bottom:0; z-index:20; background:rgba(11,20,36,.94); backdrop-filter:blur(10px); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
-.tabs .in { max-width:520px; margin:0 auto; display:grid; grid-template-columns:repeat(5,1fr); height:var(--nav); }
+.tabs .in { max-width:520px; margin:0 auto; display:grid; grid-template-columns:repeat(6,1fr); height:var(--nav); }
 .tabs button { background:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:.64rem; font-weight:600; border-radius:0; padding:6px 2px; }
 .tabs button svg { width:24px; height:24px; } .tabs button.on { color:var(--gold); }
 

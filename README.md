@@ -13,4 +13,4 @@ Horarios de oración en cualquier lugar del mundo, instalable como app (PWA). 24
 
 Cálculo: salida/puesta del Sol con las series de NOAA; Maghrib = puesta + 1 min; Imsak = Fajr − 20/15/10/5 min según el ángulo de Fajr (12°/14°/15°/18°).
 
-Ficheros: `index.html`, `style.css`, `app.js`, `i18n.js`, `i18n-more.js`, `adhkar.js`, `prayer-times.js`.
+Ficheros: `index.html`, `style.css`, `app.js`, `i18n.js`, `i18n-more.js`, `adhkar.js`, `calendar.js`, `prayer-times.js`.

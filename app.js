@@ -140,11 +140,15 @@
       if (!c || Date.now() - c.at > maxAge) hijriMonth(ym[0], ym[1]);
     });
   }
-  function fmtHijri(o) {
+  function hijriOf(o) {
     var c = H[o.y + '-' + o.m], sight = (c && c.off && c.off[o.d]) || 0;
+    return uaqParts(new Date(Date.UTC(o.y, o.m - 1, o.d + sight + (parseInt(S.hijri, 10) || 0), 12)));
+  }
+  function hijriName(m) { return (window.HIJRI_MONTHS[loc()] || window.HIJRI_MONTHS.en)[m - 1]; }
+  function fmtHijri(o) {
     try {
-      var p = uaqParts(new Date(Date.UTC(o.y, o.m - 1, o.d + sight + (parseInt(S.hijri, 10) || 0), 12)));
-      var l = loc(), month = (window.HIJRI_MONTHS[l] || window.HIJRI_MONTHS.en)[p.month - 1];
+      var p = hijriOf(o);
+      var l = loc(), month = hijriName(p.month);
       if (l === 'es') return p.day + ' de ' + month + ' de ' + p.year + ' AH';
       if (l === 'en') return month + ' ' + p.day + ', ' + p.year + ' AH';
       return p.day + ' ' + month + ' ' + p.year + (l === 'ar' || (I[l] && I[l]._rtl) ? ' هـ' : ' AH');
@@ -229,6 +233,7 @@
       document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x.id === 'tab-' + b.getAttribute('data-tab')); });
       window.scrollTo(0, 0);
       compassTab(b.getAttribute('data-tab') === 'qibla');
+      renderCalendar();
     });
   });
 
@@ -304,6 +309,83 @@
   $('dPrev').addEventListener('click', function () { viewDay = addDays(viewDay, -1); renderTimes(); });
   $('dNext').addEventListener('click', function () { viewDay = addDays(viewDay, 1); renderTimes(); });
   $('btnToday').addEventListener('click', function () { viewDay = null; renderTimes(); });
+
+  // ---------- Calendario ----------
+  var calMonth = null, calSel = null;
+  function same(a, b) { return a.y === b.y && a.m === b.m && a.d === b.d; }
+  // Días señalados a partir de «from». Se comparan fechas hijri consecutivas para no saltarse ni repetir
+  // ninguna si el avistamiento mueve un día.
+  function eventsFrom(from, days) {
+    var out = [], p = hijriOf(addDays(from, -1)), prev = p.year * 10000 + p.month * 100 + p.day;
+    for (var i = 0; i < days; i++) {
+      var o = addDays(from, i), h = hijriOf(o), cur = h.year * 10000 + h.month * 100 + h.day;
+      window.MUS_EVENTS.forEach(function (ev) {
+        var ord = h.year * 10000 + ev.m * 100 + ev.d;
+        if (ord > prev && ord <= cur) out.push({ o: o, key: ev.key, eid: !!ev.eid, i: i });
+      });
+      prev = cur;
+    }
+    return out;
+  }
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+  function renderCalendar() {
+    if (!S.place || !$('tab-cal').classList.contains('on')) return;
+    var n = placeNow(), today = { y: n.y, m: n.m, d: n.d };
+    if (!calSel) calSel = today;
+    if (!calMonth) calMonth = { y: calSel.y, m: calSel.m };
+    var first = { y: calMonth.y, m: calMonth.m, d: 1 }, len = new Date(Date.UTC(calMonth.y, calMonth.m, 0)).getUTCDate();
+    if (!H[calMonth.y + '-' + calMonth.m]) hijriMonth(calMonth.y, calMonth.m);
+    var a = hijriOf(first), z = hijriOf(addDays(first, len - 1));
+    var range = a.month === z.month ? hijriName(a.month) + ' ' + a.year
+      : hijriName(a.month) + (a.year === z.year ? '' : ' ' + a.year) + ' – ' + hijriName(z.month) + ' ' + z.year;
+    var lab = $('cLabel'); lab.textContent = '';
+    lab.appendChild(el('b', fmtDate(first, { month: 'long', year: 'numeric' }))); lab.appendChild(el('span', range));
+
+    var grid = $('cgrid'); grid.textContent = '';
+    var monday = { y: 2024, m: 1, d: 1 };
+    for (var w = 0; w < 7; w++) grid.appendChild(el('div', fmtDate(addDays(monday, w), { weekday: loc() === 'ar' ? 'narrow' : 'short' }), 'dow'));
+    var lead = (new Date(Date.UTC(calMonth.y, calMonth.m - 1, 1)).getUTCDay() + 6) % 7;
+    for (var b = 0; b < lead; b++) grid.appendChild(el('div'));
+    var events = eventsFrom(first, len);
+    for (var d = 1; d <= len; d++) {
+      (function (o) {
+        var h = hijriOf(o), mine = events.filter(function (e) { return same(e.o, o); });
+        var cell = el('button', null, (mine.length ? 'ev' : '') + (mine.some(function (e) { return e.eid; }) ? ' eid' : '') + (same(o, today) ? ' today' : '') + (same(o, calSel) ? ' sel' : ''));
+        cell.type = 'button';
+        cell.setAttribute('aria-label', fmtDate(o, { day: 'numeric', month: 'long' }) + ', ' + fmtHijri(o));
+        cell.appendChild(el('span', o.d)); cell.appendChild(el('small', h.day)); cell.appendChild(el('i'));
+        cell.addEventListener('click', function () { calSel = o; renderCalendar(); });
+        grid.appendChild(cell);
+      })({ y: calMonth.y, m: calMonth.m, d: d });
+    }
+
+    var box = $('cday'); box.textContent = '';
+    box.appendChild(el('b', fmtDate(calSel, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })));
+    box.appendChild(el('span', fmtHijri(calSel)));
+    eventsFrom(calSel, 1).forEach(function (e) { box.appendChild(el('em', t(e.key))); });
+
+    var list = $('cnext'), seen = {}; list.textContent = '';
+    eventsFrom(today, 385).forEach(function (e) {
+      if (seen[e.key]) return; seen[e.key] = true; // solo la próxima vez de cada uno
+      var row = el('button', null, 'evrow' + (e.eid ? ' eid' : '')); row.type = 'button';
+      var info = el('div'); info.appendChild(el('b', t(e.key)));
+      info.appendChild(el('span', fmtDate(e.o, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })));
+      info.appendChild(el('span', fmtHijri(e.o)));
+      row.appendChild(info);
+      row.appendChild(el('em', e.i === 0 ? t('today') : e.i === 1 ? t('tomorrow') : t('in_') + ' ' + e.i + ' ' + t('days')));
+      row.addEventListener('click', function () { calSel = e.o; calMonth = { y: e.o.y, m: e.o.m }; renderCalendar(); window.scrollTo(0, 0); });
+      list.appendChild(row);
+    });
+    $('cToday').classList.toggle('hidden', same(calSel, today) && calMonth.y === today.y && calMonth.m === today.m);
+  }
+  function moveMonth(k) {
+    var x = new Date(Date.UTC(calMonth.y, calMonth.m - 1 + k, 1));
+    calMonth = { y: x.getUTCFullYear(), m: x.getUTCMonth() + 1 }; calSel = { y: calMonth.y, m: calMonth.m, d: 1 };
+    renderCalendar();
+  }
+  $('cPrev').addEventListener('click', function () { moveMonth(-1); });
+  $('cNext').addEventListener('click', function () { moveMonth(1); });
+  $('cToday').addEventListener('click', function () { calSel = null; calMonth = null; renderCalendar(); });
 
   // ---------- Ajustes ----------
   function buildSelects() {
@@ -534,7 +616,7 @@
   $('btnCompass').addEventListener('click', startCompass);
 
   // ---------- Arranque ----------
-  function renderAll() { if (!S.place) return; renderHome(); renderTimes(); renderSettings(); drawCompass(); }
+  function renderAll() { if (!S.place) return; renderHome(); renderTimes(); renderCalendar(); renderSettings(); drawCompass(); }
   applyLang(); probeVoices(); loadCustom();
   if (!S.lang) showOnb('lang'); else if (!S.place) showOnb('city'); else renderAll();
   renderSettings();
