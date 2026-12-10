@@ -1,6 +1,6 @@
 # Athan
 
-Horarios de oración en cualquier lugar del mundo, instalable como app (PWA). Español, français, English, العربية.
+Horarios de oración en cualquier lugar del mundo, instalable como app (PWA). 24 idiomas: español, français, English, العربية, Indonesia, اردو, বাংলা, Türkçe, فارسی, Melayu, Русский, Hausa, Kiswahili, Oʻzbekcha, پښتو, Soomaali, Қазақша, Azərbaycanca, Bosanski, Shqip, Deutsch, Italiano, Português, Nederlands.
 
 **Primer arranque:** idioma → ciudad → se aplica el método por defecto del país (se puede cambiar en Ajustes).
 
@@ -13,4 +13,4 @@ Horarios de oración en cualquier lugar del mundo, instalable como app (PWA). Es
 
 Cálculo: salida/puesta del Sol con las series de NOAA; Maghrib = puesta + 1 min; Imsak = Fajr − 20/15/10/5 min según el ángulo de Fajr (12°/14°/15°/18°).
 
-Ficheros: `index.html`, `style.css`, `app.js`, `i18n.js`, `adhkar.js`, `prayer-times.js`.
+Ficheros: `index.html`, `style.css`, `app.js`, `i18n.js`, `i18n-more.js`, `adhkar.js`, `prayer-times.js`.

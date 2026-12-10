@@ -21,13 +21,19 @@
     return s;
   }
   function loc() { return S.lang || 'es'; }
+  var BASE = ['es', 'fr', 'en', 'ar']; // idiomas originales
+  // Idioma para fechas y números: calendario gregoriano y cifras 0-9; inglés si el móvil no lo tiene
+  function intlLoc() {
+    var l = loc(); if (BASE.indexOf(l) >= 0) return l;
+    return (Intl.DateTimeFormat.supportedLocalesOf([l]).length ? l : 'en') + '-u-ca-gregory-nu-latn';
+  }
   function methodName(k) {
     var m = window.METHOD_NAMES[loc()];
-    return (m && m[k]) || PT.METHODS[k].name;
+    return (m && m[k]) || (loc() === 'es' ? PT.METHODS[k].name : window.METHOD_NAMES.en[k]);
   }
   function applyLang() {
     var l = loc();
-    document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = l; document.documentElement.dir = l === 'ar' || (I[l] && I[l]._rtl) ? 'rtl' : 'ltr';
     document.querySelectorAll('[data-i]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i')); });
     document.querySelectorAll('[data-ph]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-ph')); });
     buildSelects(); buildLists(); buildVoices();
@@ -81,7 +87,12 @@
     if (S.fmt === '12') { var ap = hh >= 12 ? 'PM' : 'AM'; hh = hh % 12 || 12; return hh + ':' + mm + ' ' + ap; }
     return String(hh).padStart(2, '0') + ':' + mm;
   }
-  function fmtDate(o, opts) { return new Intl.DateTimeFormat(loc(), Object.assign({ timeZone: 'UTC' }, opts)).format(new Date(Date.UTC(o.y, o.m - 1, o.d, 12))); }
+  function fmtDate(o, opts) {
+    var date = new Date(Date.UTC(o.y, o.m - 1, o.d, 12)), f = Object.assign({ timeZone: 'UTC' }, opts);
+    var s = new Intl.DateTimeFormat(intlLoc(), f).format(date);
+    // sin los datos del idioma, algunos navegadores escriben «M12»: mejor en inglés
+    return /\bM\d\d\b/.test(s) ? new Intl.DateTimeFormat('en', f).format(date) : s;
+  }
   // Fecha hijri con los avistamientos anunciados por Arabia Saudí (API de AlAdhan, método HJCoSA).
   // Se guarda la diferencia en días con el calendario Umm al-Qura; sin red se usa este último.
   var HSTORE = 'athan-hijri', hBusy = {};
@@ -131,8 +142,13 @@
   }
   function fmtHijri(o) {
     var c = H[o.y + '-' + o.m], sight = (c && c.off && c.off[o.d]) || 0;
-    try { return new Intl.DateTimeFormat(loc() + '-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-      .format(new Date(Date.UTC(o.y, o.m - 1, o.d + sight + (parseInt(S.hijri, 10) || 0), 12))); } catch (e) { return ''; }
+    try {
+      var p = uaqParts(new Date(Date.UTC(o.y, o.m - 1, o.d + sight + (parseInt(S.hijri, 10) || 0), 12)));
+      var l = loc(), month = (window.HIJRI_MONTHS[l] || window.HIJRI_MONTHS.en)[p.month - 1];
+      if (l === 'es') return p.day + ' de ' + month + ' de ' + p.year + ' AH';
+      if (l === 'en') return month + ' ' + p.day + ', ' + p.year + ' AH';
+      return p.day + ' ' + month + ' ' + p.year + (l === 'ar' || (I[l] && I[l]._rtl) ? ' هـ' : ' AH');
+    } catch (e) { return ''; }
   }
 
   // ---------- País → método ----------
@@ -168,7 +184,7 @@
     var q = $('q').value.trim(); if (!q) return;
     var ul = $('results-list'); ul.textContent = ''; $('confirm').classList.add('hidden');
     var li = document.createElement('li'); li.textContent = t('searching'); ul.appendChild(li);
-    fetch('https://geocoding-api.open-meteo.com/v1/search?count=8&format=json&language=' + (S.lang || 'es') + '&name=' + encodeURIComponent(q))
+    fetch('https://geocoding-api.open-meteo.com/v1/search?count=8&format=json&language=' + (BASE.concat('de', 'it', 'pt', 'ru', 'tr').indexOf(loc()) >= 0 ? loc() : 'en') + '&name=' + encodeURIComponent(q))
       .then(function (r) { return r.json(); })
       .then(function (d) {
         ul.textContent = '';
@@ -248,11 +264,12 @@
     var i = zIndex(); if (i === zShown && !force) return; zShown = i;
     var z = ADH[i];
     $('z-ar').textContent = z.ar;
-    $('z-tr').textContent = loc() === 'ar' ? '' : (z[loc()] || z.es);
+    var tl = z[loc()] ? loc() : 'en'; // idiomas sin traducción del zikr: se muestra la inglesa
+    $('z-tr').textContent = loc() === 'ar' ? '' : z[tl]; $('z-tr').lang = tl; $('z-tr').dir = 'auto';
     var s = z.src, label;
     if (s[0] === 'q') label = t('src_quran') + ' ' + s[1];
     else label = s.slice(1).map(function (x) { return t('src_' + x); }).join(' · ');
-    if (z.by && z.by[loc()]) label += ' · ' + z.by[loc()];
+    if (z.by && z.by[tl]) label += ' · ' + z.by[tl];
     $('z-src').textContent = label;
   }
   $('zikr').addEventListener('click', function () { zOff++; renderZikr(true); });
@@ -474,7 +491,7 @@
     $('ring').setAttribute('transform', 'rotate(' + (-h).toFixed(1) + ')');
     $('kaaba').setAttribute('transform', 'rotate(' + q.toFixed(1) + ')');
     $('q-deg').textContent = q.toFixed(1) + '°';
-    $('q-dist').textContent = t('compass_dist', { n: distKm().toLocaleString(loc()) });
+    $('q-dist').textContent = t('compass_dist', { n: distKm().toLocaleString(intlLoc()) });
     var ok = false;
     if (heading == null) $('q-status').textContent = hasSensor ? '' : t('compass_unsupported', { n: q.toFixed(1) });
     else {
