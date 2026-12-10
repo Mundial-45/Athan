@@ -164,6 +164,7 @@
       document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
       document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x.id === 'tab-' + b.getAttribute('data-tab')); });
       window.scrollTo(0, 0);
+      compassTab(b.getAttribute('data-tab') === 'qibla');
     });
   });
 
@@ -219,7 +220,7 @@
     var box = $('plist'); box.textContent = '';
     var nextKey = null;
     if (isToday) for (var i = 0; i < NEXT.length; i++) { var v = r.v[NEXT[i]]; if (v != null && !isNaN(v) && v > n.h) { nextKey = NEXT[i]; break; } }
-    var passed = true, lines = [S.place.name + ' — ' + ds(viewDay) + ' — ' + methodName(S.method)];
+    var passed = true;
     PROWS.forEach(function (p) {
       var row = document.createElement('div'); row.className = 'prow' + (p[2] ? ' minor' : '');
       if (isToday && NEXT.indexOf(p[0]) >= 0) { if (p[0] === nextKey) { row.classList.add('now'); passed = false; } else if (passed) row.classList.add('past'); }
@@ -228,21 +229,15 @@
       if (loc() !== 'ar') { var a = document.createElement('span'); a.className = 'ar'; a.lang = 'ar'; a.textContent = p[1]; nm.appendChild(a); }
       var tm = document.createElement('div'); tm.className = 'tm'; tm.textContent = fmt(r.v[p[0]]);
       row.appendChild(nm); row.appendChild(tm); box.appendChild(row);
-      lines.push(t(p[0]) + ': ' + fmt(r.v[p[0]]));
     });
-    lastText = lines.join('\n');
     $('qibla').textContent = t('qibla') + ': ' + t('qibla_txt', { n: PT.qibla(S.place.lat, S.place.lng).toFixed(1) });
     $('tzinfo').textContent = t('tz_txt', { tz: S.place.tz, off: (r.tz >= 0 ? '+' : '') + r.tz });
     $('latwarn').textContent = t('warn_lat'); $('latwarn').classList.toggle('hidden', !r.bad);
     $('btnToday').classList.toggle('hidden', isToday);
   }
-  var lastText = '';
   $('dPrev').addEventListener('click', function () { viewDay = addDays(viewDay, -1); renderTimes(); });
   $('dNext').addEventListener('click', function () { viewDay = addDays(viewDay, 1); renderTimes(); });
   $('btnToday').addEventListener('click', function () { viewDay = null; renderTimes(); });
-  $('btnCopy').addEventListener('click', function () {
-    if (navigator.clipboard) navigator.clipboard.writeText(lastText).then(function () { $('btnCopy').textContent = t('copied'); setTimeout(function () { $('btnCopy').textContent = t('copy'); }, 1500); });
-  });
 
   // ---------- Ajustes ----------
   function buildSelects() {
@@ -351,8 +346,72 @@
     if (changed) try { localStorage.setItem(FIRED, JSON.stringify(fired)); } catch (e) {}
   }
 
+
+  // ---------- Brújula Qibla ----------
+  var KAABA = { lat: 21.4225, lng: 39.8262 }, heading = null, shown = null, listening = false, hasSensor = false, wasOk = false;
+  (function () { // marcas del anillo
+    var g = $('ticks'), s = '';
+    for (var d = 0; d < 360; d += 10) { var long = d % 30 === 0, a = d * Math.PI / 180, r1 = long ? 80 : 85, r2 = 90;
+      s += '<line x1="' + (Math.sin(a) * r1).toFixed(1) + '" y1="' + (-Math.cos(a) * r1).toFixed(1) + '" x2="' + (Math.sin(a) * r2).toFixed(1) + '" y2="' + (-Math.cos(a) * r2).toFixed(1) + '" stroke="rgba(255,255,255,' + (long ? .5 : .25) + ')" stroke-width="1"/>'; }
+    g.innerHTML = s;
+  })();
+  var isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function qiblaBearing() { return PT.qibla(S.place.lat, S.place.lng); }
+  function distKm() {
+    var R = 6371, f1 = S.place.lat * Math.PI / 180, f2 = KAABA.lat * Math.PI / 180, df = f2 - f1, dl = (KAABA.lng - S.place.lng) * Math.PI / 180;
+    var a = Math.sin(df / 2) * Math.sin(df / 2) + Math.cos(f1) * Math.cos(f2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+    return Math.round(2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  }
+  function drawCompass() {
+    if (!S.place) return;
+    var q = qiblaBearing(), h = heading == null ? 0 : heading;
+    $('ring').setAttribute('transform', 'rotate(' + (-h).toFixed(1) + ')');
+    $('kaaba').setAttribute('transform', 'rotate(' + q.toFixed(1) + ')');
+    $('q-deg').textContent = q.toFixed(1) + '°';
+    $('q-dist').textContent = t('compass_dist', { n: distKm().toLocaleString(loc()) });
+    var ok = false;
+    if (heading == null) $('q-status').textContent = hasSensor ? '' : t('compass_unsupported', { n: q.toFixed(1) });
+    else {
+      var diff = Math.abs(((q - heading) % 360 + 540) % 360 - 180);
+      ok = diff <= 3; $('q-status').textContent = ok ? t('compass_aligned') : t('compass_turn');
+    }
+    $('compass').classList.toggle('ok', ok);
+    if (ok && !wasOk && S.vib && navigator.vibrate) navigator.vibrate(60);
+    wasOk = ok;
+  }
+  function onOrient(e) {
+    var h = null;
+    if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;               // iOS
+    else if (e.absolute === true || e.type === 'deviceorientationabsolute') { if (e.alpha != null) h = (360 - e.alpha) % 360; } // Android
+    if (h == null) return;
+    var ang = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : 0;
+    h = (h + ang + 360) % 360; hasSensor = true;
+    if (shown == null) shown = h; else { var d = ((h - shown + 540) % 360) - 180; shown = (shown + d * 0.25 + 360) % 360; } // suavizado
+    heading = shown; drawCompass();
+  }
+  function startCompass() {
+    if (listening) return;
+    var go = function () {
+      listening = true; $('btnCompass').classList.add('hidden');
+      window.addEventListener('deviceorientationabsolute', onOrient, true);
+      window.addEventListener('deviceorientation', onOrient, true);
+      setTimeout(function () { if (!hasSensor) { $('btnCompass').classList.remove('hidden'); drawCompass(); } }, 2500);
+    };
+    if (isIOS && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') go(); else $('q-status').textContent = t('compass_denied'); }).catch(function () { $('q-status').textContent = t('compass_denied'); });
+    } else if ('DeviceOrientationEvent' in window) go();
+    else drawCompass();
+  }
+  function stopCompass() {
+    if (!listening) return; listening = false; hasSensor = false; heading = null; shown = null;
+    window.removeEventListener('deviceorientationabsolute', onOrient, true); window.removeEventListener('deviceorientation', onOrient, true);
+    $('btnCompass').classList.remove('hidden');
+  }
+  function compassTab(on) { if (on) { drawCompass(); if (!isIOS) startCompass(); } else stopCompass(); }
+  $('btnCompass').addEventListener('click', startCompass);
+
   // ---------- Arranque ----------
-  function renderAll() { if (!S.place) return; renderHome(); renderTimes(); renderSettings(); }
+  function renderAll() { if (!S.place) return; renderHome(); renderTimes(); renderSettings(); drawCompass(); }
   applyLang();
   if (!S.lang) showOnb('lang'); else if (!S.place) showOnb('city'); else renderAll();
   renderSettings();

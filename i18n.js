@@ -1,7 +1,8 @@
 /* Textos de la interfaz en español, francés, inglés y árabe */
 window.I18N = {
   es: {
-    _name: 'Español', choose_lang: 'Elige tu idioma', choose_city: 'Elige tu ciudad', welcome_sub: 'Horarios de oración en cualquier lugar del mundo',
+    _name: 'Español',
+    tab_qibla: 'Qibla', qibla_dir: 'Dirección de la Qibla', compass_enable: 'Activar brújula', compass_unsupported: 'Este dispositivo no tiene brújula. La Qibla está a {n}° desde el norte.', compass_denied: 'Permiso de brújula denegado.', compass_aligned: '✓ Estás mirando hacia la Qibla', compass_turn: 'Gira hasta que la Kaaba quede arriba', compass_dist: 'Distancia a la Kaaba: {n} km', compass_note: 'Mantén el móvil plano y lejos de metales e imanes. Si la aguja se ve inestable, mueve el móvil en forma de 8 para calibrar.', choose_lang: 'Elige tu idioma', choose_city: 'Elige tu ciudad', welcome_sub: 'Horarios de oración en cualquier lugar del mundo',
     search_ph: 'Ciudad (Lyon, Logroño, Casablanca…)', search: 'Buscar', my_location: 'Mi ubicación', searching: 'Buscando…',
     no_results: 'Sin resultados.', search_fail: 'No se pudo buscar (sin conexión).', geo_fail: 'No se pudo obtener la ubicación.',
     default_method: 'Método por defecto para esta ciudad', method_changeable: 'Podrás cambiarlo en Ajustes.', start: 'Empezar', cancel: 'Cancelar', back: 'Atrás',
@@ -29,7 +30,8 @@ window.I18N = {
     src_quran: 'Corán', src_bukhari: 'Bujari', src_muslim: 'Muslim', src_tirmidhi: 'Tirmidhi', src_abudawud: 'Abu Dawud'
   },
   fr: {
-    _name: 'Français', choose_lang: 'Choisissez votre langue', choose_city: 'Choisissez votre ville', welcome_sub: 'Horaires de prière partout dans le monde',
+    _name: 'Français',
+    tab_qibla: 'Qibla', qibla_dir: 'Direction de la Qibla', compass_enable: 'Activer la boussole', compass_unsupported: 'Cet appareil n\'a pas de boussole. La Qibla est à {n}° depuis le nord.', compass_denied: 'Autorisation de la boussole refusée.', compass_aligned: '✓ Vous faites face à la Qibla', compass_turn: 'Tournez jusqu\'à ce que la Kaaba soit en haut', compass_dist: 'Distance jusqu\'à la Kaaba : {n} km', compass_note: 'Tenez le téléphone à plat, loin des métaux et des aimants. Si l\'aiguille est instable, faites un mouvement en 8 pour calibrer.', choose_lang: 'Choisissez votre langue', choose_city: 'Choisissez votre ville', welcome_sub: 'Horaires de prière partout dans le monde',
     search_ph: 'Ville (Lyon, Logroño, Casablanca…)', search: 'Chercher', my_location: 'Ma position', searching: 'Recherche…',
     no_results: 'Aucun résultat.', search_fail: 'Recherche impossible (hors connexion).', geo_fail: 'Impossible d\'obtenir la position.',
     default_method: 'Méthode par défaut pour cette ville', method_changeable: 'Vous pourrez la changer dans Réglages.', start: 'Commencer', cancel: 'Annuler', back: 'Retour',
@@ -57,7 +59,8 @@ window.I18N = {
     src_quran: 'Coran', src_bukhari: 'Boukhari', src_muslim: 'Mouslim', src_tirmidhi: 'Tirmidhi', src_abudawud: 'Abou Dawoud'
   },
   en: {
-    _name: 'English', choose_lang: 'Choose your language', choose_city: 'Choose your city', welcome_sub: 'Prayer times anywhere in the world',
+    _name: 'English',
+    tab_qibla: 'Qibla', qibla_dir: 'Qibla direction', compass_enable: 'Enable compass', compass_unsupported: 'This device has no compass. The Qibla is {n}° from north.', compass_denied: 'Compass permission denied.', compass_aligned: '✓ You are facing the Qibla', compass_turn: 'Turn until the Kaaba is at the top', compass_dist: 'Distance to the Kaaba: {n} km', compass_note: 'Hold the phone flat and away from metal and magnets. If the needle is unstable, move the phone in a figure 8 to calibrate.', choose_lang: 'Choose your language', choose_city: 'Choose your city', welcome_sub: 'Prayer times anywhere in the world',
     search_ph: 'City (Lyon, Logroño, Casablanca…)', search: 'Search', my_location: 'My location', searching: 'Searching…',
     no_results: 'No results.', search_fail: 'Search failed (offline).', geo_fail: 'Could not get your location.',
     default_method: 'Default method for this city', method_changeable: 'You can change it in Settings.', start: 'Start', cancel: 'Cancel', back: 'Back',
@@ -85,7 +88,8 @@ window.I18N = {
     src_quran: 'Quran', src_bukhari: 'Bukhari', src_muslim: 'Muslim', src_tirmidhi: 'Tirmidhi', src_abudawud: 'Abu Dawud'
   },
   ar: {
-    _name: 'العربية', choose_lang: 'اختر لغتك', choose_city: 'اختر مدينتك', welcome_sub: 'مواقيت الصلاة في أي مكان في العالم',
+    _name: 'العربية',
+    tab_qibla: 'القبلة', qibla_dir: 'اتجاه القبلة', compass_enable: 'تفعيل البوصلة', compass_unsupported: 'لا توجد بوصلة في هذا الجهاز. القبلة على {n}° من الشمال.', compass_denied: 'تم رفض إذن البوصلة.', compass_aligned: '✓ أنت تواجه القبلة', compass_turn: 'أدر الجهاز حتى تصبح الكعبة في الأعلى', compass_dist: 'المسافة إلى الكعبة: {n} كم', compass_note: 'أمسك الهاتف أفقيًا وبعيدًا عن المعادن والمغانط. إذا كانت الإبرة غير مستقرة فحرّك الهاتف على شكل 8 للمعايرة.', choose_lang: 'اختر لغتك', choose_city: 'اختر مدينتك', welcome_sub: 'مواقيت الصلاة في أي مكان في العالم',
     search_ph: 'المدينة (ليون، لوغرونيو، الدار البيضاء…)', search: 'بحث', my_location: 'موقعي', searching: 'جارٍ البحث…',
     no_results: 'لا نتائج.', search_fail: 'تعذّر البحث (لا اتصال).', geo_fail: 'تعذّر تحديد الموقع.',
     default_method: 'الطريقة الافتراضية لهذه المدينة', method_changeable: 'يمكنك تغييرها من الإعدادات.', start: 'ابدأ', cancel: 'إلغاء', back: 'رجوع',
