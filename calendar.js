@@ -26,7 +26,7 @@
   "cal_upcoming": "Prochaines dates importantes",
   "cal_note": "Dates indicatives : elles dépendent de l’observation de la lune. Le jour islamique commence au coucher du soleil, la veille. Laylat al-Qadr se cherche parmi les nuits impaires de la dernière décade du Ramadan (le 27 est indiqué par coutume), et la date d’Isra et Mi’raj n’est pas établie avec certitude.",
   "days": "jours",
-  "mus_hijriNew": "Nouvel an hégirien",
+  "mus_hijriNew": "Nouvel An hégirien",
   "mus_ashura": "Achoura",
   "mus_isra": "Isra et Mi'raj",
   "mus_ramadan": "Début du Ramadan",
@@ -39,7 +39,7 @@
  "en": {
   "tab_cal": "Calendar",
   "cal_upcoming": "Upcoming important days",
-  "cal_note": "Dates are indicative: they depend on moon sighting. The Islamic day begins at sunset the evening before. Laylat al-Qadr is sought in the odd nights of the last ten of Ramadan (the 27th is marked by custom), and the date of Isra and Mi'raj is not firmly established.",
+  "cal_note": "Dates are indicative: they depend on moon sighting. The Islamic day begins at sunset the evening before. Laylat al-Qadr is sought in the odd nights among the last ten nights of Ramadan (the 27th is marked by custom), and the date of Isra and Mi'raj is not firmly established.",
   "days": "days",
   "mus_hijriNew": "Islamic New Year",
   "mus_ashura": "Ashura",
@@ -69,7 +69,7 @@
  "id": {
   "tab_cal": "Kalender",
   "cal_upcoming": "Hari penting mendatang",
-  "cal_note": "Tanggal bersifat perkiraan: bergantung pada rukyat hilal. Hari dalam Islam dimulai saat matahari terbenam malam sebelumnya. Lailatul Qadar dicari pada malam ganjil sepuluh malam terakhir Ramadan (tanggal 27 ditandai menurut kebiasaan), dan tanggal Isra Mikraj tidak dipastikan.",
+  "cal_note": "Tanggal bersifat perkiraan: bergantung pada rukyat hilal. Hari dalam Islam dimulai saat matahari terbenam pada hari sebelumnya. Lailatul Qadar dicari pada malam ganjil sepuluh malam terakhir Ramadan (tanggal 27 ditandai menurut kebiasaan), dan tanggal Isra Mikraj tidak dipastikan.",
   "days": "hari",
   "mus_hijriNew": "Tahun Baru Hijriah",
   "mus_ashura": "Asyura",

@@ -255,7 +255,7 @@
     var left = Math.max(0, Math.round((found.h + found.add - n.h) * 60));
     $('n-name').textContent = t(found.k) + (found.add ? ' · ' + t('tomorrow') : '');
     $('n-time').textContent = fmt(found.h);
-    $('n-left').textContent = t('in_') + ' ' + (left >= 60 ? Math.floor(left / 60) + ' ' + t('h') + ' ' : '') + (left % 60) + ' ' + t('min');
+    $('n-left').textContent = leftText(Math.floor(left / 60), left % 60);
     var start = prev != null ? prev : (found.add ? today.v.isha : found.h - 5);
     var span = found.h + found.add - start; if (span <= 0) span += 24;
     $('n-bar').style.width = Math.max(0, Math.min(100, (n.h - start) / span * 100)) + '%';
@@ -328,6 +328,22 @@
     return out;
   }
   function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+  // Idiomas en los que "quedan" va detrás del tiempo, y su forma de decir "dentro de N días".
+  var AFTER = { ur: 'بعد', bn: 'পরে', tr: 'sonra', fa: 'دیگر', uz: 'keyin', ps: 'وروسته', so: 'kadib', kk: 'кейін', az: 'sonra' };
+
+  // En suajili la unidad va delante del número.
+  function amount(n, unit) { return loc() === 'sw' ? unit + ' ' + n : n + ' ' + unit; }
+
+  function leftText(h, m) {
+    var x = (h ? amount(h, t('h')) + ' ' : '') + amount(m, t('min'));
+    return AFTER[loc()] ? x + ' ' + t('in_') : t('in_') + ' ' + x;
+  }
+
+  function inDaysText(n) {
+    var x = loc() === 'sw' ? amount(n, t('days')) : daysText(n);
+    return AFTER[loc()] ? x + ' ' + AFTER[loc()] : t('in_') + ' ' + x;
+  }
+
   // En árabe la palabra "día" cambia según el número.
   function daysText(n) {
     if (loc() !== 'ar') return n + ' ' + t('days');
@@ -380,7 +396,7 @@
       info.appendChild(el('span', fmtDate(e.o, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })));
       info.appendChild(el('span', fmtHijri(e.o)));
       row.appendChild(info);
-      row.appendChild(el('em', e.i === 0 ? t('today') : e.i === 1 ? t('tomorrow') : t('in_') + ' ' + daysText(e.i)));
+      row.appendChild(el('em', e.i === 0 ? t('today') : e.i === 1 ? t('tomorrow') : inDaysText(e.i)));
       row.addEventListener('click', function () { calSel = e.o; calMonth = { y: e.o.y, m: e.o.m }; renderCalendar(); window.scrollTo(0, 0); });
       list.appendChild(row);
     });

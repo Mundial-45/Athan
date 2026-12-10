@@ -83,10 +83,10 @@ window.I18N = {
     test_title: 'Test alert', remind_title: '{p} in {n} min',
     i_about: 'About Athan', i_about_txt: 'Athan computes prayer times anywhere in the world using the same astronomical formulas as mosque calculators. It is not connected to MAWAQIT.',
     i_calc: 'How it is calculated', i_calc_1: 'Sunrise and sunset from the NOAA series (verified, within about 3 seconds).', i_calc_2: 'Maghrib = sunset + 1 minute safety margin.',
-    i_calc_3: 'Imsak = Fajr minus 20 / 15 / 10 / 5 minutes depending on the Fajr angle (12° / 14° / 15° / 18°); nearest angle otherwise. You can fix the minutes in Settings.',
+    i_calc_3: 'Imsak = Fajr minus 20 / 15 / 10 / 5 minutes depending on the Fajr angle (12° / 14° / 15° / 18°); nearest angle otherwise. You can set the minutes in Settings.',
     i_calc_4: 'Isha by angle, or minutes after Maghrib for methods that define it so (e.g. Umm al-Qura).', i_calc_5: 'The Hijri date follows the Umm al-Qura calendar corrected with the moon sightings announced by Saudi Arabia (AlAdhan API; uncorrected when offline). It may differ from your mosque\'s: use the correction in Settings.',
     i_notices: 'Important notices', i_n1: 'Times are indicative: if in doubt, your mosque\'s timetable prevails.', i_n2: 'The Fajr angle (12°, 14°, 15°, 18°…) is a matter of religious judgement: ask a scholar or your mosque which method to follow.',
-    i_n3: 'Near the poles, or in summer at high latitudes, the sun may not reach the angles; use the high-latitude option.', i_n4: 'The dhikr and duas shown are well-known texts from the Quran and Sunnah; check with a scholar before relying on them for a practice.',
+    i_n3: 'Near the poles, or in summer at high latitudes, the sun may not reach the angles; use the high-latitude option.', i_n4: 'The dhikr and duas shown are well-known texts from the Quran and Sunnah; check with a scholar before basing a practice on them.',
     i_privacy: 'Privacy', i_privacy_txt: 'Your settings stay on this device. The external requests are the city search (Open-Meteo) and the Hijri date (AlAdhan, without sending your location).', i_sources: 'Sources', version: 'Version',
     src_quran: 'Quran', src_bukhari: 'Bukhari', src_muslim: 'Muslim', src_tirmidhi: 'Tirmidhi', src_abudawud: 'Abu Dawud', src_ibnmajah: 'Ibn Majah'
   },
@@ -130,8 +130,8 @@ window.METHOD_NAMES = {
     tunisia: 'Tunisie 18°/18°', diyanet: 'Diyanet (Turquie) 18°/17°', dubai: 'Dubaï / Émirats 18,2°/18,2°', qatar: 'Qatar 18° + 90 min', gulf: 'Golfe 19,5° + 90 min', ummqura2: 'Umm al-Qura pendant le Ramadan (Isha 120 min)',
     jakim: 'Malaisie (JAKIM) 20°/18°', singapore: 'Singapour (MUIS) 20°/18°', indonesia: 'Indonésie (Kemenag) 20°/18°', jafari: 'Chiite duodécimain (Jafari) 16°/14°', a12_90: '12° + Isha 90 min', custom: 'Angles personnalisés' },
   en: { france: 'Muslims of France 12°/12° (former UOIF)', mwl: 'Muslim World League 18°/17°', ministry: 'Ministries of Algeria / Morocco / Turkey 18°/17°', isna: 'ISNA (North America) 15°/15°',
-    ummqura: 'Umm al-Qura (Makkah) 18.5° / 90 min', egypt: 'Egyptian Authority 19.5°/17.5°', karachi: 'University of Karachi 18°/18°', kuwait: 'Kuwait 18°/17.5°', tehran: 'Tehran Institute of Geophysics 17.7°/14°',
-    russia: 'Spiritual Administration of Russia 16°/15°', france15: 'France 15°/15°', paris: 'France 18°/17° (Grand Mosque of Paris, MWL)', fajr14: '14°/14° (observed true dawn)', morocco: 'Morocco (Habous) 19°/17°',
+    ummqura: 'Umm al-Qura (Makkah) 18.5° / 90 min', egypt: 'Egyptian General Authority of Survey 19.5°/17.5°', karachi: 'University of Karachi 18°/18°', kuwait: 'Kuwait 18°/17.5°', tehran: 'Tehran Institute of Geophysics 17.7°/14°',
+    russia: 'Spiritual Administration of Russia 16°/15°', france15: 'France 15°/15° (former UOIF / Grand Mosque of Lyon)', paris: 'France 18°/17° (Grand Mosque of Paris, MWL)', fajr14: '14°/14° (observed true dawn)', morocco: 'Morocco (Habous) 19°/17°',
     tunisia: 'Tunisia 18°/18°', diyanet: 'Diyanet (Turkey) 18°/17°', dubai: 'Dubai / UAE 18.2°/18.2°', qatar: 'Qatar 18° + 90 min', gulf: 'Gulf 19.5° + 90 min', ummqura2: 'Umm al-Qura in Ramadan (Isha 120 min)',
     jakim: 'Malaysia (JAKIM) 20°/18°', singapore: 'Singapore (MUIS) 20°/18°', indonesia: 'Indonesia (Kemenag) 20°/18°', jafari: 'Twelver Shia (Jafari) 16°/14°', a12_90: '12° + Isha 90 min', custom: 'Custom angles' }
 };
