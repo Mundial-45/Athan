@@ -23,7 +23,7 @@ window.ADHKAR = [
   { ar: 'رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِن ذُرِّيَّتِي رَبَّنَا وَتَقَبَّلْ دُعَاءِ', src: ['q', '14:40'],
     es: 'Señor mío, haz que establezca la oración, y también mi descendencia. Señor nuestro, acepta mi súplica.', fr: 'Seigneur, fais de moi un assidu de la prière, ainsi que de ma descendance. Seigneur, accepte mon invocation.', en: 'My Lord, make me an establisher of prayer, and from my descendants. Our Lord, accept my supplication.' },
   { ar: 'رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا', src: ['q', '25:74'],
-    es: 'Señor nuestro, concédenos en nuestras esposas y descendencia consuelo para los ojos, y haznos guía de los piadosos.', fr: 'Seigneur, fais de nos épouses et de nos descendants la joie de nos yeux, et fais de nous un modèle pour les pieux.', en: 'Our Lord, grant us from our spouses and offspring comfort to our eyes, and make us leaders for the righteous.' },
+    es: 'Señor nuestro, concédenos en nuestras esposas y descendencia consuelo para los ojos, y haznos guía de los piadosos.', fr: 'Seigneur, fais de nos épouses et de nos descendants la joie de nos yeux, et fais de nous un guide pour les pieux.', en: 'Our Lord, grant us from our spouses and offspring comfort to our eyes, and make us leaders for the righteous.' },
   { ar: 'يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ', src: ['h', 'tirmidhi'],
     es: 'Oh Tú que haces girar los corazones, afirma mi corazón en Tu religión.', fr: 'Ô Toi qui fais tourner les cœurs, raffermis mon cœur dans Ta religion.', en: 'O Turner of hearts, make my heart firm upon Your religion.' },
   { ar: 'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ', src: ['h', 'abudawud'],

@@ -24,7 +24,7 @@
  "fr": {
   "tab_cal": "Calendrier",
   "cal_upcoming": "Prochaines dates importantes",
-  "cal_note": "Dates indicatives : elles dépendent de l'observation de la lune. Le jour islamique commence au coucher du soleil la veille. Laylat al-Qadr se recherche dans les nuits impaires des dix dernières du Ramadan (le 27 est indiqué par usage) et la date d'Isra et Mi'raj n'est pas établie avec certitude.",
+  "cal_note": "Dates indicatives : elles dépendent de l’observation de la lune. Le jour islamique commence au coucher du soleil, la veille. Laylat al-Qadr se cherche parmi les nuits impaires de la dernière décade du Ramadan (le 27 est indiqué par coutume), et la date d’Isra et Mi’raj n’est pas établie avec certitude.",
   "days": "jours",
   "mus_hijriNew": "Nouvel an hégirien",
   "mus_ashura": "Achoura",
