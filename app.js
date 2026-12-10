@@ -240,11 +240,42 @@
 
   // ---------- Inicio ----------
   var NEXT = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  // Aviso de una línea: ayunos recomendados de mañana y fechas cercanas.
+  function homeNote(n) {
+    var ev = eventsFrom(n, 31), name = function (e) { return t(e.key); }, i, e;
+    for (i = 0; i < ev.length && ev[i].i === 0; i++)
+      if (ev[i].eid || ev[i].key === 'mus_ramadan') return t('today') + ': ' + name(ev[i]);
+    var tom = addDays(n, 1), h = hijriOf(tom), fast = function (x) { return t('rem_fast').replace('{x}', x); };
+    for (i = 0; i < ev.length; i++) {
+      e = ev[i];
+      if (e.i === 1) return e.key === 'mus_ashura' || e.key === 'mus_arafat' ? fast(name(e)) : t('tomorrow') + ': ' + name(e);
+    }
+    // No se ayuna voluntariamente en Ramadán (ya es obligatorio), en los dos Aíd ni en los días de tashriq.
+    var noFast = h.month === 9 || (h.month === 10 && h.day === 1) || (h.month === 12 && h.day >= 10 && h.day <= 13);
+    if (!noFast) {
+      if (h.month === 1 && h.day === 9) return fast("Tasu'a");
+      if (h.day === 13) return t('rem_white_start');
+      if (h.day === 14 || h.day === 15) return t('rem_white').replace('{n}', h.day);
+      var wd = new Date(Date.UTC(tom.y, tom.m - 1, tom.d)).getUTCDay();
+      if (wd === 1 || wd === 4) return fast(fmtDate(tom, { weekday: 'long' }));
+    }
+    for (i = 0; i < ev.length; i++) {
+      e = ev[i];
+      if (e.i > 1 && e.i <= (e.key === 'mus_ramadan' ? 30 : 10)) return name(e) + ' ' + inDaysText(e.i);
+    }
+    return '';
+  }
+
   function renderHome() {
     if (!S.place) return;
     var n = placeNow(), today = computeDay(n);
     $('h-city').textContent = S.place.name;
     var hj = fmtHijri(n);
+    var note = homeNote(n);
+    note = note.charAt(0).toLocaleUpperCase(intlLoc()) + note.slice(1);
+    $('h-note').textContent = note;
+    $('h-note').classList.toggle('hidden', !note);
+    $('brand-name').classList.toggle('hidden', !!note);
     $('h-dates').textContent = fmtDate(n, { weekday: 'long', day: 'numeric', month: 'long' }) + (hj ? ' · ' + hj : '');
     var found = null, prev = null;
     for (var i = 0; i < NEXT.length; i++) {
@@ -639,6 +670,7 @@
 
   // ---------- Arranque ----------
   function renderAll() { if (!S.place) return; renderHome(); renderTimes(); renderCalendar(); renderSettings(); drawCompass(); }
+  $('h-note').addEventListener('click', function () { document.querySelector('.tabs button[data-tab=cal]').click(); });
   applyLang(); probeVoices(); loadCustom();
   if (!S.lang) showOnb('lang'); else if (!S.place) showOnb('city'); else renderAll();
   renderSettings();

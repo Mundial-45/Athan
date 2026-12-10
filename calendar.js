@@ -7,6 +7,9 @@
   ];
   var T = {
  "es": {
+  "rem_fast": "Mañana {x}: ayuno",
+  "rem_white_start": "Mañana empiezan los días blancos",
+  "rem_white": "Mañana, día blanco {n}: ayuno",
   "tab_cal": "Calendario",
   "cal_upcoming": "Próximos días importantes",
   "cal_note": "Fechas orientativas: dependen del avistamiento de la luna. El día islámico empieza al ponerse el sol la víspera. Laylat al-Qadr se busca en las noches impares de los diez últimos días de Ramadán (aquí se marca el 27, por costumbre) y la fecha de Isra y Mi'raj no está establecida con certeza.",
@@ -22,6 +25,9 @@
   "mus_adha": "Aíd al-Adha"
  },
  "fr": {
+  "rem_fast": "Demain {x} : jeûne",
+  "rem_white_start": "Demain commencent les jours blancs",
+  "rem_white": "Demain, jour blanc {n} : jeûne",
   "tab_cal": "Calendrier",
   "cal_upcoming": "Prochaines dates importantes",
   "cal_note": "Dates indicatives : elles dépendent de l’observation de la lune. Le jour islamique commence au coucher du soleil, la veille. Laylat al-Qadr se cherche parmi les nuits impaires de la dernière décade du Ramadan (le 27 est indiqué par coutume), et la date d’Isra et Mi’raj n’est pas établie avec certitude.",
@@ -37,6 +43,9 @@
   "mus_adha": "Aïd el-Adha"
  },
  "en": {
+  "rem_fast": "Tomorrow {x}: fasting",
+  "rem_white_start": "The white days start tomorrow",
+  "rem_white": "Tomorrow, white day {n}: fasting",
   "tab_cal": "Calendar",
   "cal_upcoming": "Upcoming important days",
   "cal_note": "Dates are indicative: they depend on moon sighting. The Islamic day begins at sunset the evening before. Laylat al-Qadr is sought in the odd nights among the last ten nights of Ramadan (the 27th is marked by custom), and the date of Isra and Mi'raj is not firmly established.",
@@ -52,6 +61,9 @@
   "mus_adha": "Eid al-Adha"
  },
  "ar": {
+  "rem_fast": "غدًا {x}: صيام",
+  "rem_white_start": "تبدأ غدًا الأيام البيض",
+  "rem_white": "غدًا من الأيام البيض ({n}): صيام",
   "tab_cal": "التقويم",
   "cal_upcoming": "المناسبات القادمة",
   "cal_note": "التواريخ تقريبية وتتوقف على رؤية الهلال. يبدأ اليوم الهجري من غروب شمس اليوم السابق. تُلتمس ليلة القدر في الليالي الوتر من العشر الأواخر من رمضان (وأُشير هنا إلى 27 جريًا على العادة)، وتاريخ الإسراء والمعراج غير ثابت.",
@@ -67,6 +79,9 @@
   "mus_adha": "عيد الأضحى"
  },
  "id": {
+  "rem_fast": "Besok {x}: puasa",
+  "rem_white_start": "Besok mulai ayyamul bidh",
+  "rem_white": "Besok ayyamul bidh {n}: puasa",
   "tab_cal": "Kalender",
   "cal_upcoming": "Hari penting mendatang",
   "cal_note": "Tanggal bersifat perkiraan: bergantung pada rukyat hilal. Hari dalam Islam dimulai saat matahari terbenam pada hari sebelumnya. Lailatul Qadar dicari pada malam ganjil sepuluh malam terakhir Ramadan (tanggal 27 ditandai menurut kebiasaan), dan tanggal Isra Mikraj tidak dipastikan.",
@@ -82,6 +97,9 @@
   "mus_adha": "Iduladha"
  },
  "ms": {
+  "rem_fast": "Esok {x}: puasa",
+  "rem_white_start": "Esok bermula hari-hari putih",
+  "rem_white": "Esok hari putih {n}: puasa",
   "tab_cal": "Kalendar",
   "cal_upcoming": "Hari penting akan datang",
   "cal_note": "Tarikh adalah anggaran: bergantung pada rukyah hilal. Hari dalam Islam bermula ketika matahari terbenam pada petang sebelumnya. Lailatulqadar dicari pada malam ganjil sepuluh malam terakhir Ramadan (27 ditandakan mengikut kebiasaan), dan tarikh Israk Mikraj tidak dipastikan.",
@@ -97,6 +115,9 @@
   "mus_adha": "Hari Raya Aidiladha"
  },
  "tr": {
+  "rem_fast": "Yarın {x}: oruç",
+  "rem_white_start": "Yarın eyyam-ı bîd başlıyor",
+  "rem_white": "Yarın eyyam-ı bîd {n}: oruç",
   "tab_cal": "Takvim",
   "cal_upcoming": "Yaklaşan önemli günler",
   "cal_note": "Tarihler yaklaşıktır; hilalin görülmesine bağlıdır. İslami gün bir önceki akşam güneş batınca başlar. Kadir Gecesi Ramazan'ın son on gününün tek gecelerinde aranır (âdet üzere 27 işaretlenmiştir); İsra ve Miraç'ın tarihi kesin değildir.",
@@ -112,6 +133,9 @@
   "mus_adha": "Kurban Bayramı"
  },
  "ru": {
+  "rem_fast": "Завтра {x}: пост",
+  "rem_white_start": "Завтра начинаются белые дни",
+  "rem_white": "Завтра белый день {n}: пост",
   "tab_cal": "Календарь",
   "cal_upcoming": "Ближайшие важные дни",
   "cal_note": "Даты ориентировочные и зависят от наблюдения новолуния. Исламский день начинается с заходом солнца накануне. Ляйлят аль-кадр ищут в нечётные ночи последней десятки Рамадана (27-я отмечена по обычаю), а дата Исры и Мираджа достоверно не установлена.",
@@ -127,6 +151,9 @@
   "mus_adha": "Курбан-байрам"
  },
  "de": {
+  "rem_fast": "Morgen {x}: Fasten",
+  "rem_white_start": "Morgen beginnen die weißen Tage",
+  "rem_white": "Morgen weißer Tag {n}: Fasten",
   "tab_cal": "Kalender",
   "cal_upcoming": "Nächste wichtige Tage",
   "cal_note": "Die Daten sind Richtwerte und hängen von der Mondsichtung ab. Der islamische Tag beginnt mit dem Sonnenuntergang am Vorabend. Die Lailat al-Qadr sucht man in den ungeraden der letzten zehn Nächte des Ramadan (die 27. ist nach Brauch markiert); das Datum von Isra und Miradsch ist nicht gesichert.",
@@ -142,6 +169,9 @@
   "mus_adha": "Opferfest"
  },
  "it": {
+  "rem_fast": "Domani {x}: digiuno",
+  "rem_white_start": "Domani iniziano i giorni bianchi",
+  "rem_white": "Domani giorno bianco {n}: digiuno",
   "tab_cal": "Calendario",
   "cal_upcoming": "Prossime date importanti",
   "cal_note": "Le date sono indicative: dipendono dall'avvistamento della luna. Il giorno islamico inizia al tramonto della sera precedente. Laylat al-Qadr si cerca nelle notti dispari delle ultime dieci di Ramadan (la 27 è indicata per consuetudine) e la data di Isra e Mi'raj non è accertata.",
@@ -157,6 +187,9 @@
   "mus_adha": "Eid al-Adha"
  },
  "pt": {
+  "rem_fast": "Amanhã {x}: jejum",
+  "rem_white_start": "Amanhã começam os dias brancos",
+  "rem_white": "Amanhã, dia branco {n}: jejum",
   "tab_cal": "Calendário",
   "cal_upcoming": "Próximas datas importantes",
   "cal_note": "As datas são indicativas: dependem da observação da lua. O dia islâmico começa ao pôr do sol da véspera. A Laylat al-Qadr procura-se nas noites ímpares das dez últimas do Ramadão (a 27 é assinalada por costume) e a data de Isra e Mi'raj não está estabelecida com certeza.",
@@ -172,6 +205,9 @@
   "mus_adha": "Eid al-Adha"
  },
  "nl": {
+  "rem_fast": "Morgen {x}: vasten",
+  "rem_white_start": "Morgen beginnen de witte dagen",
+  "rem_white": "Morgen witte dag {n}: vasten",
   "tab_cal": "Kalender",
   "cal_upcoming": "Komende belangrijke dagen",
   "cal_note": "De data zijn indicatief en hangen af van de maanwaarneming. De islamitische dag begint bij zonsondergang op de vooravond. Laylat al-Qadr zoekt men in de oneven nachten van de laatste tien van Ramadan (de 27e is volgens gewoonte aangegeven); de datum van Isra en Mi'raj staat niet vast.",
