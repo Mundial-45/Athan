@@ -1,11 +1,15 @@
 # Athan
 
-Horarios de oración en cualquier lugar del mundo, instalable como app (PWA).
+Horarios de oración en cualquier lugar del mundo, instalable como app (PWA). Español, français, English, العربية.
 
-- Elige la ciudad y el método se selecciona solo según el país; puedes cambiarlo (más de 25 métodos, ángulos personalizados y ajustes en minutos).
-- Salida y puesta del Sol con las series de NOAA (verificadas contra NOAA y ephem, diferencia de unos 3 s).
-- Maghrib = puesta del Sol + 1 minuto.
-- Imsak = Fajr menos 20 / 15 / 10 / 5 min según el ángulo de Fajr (12° / 14° / 15° / 18°).
-- Cuenta atrás hasta la próxima oración, Qibla, medianoche y último tercio de la noche.
+**Primer arranque:** idioma → ciudad → se aplica el método por defecto del país (se puede cambiar en Ajustes).
 
-Abre `index.html` (o la página publicada en GitHub Pages).
+**Pestañas**
+1. **Inicio:** ciudad, fecha (gregoriana e hijri), próxima oración con cuenta atrás y un zikr/dua que cambia solo cada 30 minutos (toca para otro).
+2. **Horarios:** Imsak, Fajr, salida del sol, Dhuhr, Asr, Maghrib, Isha, mitad de la noche y último tercio; navegación por días y Qibla.
+3. **Ajustes:** idioma, ciudad, formato de hora, método (26 + personalizado), Asr, latitudes altas, minutos de Imsak, ajuste por oración, avisos (notificación, sonido, aviso previo, vibración).
+4. **Información:** cómo se calcula, avisos importantes, privacidad y fuentes.
+
+Cálculo: salida/puesta del Sol con las series de NOAA; Maghrib = puesta + 1 min; Imsak = Fajr − 20/15/10/5 min según el ángulo de Fajr (12°/14°/15°/18°).
+
+Ficheros: `index.html`, `style.css`, `app.js`, `i18n.js`, `adhkar.js`, `prayer-times.js`.

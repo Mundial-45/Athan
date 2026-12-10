@@ -2,483 +2,165 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Athan · Horarios de oración</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Athan</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#b5542c">
+<meta name="theme-color" content="#0b1424">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<style>
-  :root {
-    --bg: #0b1424; --bg2: #11213a; --card: #14253f; --card2: #1a2f4f; --line: rgba(255,255,255,.08);
-    --text: #eef2f8; --muted: #8fa3bf; --gold: #e0b45c; --gold2: #f3d58e; --teal: #3fb6a8;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { background: var(--bg); }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text);
-    background: var(--bg); min-height: 100vh; line-height: 1.45; }
-  .ar { font-family: "Noto Naskh Arabic", "Amiri", "Scheherazade New", "Traditional Arabic", serif; }
-  .app { max-width: 520px; margin: 0 auto; padding-bottom: 40px; }
-
-  /* Cabecera */
-  .hero { position: relative; overflow: hidden; padding: 20px 20px 28px; text-align: center;
-    background: radial-gradient(120% 90% at 50% 0%, #25456f 0%, #132642 45%, #0b1424 100%);
-    border-radius: 0 0 32px 32px; }
-  .hero::before { content: ""; position: absolute; inset: 0; opacity: .07; pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1'%3E%3Crect x='20' y='20' width='40' height='40'/%3E%3Crect x='20' y='20' width='40' height='40' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='8'/%3E%3C/g%3E%3C/svg%3E"); }
-  .hero > * { position: relative; }
-  .brand { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
-  .brand .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: .06em; font-size: .95rem; }
-  .brand .logo svg { width: 24px; height: 24px; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.1); border: 1px solid var(--line);
-    color: var(--text); border-radius: 999px; padding: 7px 13px; font-size: .82rem; cursor: pointer; }
-  .chip svg { width: 15px; height: 15px; }
-  #place-box { margin: 0; }
-  #place-name { font-size: 1.35rem; font-weight: 700; }
-  #place-meta { display: block; color: var(--muted); font-size: .72rem; margin-top: 2px; }
-  .dates { margin-top: 6px; font-size: .86rem; color: var(--gold2); }
-  .dates .ar { font-size: 1rem; }
-  #next { margin-top: 22px; }
-  #next .lbl { color: var(--muted); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; }
-  #next-name { font-size: 1.15rem; margin-top: 6px; color: var(--gold2); font-weight: 600; }
-  #next-time { font-size: 4rem; font-weight: 300; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-  #next-left { margin-top: 4px; color: var(--teal); font-weight: 600; }
-  .bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,.12); margin: 16px auto 0; max-width: 260px; overflow: hidden; }
-  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), var(--gold)); transition: width .6s; }
-
-  /* Paneles */
-  .section { padding: 0 16px; }
-  details.panel, .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; margin: 14px 0; }
-  details.panel > summary { list-style: none; cursor: pointer; padding: 14px 16px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
-  details.panel > summary::-webkit-details-marker { display: none; }
-  details.panel > summary::after { content: "›"; color: var(--muted); font-size: 1.4rem; transition: transform .2s; }
-  details.panel[open] > summary::after { transform: rotate(90deg); }
-  .panel-body { padding: 0 16px 16px; }
-  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-  label { display: block; font-size: .76rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-  input, select { width: 100%; padding: 10px 11px; border: 1px solid var(--line); border-radius: 10px; font-size: .92rem;
-    background: var(--bg2); color: var(--text); color-scheme: dark; }
-  input:focus, select:focus { outline: none; border-color: var(--gold); }
-  button { border: none; border-radius: 10px; padding: 10px 16px; font-size: .88rem; font-weight: 600; cursor: pointer; font-family: inherit; }
-  .primary { background: var(--gold); color: #2a1d05; } .primary:hover { background: var(--gold2); }
-  .secondary { background: var(--card2); color: var(--text); border: 1px solid var(--line); }
-  .secondary:hover { background: #22406a; }
-  .searchrow { display: flex; gap: 8px; flex-wrap: wrap; }
-  .searchrow input { flex: 1 1 180px; width: auto; }
-  #results-list { list-style: none; margin: 10px 0 0; padding: 0; }
-  #results-list li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 6px; cursor: pointer; font-size: .9rem; background: var(--bg2); }
-  #results-list li:hover { background: var(--card2); }
-  .place { font-weight: 700; }
-  .meta { color: var(--muted); font-size: .82rem; }
-  .hint { font-size: .78rem; color: var(--muted); margin-top: 6px; }
-  .hidden { display: none !important; }
-  .angles { margin-top: 12px; }
-  .switch { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: .88rem; color: var(--text); font-weight: 500; }
-  .switch input { width: auto; }
-
-  /* Lista de oraciones */
-  table, tbody { display: block; width: 100%; }
-  thead { display: none; }
-  #tbl { margin: 14px 0 0; }
-  tr { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; background: var(--card);
-    border: 1px solid var(--line); border-radius: 16px; padding: 13px 16px; margin-bottom: 8px; }
-  td { padding: 0; border: 0; }
-  td.name { display: flex; flex-direction: column; }
-  td.name b { font-weight: 600; font-size: 1.02rem; }
-  td.name .ar { color: var(--gold2); font-size: .98rem; opacity: .9; }
-  td.time { font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
-  td.adj { display: none; }
-  body.edit td.adj { display: block; }
-  td.adj input { width: 74px; padding: 6px 8px; }
-  tr.minor { background: transparent; border-color: var(--line); padding: 9px 16px; }
-  tr.minor td.name b { font-weight: 500; font-size: .9rem; color: var(--muted); }
-  tr.minor td.name .ar { font-size: .85rem; opacity: .7; }
-  tr.minor td.time { font-size: 1.05rem; font-weight: 500; color: var(--muted); }
-  tr.past { opacity: .5; }
-  tr.now { background: linear-gradient(135deg, #24467a, #1b3560); border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset, 0 8px 24px rgba(0,0,0,.35); opacity: 1; }
-  tr.now td.name b, tr.now td.time { color: #fff; }
-  tr.now td.time { font-size: 1.55rem; }
-
-  .note { font-size: .82rem; color: var(--muted); }
-  .note strong { color: var(--text); }
-  footer { font-size: .74rem; color: var(--muted); margin: 18px 16px 0; text-align: center; }
-  footer a { color: var(--gold2); }
-  #empty { text-align: center; padding: 26px 10px; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="app">
-  <header class="hero">
-    <div class="brand">
-      <div class="logo"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="#f3d58e"/><circle cx="60" cy="42" r="28" fill="#132642"/></svg>ATHAN</div>
-      <button class="chip" id="btnPlaceToggle" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Lugar</button>
-    </div>
-    <div id="place-box" class="hidden">
-      <div class="place" id="place-name"></div>
-      <span class="meta" id="place-meta"></span>
-    </div>
-    <div class="dates" id="dates"></div>
-    <div id="next" class="hidden">
-      <div class="lbl">Próxima oración</div>
-      <div id="next-name"></div>
-      <div id="next-time"></div>
-      <div id="next-left"></div>
-      <div class="bar"><i id="next-bar"></i></div>
-    </div>
-  </header>
 
-  <div class="section">
-    <details class="panel" id="placepanel" open>
-      <summary>Elegir lugar</summary>
-      <div class="panel-body">
-        <div class="searchrow">
-          <input id="q" type="text" placeholder="Ciudad (Lyon, Logroño, Casablanca…)" autocomplete="off">
-          <button class="primary" id="btnSearch">Buscar</button>
-          <button class="secondary" id="btnGeo">Mi ubicación</button>
-        </div>
-        <ul id="results-list"></ul>
+<!-- Bienvenida: idioma → ciudad -->
+<div id="onb" class="hidden">
+  <div class="box">
+    <svg class="logo" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#b5542c"/><circle cx="50" cy="50" r="26" fill="#faf9f7"/><circle cx="59" cy="43" r="25" fill="#b5542c"/></svg>
+    <h1>ATHAN</h1>
+    <div id="step-lang">
+      <div class="meta">مواقيت الصلاة · Prayer times · Horaires de prière · Horarios de oración</div>
+      <div class="langs" id="lang-buttons"></div>
+    </div>
+    <div id="step-city" class="hidden left">
+      <h2 id="onb-title" data-i="choose_city"></h2>
+      <div class="row2">
+        <input id="q" type="text" data-ph="search_ph" autocomplete="off">
+        <button class="primary" id="btnSearch" data-i="search"></button>
       </div>
-    </details>
-
-    <div id="empty" class="meta">Elige un lugar para ver los horarios.</div>
-    <table id="tbl" class="hidden">
-      <thead><tr><th>Oración</th><th>Ajuste (min)</th><th>Hora</th></tr></thead>
-      <tbody id="tbody"></tbody>
-    </table>
-    <div class="hint hidden" id="qibla"></div>
-    <div class="hint hidden" id="tzinfo"></div>
-    <div style="margin-top:12px" class="hidden" id="actions">
-      <button class="secondary" id="btnCopy">Copiar horarios</button>
+      <div class="row2" style="margin-top:8px">
+        <button class="secondary" id="btnGeo" data-i="my_location"></button>
+        <button class="secondary hidden" id="btnOnbCancel" data-i="cancel"></button>
+      </div>
+      <ul id="results-list"></ul>
+      <div id="confirm" class="card hidden">
+        <div class="place" id="c-name"></div><div class="meta" id="c-meta"></div>
+        <div class="lbl" style="margin-top:12px" data-i="default_method"></div>
+        <div id="c-method" style="font-weight:600;margin-top:2px"></div>
+        <div class="hint" data-i="method_changeable"></div>
+        <button class="primary" id="btnStart" style="width:100%;margin-top:14px" data-i="start"></button>
+      </div>
     </div>
-
-    <details class="panel">
-      <summary>Método de cálculo y ajustes</summary>
-      <div class="panel-body">
-        <div class="row">
-          <div>
-            <label for="method">Método (como en MAWAQIT)</label>
-            <select id="method"></select>
-            <div class="hint" id="method-hint"></div>
-          </div>
-          <div>
-            <label for="asr">Asr</label>
-            <select id="asr">
-              <option value="standard">Malikí / Shafi'i / Hanbalí (sombra = 1×)</option>
-              <option value="hanafi">Hanafí (sombra = 2×)</option>
-            </select>
-          </div>
-          <div>
-            <label for="highlats">Latitudes altas</label>
-            <select id="highlats">
-              <option value="angle">Basado en el ángulo</option>
-              <option value="middle">Mitad de la noche</option>
-              <option value="seventh">Un séptimo de la noche</option>
-              <option value="none">Sin corrección</option>
-            </select>
-          </div>
-          <div>
-            <label for="date">Fecha</label>
-            <input id="date" type="date">
-          </div>
-          <div>
-            <label for="cimsak">Imsak: minutos antes del Fajr (vacío = automático)</label>
-            <input id="cimsak" type="number" step="1" min="0" placeholder="auto">
-          </div>
-        </div>
-        <div class="row angles hidden" id="custom-angles">
-          <div><label for="cfajr">Ángulo Fajr (°)</label><input id="cfajr" type="number" step="0.1" value="18"></div>
-          <div><label for="cisha">Ángulo Isha (°)</label><input id="cisha" type="number" step="0.1" value="17"></div>
-          <div><label for="cishamin">Isha: minutos tras Maghrib (0 = usar ángulo)</label><input id="cishamin" type="number" step="1" value="0"></div>
-        </div>
-        <label class="switch"><input type="checkbox" id="editadj"> Mostrar ajustes en minutos por oración</label>
-      </div>
-    </details>
-
-    <details class="panel">
-      <summary>Cómo se calcula</summary>
-      <div class="panel-body note">
-        <p>El Imsak se resta del Fajr según su ángulo: 12° → 20 min, 14° → 15 min, 15° → 10 min, 18° → 5 min (para otros ángulos, el más cercano); puedes forzar los minutos en los ajustes.</p>
-        <p>Maghrib es la puesta de sol más 1 minuto de margen. Salida y puesta del Sol verificadas contra NOAA y ephem (diferencia de unos 3 segundos).</p>
-        <p>MAWAQIT no impone un único cálculo: cada mezquita elige un método o introduce su propio calendario. Para obtener <strong>exactamente</strong> los horarios de tu mezquita, elige su método y, si hace falta, ajusta los minutos. Esta app no se conecta a MAWAQIT: usa las mismas fórmulas astronómicas.</p>
-      </div>
-    </details>
   </div>
-
-  <footer>
-    Métodos según el <a href="https://help.mawaqit.net/en/articles/9047426-why-are-prayer-times-different-from-one-mosque-to-another" target="_blank" rel="noopener">centro de ayuda de MAWAQIT</a>.
-    Lugares: <a href="https://open-meteo.com/en/docs/geocoding-api" target="_blank" rel="noopener">Open-Meteo</a>.
-    Orientativo: en caso de duda, prevalece el horario de tu mezquita.
-  </footer>
 </div>
 
+<div class="app" id="app">
+
+  <!-- 1. Inicio -->
+  <section class="tab on" id="tab-home">
+    <header class="hero">
+      <div class="brand"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="#f3d58e"/><circle cx="60" cy="42" r="28" fill="#132642"/></svg>ATHAN</div>
+      <div id="h-city"></div>
+      <div id="h-dates"></div>
+      <div id="next">
+        <div class="lbl" data-i="next_prayer"></div>
+        <div id="n-name"></div>
+        <div id="n-time"></div>
+        <div id="n-left"></div>
+        <div class="bar"><i id="n-bar"></i></div>
+      </div>
+    </header>
+    <div class="section">
+      <div class="zikr" id="zikr">
+        <div class="lbl" data-i="zikr_title"></div>
+        <div class="ar-text ar" id="z-ar" style="margin-top:8px"></div>
+        <div class="tr" id="z-tr"></div>
+        <div class="src" id="z-src"></div>
+        <div class="hintx" data-i="zikr_next"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Horarios -->
+  <section class="tab" id="tab-times"><div class="section">
+    <div class="daynav">
+      <button id="dPrev" aria-label="-">&#8249;</button>
+      <div class="d" id="dLabel"></div>
+      <button id="dNext" aria-label="+">&#8250;</button>
+    </div>
+    <div id="plist"></div>
+    <div class="hint" id="qibla"></div>
+    <div class="hint" id="tzinfo"></div>
+    <div class="card warn hidden" id="latwarn" style="margin-top:12px"></div>
+    <div class="row2" style="margin-top:12px"><button class="secondary" id="btnToday" data-i="today"></button><button class="secondary" id="btnCopy" data-i="copy"></button></div>
+  </div></section>
+
+  <!-- 3. Ajustes -->
+  <section class="tab" id="tab-settings"><div class="section">
+    <h2 class="title" data-i="tab_settings"></h2>
+
+    <h3 class="sub" data-i="s_general"></h3>
+    <div class="card">
+      <label class="f" for="s-lang" data-i="language"></label><select id="s-lang"></select>
+      <label class="f" data-i="location"></label>
+      <div class="row2" style="align-items:center"><div style="flex:1"><div class="place" id="s-place"></div><div class="meta" id="s-placemeta"></div></div><button class="secondary" id="btnChangeCity" data-i="change_city"></button></div>
+      <label class="f" for="s-fmt" data-i="time_format"></label>
+      <select id="s-fmt"><option value="24" data-i="h24"></option><option value="12" data-i="h12"></option></select>
+      <label class="f" for="s-hijri" data-i="hijri_offset"></label>
+      <select id="s-hijri"><option value="-2">-2</option><option value="-1">-1</option><option value="0">0</option><option value="1">+1</option><option value="2">+2</option></select>
+    </div>
+
+    <h3 class="sub" data-i="s_calc"></h3>
+    <div class="card">
+      <label class="f" for="s-method" data-i="method"></label><select id="s-method"></select>
+      <div class="hint" id="s-methodhint"></div>
+      <div id="custom-angles" class="hidden">
+        <div class="grid2">
+          <div><label class="f" for="s-cfajr" data-i="fajr_angle"></label><input id="s-cfajr" type="number" step="0.1"></div>
+          <div><label class="f" for="s-cisha" data-i="isha_angle"></label><input id="s-cisha" type="number" step="0.1"></div>
+        </div>
+        <label class="f" for="s-cishamin" data-i="isha_min"></label><input id="s-cishamin" type="number" step="1" min="0">
+      </div>
+      <label class="f" for="s-asr" data-i="asr_label"></label>
+      <select id="s-asr"><option value="standard" data-i="asr_std"></option><option value="hanafi" data-i="asr_hanafi"></option></select>
+      <label class="f" for="s-hl" data-i="highlats"></label>
+      <select id="s-hl"><option value="angle" data-i="hl_angle"></option><option value="middle" data-i="hl_middle"></option><option value="seventh" data-i="hl_seventh"></option><option value="none" data-i="hl_none"></option></select>
+      <label class="f" for="s-imsak" data-i="imsak_min"></label><input id="s-imsak" type="number" step="1" min="0" data-ph="imsak_auto">
+    </div>
+    <div class="card">
+      <div style="font-weight:600" data-i="adjustments"></div><div class="hint" style="margin:2px 0 8px" data-i="adj_hint"></div>
+      <div id="adj-list"></div>
+    </div>
+
+    <h3 class="sub" data-i="s_alerts"></h3>
+    <div class="card">
+      <div class="adjrow"><div><div style="font-weight:600" data-i="notif_perm"></div><div class="meta" id="notif-state"></div></div><button class="secondary" id="btnNotif" data-i="notif_enable"></button></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:4px" data-i="alert_for"></div>
+      <div id="alert-list"></div>
+    </div>
+    <div class="card">
+      <label class="f" for="s-remind" data-i="remind_before"></label><select id="s-remind"></select>
+      <label class="f" for="s-sound" data-i="sound"></label>
+      <select id="s-sound"><option value="chime" data-i="snd_chime"></option><option value="none" data-i="snd_silent"></option></select>
+      <label class="f" for="s-vol" data-i="volume"></label><input id="s-vol" type="range" min="10" max="100" step="5">
+      <div class="sw" style="margin-top:8px"><span data-i="vibrate"></span><input type="checkbox" id="s-vib"></div>
+      <button class="secondary" id="btnTest" style="width:100%;margin-top:10px" data-i="test"></button>
+      <div class="hint" data-i="alerts_note"></div>
+    </div>
+  </div></section>
+
+  <!-- 4. Información -->
+  <section class="tab" id="tab-info"><div class="section note">
+    <h2 class="title" data-i="tab_info"></h2>
+    <div class="card"><b data-i="i_about"></b><p data-i="i_about_txt"></p></div>
+    <div class="card"><b data-i="i_calc"></b><ul><li data-i="i_calc_1"></li><li data-i="i_calc_2"></li><li data-i="i_calc_3"></li><li data-i="i_calc_4"></li><li data-i="i_calc_5"></li></ul></div>
+    <div class="card warn"><b data-i="i_notices"></b><ul><li data-i="i_n1"></li><li data-i="i_n2"></li><li data-i="i_n3"></li><li data-i="i_n4"></li></ul></div>
+    <div class="card"><b data-i="i_privacy"></b><p data-i="i_privacy_txt"></p></div>
+    <div class="card"><b data-i="i_sources"></b><p><a style="color:var(--gold2)" href="https://help.mawaqit.net/en/articles/9047426-why-are-prayer-times-different-from-one-mosque-to-another" target="_blank" rel="noopener">MAWAQIT</a> · <a style="color:var(--gold2)" href="https://gml.noaa.gov/grad/solcalc/" target="_blank" rel="noopener">NOAA</a> · <a style="color:var(--gold2)" href="https://open-meteo.com/en/docs/geocoding-api" target="_blank" rel="noopener">Open-Meteo</a></p><p><span data-i="version"></span> 1.0</p></div>
+  </div></section>
+</div>
+
+<nav class="tabs"><div class="in">
+  <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span data-i="tab_home"></span></button>
+  <button data-tab="times"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i="tab_times"></span></button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span data-i="tab_settings"></span></button>
+  <button data-tab="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span data-i="tab_info"></span></button>
+</div></nav>
+
 <script src="prayer-times.js"></script>
-<script>
-(function () {
-  var PT = window.PrayerTimes;
-  var $ = function (id) { return document.getElementById(id); };
-  var place = null;
-  var lastText = '';
-
-  // Sugerencia de método por país (solo una sugerencia inicial)
-  var COUNTRY_METHOD = { FR: 'france', BE: 'france', MA: 'morocco', DZ: 'ministry', TN: 'tunisia', TR: 'diyanet',
-    SA: 'ummqura', YE: 'ummqura', AE: 'dubai', QA: 'qatar', BH: 'gulf', OM: 'gulf', KW: 'kuwait',
-    EG: 'egypt', SD: 'egypt', SY: 'egypt', IQ: 'egypt', JO: 'egypt', LB: 'egypt', PS: 'egypt', LY: 'egypt',
-    PK: 'karachi', IN: 'karachi', BD: 'karachi', AF: 'karachi', MY: 'jakim', BN: 'jakim', SG: 'singapore', ID: 'indonesia',
-    IR: 'tehran', RU: 'russia', US: 'isna', CA: 'isna' };
-
-  var PRAYERS = [
-    { key: 'imsak', label: 'Imsak', ar: 'إمساك', minor: true },
-    { key: 'fajr', label: 'Fajr', ar: 'الفجر' },
-    { key: 'sunrise', label: 'Salida del sol', ar: 'الشروق', minor: true },
-    { key: 'dhuhr', label: 'Dhuhr', ar: 'الظهر' },
-    { key: 'asr', label: 'Asr', ar: 'العصر' },
-    { key: 'maghrib', label: 'Maghrib', ar: 'المغرب' },
-    { key: 'isha', label: 'Isha', ar: 'العشاء' },
-    { key: 'midnight', label: 'Mitad de la noche', ar: 'منتصف الليل', minor: true },
-    { key: 'lastThird', label: 'Último tercio de la noche', ar: 'الثلث الأخير', minor: true }
-  ];
-
-  // ---- Estado persistente ligero ----
-  var STORE = 'horarios-oracion-v1';
-  function save() {
-    try { localStorage.setItem(STORE, JSON.stringify(state())); } catch (e) {}
-  }
-  function load() {
-    try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; }
-  }
-  function state() {
-    var adj = {};
-    PRAYERS.forEach(function (p) { var el = $('adj-' + p.key); if (el) adj[p.key] = parseInt(el.value, 10) || 0; });
-    return { place: place, method: $('method').value, asr: $('asr').value, highlats: $('highlats').value,
-      cimsak: $('cimsak').value, cfajr: $('cfajr').value, cisha: $('cisha').value, cishamin: $('cishamin').value, adj: adj };
-  }
-
-  // ---- UI inicial ----
-  var msel = $('method');
-  Object.keys(PT.METHODS).forEach(function (k) {
-    var o = document.createElement('option'); o.value = k; o.textContent = PT.METHODS[k].name; msel.appendChild(o);
-  });
-  $('btnPlaceToggle').addEventListener('click', function () { var d = $('placepanel'); d.open = !d.open; if (d.open) $('q').focus(); });
-  $('editadj').addEventListener('change', function () { document.body.classList.toggle('edit', this.checked); });
-  var tb = $('tbody');
-  PRAYERS.forEach(function (p) {
-    var tr = document.createElement('tr'); tr.id = 'r-' + p.key; if (p.minor) tr.className = 'minor';
-    var td1 = document.createElement('td'); td1.className = 'name';
-    var nb = document.createElement('b'); nb.textContent = p.label; td1.appendChild(nb);
-    if (p.ar) { var na = document.createElement('span'); na.className = 'ar'; na.lang = 'ar'; na.textContent = p.ar; td1.appendChild(na); }
-    var td2 = document.createElement('td'); td2.className = 'adj';
-    if (!p.minor || p.key === 'sunrise' || p.key === 'imsak') {
-      var inp = document.createElement('input'); inp.type = 'number'; inp.step = '1'; inp.value = '0'; inp.id = 'adj-' + p.key;
-      inp.addEventListener('input', function () { render(); save(); });
-      td2.appendChild(inp);
-    }
-    var td3 = document.createElement('td'); td3.className = 'time'; td3.id = 't-' + p.key; td3.textContent = '--:--';
-    tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tb.appendChild(tr);
-  });
-
-  var today = new Date();
-  $('date').value = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
-
-  // Restaurar ajustes guardados
-  var saved = load();
-  if (saved) {
-    if (saved.method) msel.value = saved.method;
-    if (saved.asr) $('asr').value = saved.asr;
-    if (saved.highlats) $('highlats').value = saved.highlats;
-    if (saved.cfajr) $('cfajr').value = saved.cfajr;
-    if (saved.cisha) $('cisha').value = saved.cisha;
-    if (saved.cimsak != null) $('cimsak').value = saved.cimsak;
-    if (saved.cishamin) $('cishamin').value = saved.cishamin;
-    if (saved.adj) Object.keys(saved.adj).forEach(function (k) { var el = $('adj-' + k); if (el) el.value = saved.adj[k]; });
-    if (saved.place) setPlace(saved.place, false);
-  }
-  updateMethodUI();
-
-  // ---- Búsqueda de lugares ----
-  function search() {
-    var q = $('q').value.trim();
-    if (!q) return;
-    var ul = $('results-list'); ul.textContent = '';
-    var li = document.createElement('li'); li.textContent = 'Buscando…'; ul.appendChild(li);
-    fetch('https://geocoding-api.open-meteo.com/v1/search?count=8&language=es&format=json&name=' + encodeURIComponent(q))
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        ul.textContent = '';
-        if (!d.results || !d.results.length) { var n = document.createElement('li'); n.textContent = 'Sin resultados.'; ul.appendChild(n); return; }
-        d.results.forEach(function (r) {
-          var li = document.createElement('li');
-          var name = document.createElement('span'); name.className = 'place'; name.textContent = r.name;
-          var meta = document.createElement('span'); meta.className = 'meta';
-          meta.textContent = ' · ' + [r.admin1, r.country].filter(Boolean).join(', ') + ' · ' + r.timezone;
-          li.appendChild(name); li.appendChild(meta);
-          li.addEventListener('click', function () {
-            setPlace({ name: r.name, region: [r.admin1, r.country].filter(Boolean).join(', '), lat: r.latitude, lng: r.longitude,
-              tz: r.timezone, cc: r.country_code }, true);
-            ul.textContent = '';
-          });
-          ul.appendChild(li);
-        });
-      })
-      .catch(function () { ul.textContent = ''; var n = document.createElement('li'); n.textContent = 'No se pudo buscar (sin conexión).'; ul.appendChild(n); });
-  }
-  $('btnSearch').addEventListener('click', search);
-  $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') search(); });
-
-  $('btnGeo').addEventListener('click', function () {
-    if (!navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition(function (p) {
-      setPlace({ name: 'Mi ubicación', region: p.coords.latitude.toFixed(3) + ', ' + p.coords.longitude.toFixed(3),
-        lat: p.coords.latitude, lng: p.coords.longitude, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, cc: null }, true);
-    }, function () { alert('No se pudo obtener la ubicación.'); });
-  });
-
-  function setPlace(p, suggest) {
-    place = p;
-    $('place-box').classList.remove('hidden');
-    $('place-name').textContent = p.name;
-    $('place-meta').textContent = p.region + ' · lat ' + p.lat.toFixed(3) + ', lon ' + p.lng.toFixed(3) + ' · ' + p.tz;
-    if (suggest && p.cc && COUNTRY_METHOD[p.cc]) msel.value = COUNTRY_METHOD[p.cc];
-    else if (suggest) msel.value = 'mwl';
-    var auto = suggest ? (p.cc && COUNTRY_METHOD[p.cc] ? PT.METHODS[COUNTRY_METHOD[p.cc]].name : PT.METHODS.mwl.name) : null;
-    if (auto) $('place-meta').textContent += ' · método automático del país: ' + auto;
-    $('placepanel').open = false;
-    updateMethodUI(); render(); save();
-  }
-
-  function updateMethodUI() {
-    var m = PT.METHODS[msel.value];
-    $('custom-angles').classList.toggle('hidden', msel.value !== 'custom');
-    var txt = msel.value === 'custom' ? '' :
-      'Fajr ' + m.fajr + '° · Isha ' + (m.ishaMin ? m.ishaMin + ' min tras Maghrib' : m.isha + '°');
-    $('method-hint').textContent = txt + (msel.value === 'custom' ? '' : ' — preseleccionado según el país; cámbialo por el de tu mezquita.');
-  }
-
-  // ---- Zona horaria: desfase UTC (horas) para una fecha ----
-  function tzOffsetHours(tz, y, m, d) {
-    var ref = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
-    var parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric',
-      day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(ref);
-    var v = {}; parts.forEach(function (p) { if (p.type !== 'literal') v[p.type] = parseInt(p.value, 10); });
-    var asUTC = Date.UTC(v.year, v.month - 1, v.day, v.hour, v.minute, v.second);
-    return (asUTC - ref.getTime()) / 3600000;
-  }
-
-  function fmt(h) {
-    if (h == null || isNaN(h)) return '--:--';
-    var m = Math.round(h * 60); m = ((m % 1440) + 1440) % 1440;
-    return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
-  }
-
-  // ---- Cálculo y pintado ----
-  // Regla de Imsak: 12° → 20 min, 14° → 15 min, 15° → 10 min, 18° → 5 min antes del Fajr
-  // (para otros ángulos se usa el más cercano; en empate, el de más margen).
-  function imsakMinutes(angle) {
-    var IMSAK_RULE = [[12, 20], [14, 15], [15, 10], [18, 5]];
-    var ov = $('cimsak').value;
-    if (ov !== '' && !isNaN(parseFloat(ov))) return Math.max(0, parseFloat(ov));
-    var best = IMSAK_RULE[0];
-    IMSAK_RULE.forEach(function (r) { if (Math.abs(r[0] - angle) < Math.abs(best[0] - angle)) best = r; });
-    return best[1];
-  }
-  var lastVals, lastTz;
-  function nextKeys() { return [['fajr', 'Fajr'], ['sunrise', 'Salida del sol'], ['dhuhr', 'Dhuhr'], ['asr', 'Asr'], ['maghrib', 'Maghrib'], ['isha', 'Isha']]; }
-  function updateNext() {
-    var NEXT_KEYS = nextKeys();
-    var box = $('next');
-    var rows = document.querySelectorAll('#tbody tr');
-    for (var i0 = 0; i0 < rows.length; i0++) rows[i0].classList.remove('now', 'past');
-    if (!lastVals) { box.classList.add('hidden'); return; }
-    var now = new Date(Date.now() + lastTz * 3600e3);
-    var ds = now.getUTCFullYear() + '-' + String(now.getUTCMonth() + 1).padStart(2, '0') + '-' + String(now.getUTCDate()).padStart(2, '0');
-    if ($('date').value !== ds) { box.classList.add('hidden'); return; }
-    var h = now.getUTCHours() + now.getUTCMinutes() / 60 + now.getUTCSeconds() / 3600, found = null, prev = null;
-    for (var i = 0; i < NEXT_KEYS.length; i++) {
-      var v = lastVals[NEXT_KEYS[i][0]];
-      if (v == null || isNaN(v)) continue;
-      if (v > h) { found = [NEXT_KEYS[i][1], v, NEXT_KEYS[i][0]]; break; }
-      prev = [NEXT_KEYS[i][0], v];
-      var pr = $('r-' + NEXT_KEYS[i][0]); if (pr) pr.classList.add('past');
-    }
-    box.classList.remove('hidden');
-    if (!found) { $('next-name').textContent = 'Hasta el Fajr de mañana'; $('next-time').textContent = ''; $('next-left').textContent = ''; $('next-bar').style.width = '100%'; return; }
-    var nr = $('r-' + found[2]); if (nr) { nr.classList.remove('past'); nr.classList.add('now'); }
-    var m = Math.max(0, Math.round((found[1] - h) * 60));
-    $('next-name').textContent = found[0];
-    $('next-time').textContent = fmt(found[1]);
-    $('next-left').textContent = 'en ' + (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60) + ' min';
-    var start = prev ? prev[1] : Math.max(0, found[1] - 6);
-    $('next-bar').style.width = Math.max(0, Math.min(100, (h - start) / (found[1] - start) * 100)) + '%';
-  }
-  setInterval(updateNext, 20000);
-  function render() {
-    if (!place) return;
-    var dv = $('date').value.split('-').map(Number);
-    if (dv.length < 3 || isNaN(dv[0])) return;
-    var m = PT.METHODS[msel.value];
-    var fajrA = m.fajr, ishaA = m.isha, ishaMin = m.ishaMin || 0;
-    if (msel.value === 'custom') {
-      fajrA = parseFloat($('cfajr').value) || 18; ishaA = parseFloat($('cisha').value) || 17;
-      ishaMin = parseInt($('cishamin').value, 10) || 0;
-    }
-    var tz;
-    try { tz = tzOffsetHours(place.tz, dv[0], dv[1], dv[2]); } catch (e) { tz = Math.round(place.lng / 15); }
-    var r = PT.compute({ lat: place.lat, lng: place.lng, tz: tz, year: dv[0], month: dv[1], day: dv[2],
-      fajrAngle: fajrA, ishaAngle: ishaA, ishaMinutes: ishaMin, asr: $('asr').value, highLats: $('highlats').value });
-
-    var lines = [place.name + ' — ' + $('date').value + ' — ' + m.name];
-    var vals = {};
-    PRAYERS.forEach(function (p) {
-      var adjEl = $('adj-' + p.key);
-      var adj = adjEl ? (parseInt(adjEl.value, 10) || 0) : 0;
-      var h = r[p.key];
-      if (p.key === 'imsak') h = NaN;
-      if (h != null && !isNaN(h)) h += adj / 60;
-      vals[p.key] = h;
-    });
-    // Imsak = Fajr (ya ajustado) menos unos minutos que dependen del ángulo de Fajr
-    var imOff = imsakMinutes(fajrA);
-    if (!isNaN(vals.fajr)) vals.imsak = vals.fajr - imOff / 60 + ((parseInt(($('adj-imsak') || {}).value, 10) || 0) / 60);
-    // Medianoche y último tercio se derivan de Maghrib y Fajr ya ajustados
-    if (!isNaN(vals.maghrib) && !isNaN(vals.fajr)) {
-      var nl = ((vals.fajr - vals.maghrib) % 24 + 24) % 24;
-      vals.midnight = vals.maghrib + nl / 2;
-      vals.lastThird = vals.maghrib + (2 * nl) / 3;
-    }
-    PRAYERS.forEach(function (p) {
-      $('t-' + p.key).textContent = fmt(vals[p.key]);
-      lines.push(p.label + ': ' + fmt(vals[p.key]));
-    });
-    lastText = lines.join('\n');
-    lastVals = vals; lastTz = tz; updateNext();
-    try {
-      var dd = new Date(Date.UTC(dv[0], dv[1] - 1, dv[2], 12));
-      var g = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(dd);
-      var hj = new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(dd);
-      $('dates').innerHTML = '';
-      $('dates').appendChild(document.createTextNode(g + ' · ')); var sp = document.createElement('span'); sp.className = 'ar'; sp.lang = 'ar'; sp.textContent = hj; $('dates').appendChild(sp);
-    } catch (e) {}
-
-    $('empty').classList.add('hidden');
-    $('tbl').classList.remove('hidden');
-    $('actions').classList.remove('hidden');
-    var q = $('qibla'); q.classList.remove('hidden');
-    q.textContent = 'Qibla: ' + PT.qibla(place.lat, place.lng).toFixed(1) + '° desde el norte (sentido horario).';
-    var ti = $('tzinfo'); ti.classList.remove('hidden');
-    ti.textContent = 'Hora local de ' + place.tz + ' (UTC' + (tz >= 0 ? '+' : '') + tz + ' en esa fecha).' +
-      (isNaN(r.fajr) || isNaN(r.isha) ? ' Aviso: en esta latitud/fecha el sol no alcanza ese ángulo; revisa la opción de latitudes altas.' : '');
-  }
-
-  ['method', 'asr', 'highlats', 'date', 'cfajr', 'cisha', 'cishamin', 'cimsak'].forEach(function (id) {
-    $(id).addEventListener('input', function () { if (id === 'method') updateMethodUI(); render(); save(); });
-  });
-
-  $('btnCopy').addEventListener('click', function () {
-    if (navigator.clipboard) navigator.clipboard.writeText(lastText).then(function () { $('btnCopy').textContent = 'Copiado ✓'; setTimeout(function () { $('btnCopy').textContent = 'Copiar horarios'; }, 1500); });
-  });
-
-  render();
-})();
-  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(function () {});
-</script>
+<script src="i18n.js"></script>
+<script src="adhkar.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

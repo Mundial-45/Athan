@@ -1,0 +1,362 @@
+(function () {
+  'use strict';
+  var PT = window.PrayerTimes, I = window.I18N, ADH = window.ADHKAR;
+  var $ = function (id) { return document.getElementById(id); };
+  var STORE = 'athan-v1', FIRED = 'athan-fired';
+
+  // ---------- Estado ----------
+  var DEF = { lang: null, place: null, method: 'mwl', asr: 'standard', highlats: 'angle', imsakMin: '', cfajr: 18, cisha: 17, cishamin: 0,
+    adj: {}, hijri: 0, fmt: '24', notif: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, remind: 0, sound: 'chime', vol: 70, vib: true };
+  var S = (function () {
+    var s = {}; try { s = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) {}
+    for (var k in DEF) if (s[k] === undefined) s[k] = DEF[k];
+    return s;
+  })();
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
+
+  // ---------- Idioma ----------
+  function t(k, vars) {
+    var s = (I[S.lang] && I[S.lang][k]) || I.es[k] || k;
+    if (vars) for (var v in vars) s = s.replace('{' + v + '}', vars[v]);
+    return s;
+  }
+  function loc() { return S.lang || 'es'; }
+  function methodName(k) {
+    var m = window.METHOD_NAMES[loc()];
+    return (m && m[k]) || PT.METHODS[k].name;
+  }
+  function applyLang() {
+    var l = loc();
+    document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-i]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i')); });
+    document.querySelectorAll('[data-ph]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-ph')); });
+    buildSelects(); buildLists();
+  }
+
+  // ---------- Zona horaria y cálculo ----------
+  function tzOffset(tz, ref) {
+    var parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric',
+      hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(ref);
+    var v = {}; parts.forEach(function (p) { if (p.type !== 'literal') v[p.type] = parseInt(p.value, 10); });
+    return (Date.UTC(v.year, v.month - 1, v.day, v.hour, v.minute, v.second) - Math.floor(ref.getTime() / 1000) * 1000) / 3600000;
+  }
+  function safeTz(ref) { try { return tzOffset(S.place.tz, ref); } catch (e) { return Math.round(S.place.lng / 15); } }
+  function placeNow() { // fecha y hora decimal locales del lugar
+    var off = safeTz(new Date()), d = new Date(Date.now() + off * 3600e3);
+    return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600 };
+  }
+  function addDays(o, n) { var d = new Date(Date.UTC(o.y, o.m - 1, o.d + n)); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() }; }
+  function ds(o) { return o.y + '-' + String(o.m).padStart(2, '0') + '-' + String(o.d).padStart(2, '0'); }
+
+  function imsakMinutes(angle) {
+    if (S.imsakMin !== '' && S.imsakMin != null && !isNaN(parseFloat(S.imsakMin))) return Math.max(0, parseFloat(S.imsakMin));
+    var R = [[12, 20], [14, 15], [15, 10], [18, 5]], best = R[0];
+    R.forEach(function (r) { if (Math.abs(r[0] - angle) < Math.abs(best[0] - angle)) best = r; });
+    return best[1];
+  }
+  var KEYS = ['imsak', 'fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  function computeDay(o) {
+    var m = PT.METHODS[S.method] || PT.METHODS.mwl, fajrA = m.fajr, ishaA = m.isha, ishaMin = m.ishaMin || 0;
+    if (S.method === 'custom') { fajrA = parseFloat(S.cfajr) || 18; ishaA = parseFloat(S.cisha) || 17; ishaMin = parseInt(S.cishamin, 10) || 0; }
+    var tz = safeTz(new Date(Date.UTC(o.y, o.m - 1, o.d, 12)));
+    var r = PT.compute({ lat: S.place.lat, lng: S.place.lng, tz: tz, year: o.y, month: o.m, day: o.d, fajrAngle: fajrA, ishaAngle: ishaA,
+      ishaMinutes: ishaMin, asr: S.asr, highLats: S.highlats });
+    var v = {};
+    KEYS.forEach(function (k) {
+      var h = r[k]; if (k === 'imsak') h = NaN;
+      if (h != null && !isNaN(h)) h += (parseInt(S.adj[k], 10) || 0) / 60;
+      v[k] = h;
+    });
+    if (!isNaN(v.fajr)) v.imsak = v.fajr - imsakMinutes(fajrA) / 60 + (parseInt(S.adj.imsak, 10) || 0) / 60;
+    if (!isNaN(v.maghrib) && !isNaN(v.fajr)) {
+      var nl = ((v.fajr - v.maghrib) % 24 + 24) % 24;
+      v.midnight = v.maghrib + nl / 2; v.lastthird = v.maghrib + 2 * nl / 3;
+    }
+    return { v: v, tz: tz, bad: isNaN(r.fajr) || isNaN(r.isha) };
+  }
+  function fmt(h) {
+    if (h == null || isNaN(h)) return '--:--';
+    var m = Math.round(h * 60); m = ((m % 1440) + 1440) % 1440;
+    var hh = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0');
+    if (S.fmt === '12') { var ap = hh >= 12 ? 'PM' : 'AM'; hh = hh % 12 || 12; return hh + ':' + mm + ' ' + ap; }
+    return String(hh).padStart(2, '0') + ':' + mm;
+  }
+  function fmtDate(o, opts) { return new Intl.DateTimeFormat(loc(), Object.assign({ timeZone: 'UTC' }, opts)).format(new Date(Date.UTC(o.y, o.m - 1, o.d, 12))); }
+  function fmtHijri(o) {
+    try { return new Intl.DateTimeFormat(loc() + '-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+      .format(new Date(Date.UTC(o.y, o.m - 1, o.d + (parseInt(S.hijri, 10) || 0), 12))); } catch (e) { return ''; }
+  }
+
+  // ---------- País → método ----------
+  var COUNTRY_METHOD = { FR: 'france', BE: 'france', MA: 'morocco', DZ: 'ministry', TN: 'tunisia', TR: 'diyanet',
+    SA: 'ummqura', YE: 'ummqura', AE: 'dubai', QA: 'qatar', BH: 'gulf', OM: 'gulf', KW: 'kuwait',
+    EG: 'egypt', SD: 'egypt', SY: 'egypt', IQ: 'egypt', JO: 'egypt', LB: 'egypt', PS: 'egypt', LY: 'egypt',
+    PK: 'karachi', IN: 'karachi', BD: 'karachi', AF: 'karachi', MY: 'jakim', BN: 'jakim', SG: 'singapore', ID: 'indonesia',
+    IR: 'tehran', RU: 'russia', US: 'isna', CA: 'isna' };
+  var TZ_CC = { 'Europe/Paris': 'FR', 'Europe/Brussels': 'BE', 'Africa/Casablanca': 'MA', 'Africa/Algiers': 'DZ', 'Africa/Tunis': 'TN', 'Europe/Istanbul': 'TR',
+    'Asia/Riyadh': 'SA', 'Asia/Dubai': 'AE', 'Asia/Qatar': 'QA', 'Asia/Kuwait': 'KW', 'Africa/Cairo': 'EG', 'Asia/Karachi': 'PK', 'Asia/Kolkata': 'IN',
+    'Asia/Dhaka': 'BD', 'Asia/Kuala_Lumpur': 'MY', 'Asia/Singapore': 'SG', 'Asia/Jakarta': 'ID', 'Asia/Tehran': 'IR', 'Europe/Moscow': 'RU',
+    'America/New_York': 'US', 'America/Chicago': 'US', 'America/Los_Angeles': 'US', 'America/Toronto': 'CA' };
+  function defaultMethod(p) { var cc = p.cc || TZ_CC[p.tz]; return (cc && COUNTRY_METHOD[cc]) || 'mwl'; }
+
+  // ---------- Bienvenida ----------
+  var pending = null;
+  function showOnb(step) {
+    $('onb').classList.remove('hidden');
+    $('step-lang').classList.toggle('hidden', step !== 'lang');
+    $('step-city').classList.toggle('hidden', step !== 'city');
+    $('confirm').classList.add('hidden'); $('results-list').textContent = '';
+    $('btnOnbCancel').classList.toggle('hidden', !S.place);
+    if (step === 'city') setTimeout(function () { $('q').focus(); }, 50);
+  }
+  Object.keys(I).forEach(function (k) {
+    var b = document.createElement('button'); b.textContent = I[k]._name; if (k === 'ar') b.className = 'ar';
+    b.addEventListener('click', function () { S.lang = k; save(); applyLang(); showOnb('city'); });
+    $('lang-buttons').appendChild(b);
+  });
+  $('btnOnbCancel').addEventListener('click', function () { $('onb').classList.add('hidden'); });
+
+  function search() {
+    var q = $('q').value.trim(); if (!q) return;
+    var ul = $('results-list'); ul.textContent = ''; $('confirm').classList.add('hidden');
+    var li = document.createElement('li'); li.textContent = t('searching'); ul.appendChild(li);
+    fetch('https://geocoding-api.open-meteo.com/v1/search?count=8&format=json&language=' + (S.lang || 'es') + '&name=' + encodeURIComponent(q))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        ul.textContent = '';
+        if (!d.results || !d.results.length) { var n = document.createElement('li'); n.textContent = t('no_results'); ul.appendChild(n); return; }
+        d.results.forEach(function (r) {
+          var li = document.createElement('li');
+          var name = document.createElement('span'); name.className = 'place'; name.textContent = r.name;
+          var meta = document.createElement('span'); meta.className = 'meta'; meta.textContent = ' · ' + [r.admin1, r.country].filter(Boolean).join(', ');
+          li.appendChild(name); li.appendChild(meta);
+          li.addEventListener('click', function () {
+            pick({ name: r.name, region: [r.admin1, r.country].filter(Boolean).join(', '), lat: r.latitude, lng: r.longitude, tz: r.timezone, cc: r.country_code });
+          });
+          ul.appendChild(li);
+        });
+      })
+      .catch(function () { ul.textContent = ''; var n = document.createElement('li'); n.textContent = t('search_fail'); ul.appendChild(n); });
+  }
+  $('btnSearch').addEventListener('click', search);
+  $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') search(); });
+  $('btnGeo').addEventListener('click', function () {
+    if (!navigator.geolocation) return alert(t('geo_fail'));
+    navigator.geolocation.getCurrentPosition(function (p) {
+      pick({ name: t('my_location'), region: p.coords.latitude.toFixed(3) + ', ' + p.coords.longitude.toFixed(3), lat: p.coords.latitude, lng: p.coords.longitude,
+        tz: Intl.DateTimeFormat().resolvedOptions().timeZone, cc: null });
+    }, function () { alert(t('geo_fail')); });
+  });
+  function pick(p) {
+    pending = p; $('results-list').textContent = '';
+    $('c-name').textContent = p.name; $('c-meta').textContent = p.region + ' · ' + p.tz;
+    $('c-method').textContent = methodName(defaultMethod(p));
+    $('confirm').classList.remove('hidden');
+  }
+  $('btnStart').addEventListener('click', function () {
+    S.place = pending; S.method = defaultMethod(pending); save();
+    $('onb').classList.add('hidden'); viewDay = null; renderAll();
+  });
+
+  // ---------- Pestañas ----------
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x.id === 'tab-' + b.getAttribute('data-tab')); });
+      window.scrollTo(0, 0);
+    });
+  });
+
+  // ---------- Inicio ----------
+  var NEXT = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  function renderHome() {
+    if (!S.place) return;
+    var n = placeNow(), today = computeDay(n);
+    $('h-city').textContent = S.place.name;
+    var hj = fmtHijri(n);
+    $('h-dates').textContent = fmtDate(n, { weekday: 'long', day: 'numeric', month: 'long' }) + (hj ? ' · ' + hj : '');
+    var found = null, prev = null;
+    for (var i = 0; i < NEXT.length; i++) {
+      var v = today.v[NEXT[i]]; if (v == null || isNaN(v)) continue;
+      if (v > n.h) { found = { k: NEXT[i], h: v, add: 0 }; break; }
+      prev = v;
+    }
+    if (!found) { var tm = computeDay(addDays(n, 1)); found = { k: 'fajr', h: tm.v.fajr, add: 24 }; }
+    var left = Math.max(0, Math.round((found.h + found.add - n.h) * 60));
+    $('n-name').textContent = t(found.k) + (found.add ? ' · ' + t('tomorrow') : '');
+    $('n-time').textContent = fmt(found.h);
+    $('n-left').textContent = t('in_') + ' ' + (left >= 60 ? Math.floor(left / 60) + ' ' + t('h') + ' ' : '') + (left % 60) + ' ' + t('min');
+    var start = prev != null ? prev : (found.add ? today.v.isha : found.h - 5);
+    var span = found.h + found.add - start; if (span <= 0) span += 24;
+    $('n-bar').style.width = Math.max(0, Math.min(100, (n.h - start) / span * 100)) + '%';
+    renderZikr();
+  }
+
+  // ---------- Zikr (cambia solo cada 30 min; toca para otro) ----------
+  var zOff = 0, zShown = -1;
+  function zIndex() { return (Math.floor(Date.now() / 1800000) * 7 + zOff) % ADH.length; }
+  function renderZikr(force) {
+    var i = zIndex(); if (i === zShown && !force) return; zShown = i;
+    var z = ADH[i];
+    $('z-ar').textContent = z.ar;
+    $('z-tr').textContent = loc() === 'ar' ? '' : (z[loc()] || z.es);
+    var s = z.src, label;
+    if (s[0] === 'q') label = t('src_quran') + ' ' + s[1];
+    else label = s.slice(1).map(function (x) { return t('src_' + x); }).join(' · ');
+    $('z-src').textContent = label;
+  }
+  $('zikr').addEventListener('click', function () { zOff++; renderZikr(true); });
+
+  // ---------- Horarios ----------
+  var viewDay = null, PROWS = [['imsak', 'إمساك', 1], ['fajr', 'الفجر'], ['sunrise', 'الشروق', 1], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء'],
+    ['midnight', 'منتصف الليل', 1], ['lastthird', 'الثلث الأخير', 1]];
+  function renderTimes() {
+    if (!S.place) return;
+    var n = placeNow(); if (!viewDay) viewDay = { y: n.y, m: n.m, d: n.d };
+    var r = computeDay(viewDay), isToday = ds(viewDay) === ds(n);
+    $('dLabel').innerHTML = ''; var b = document.createElement('b'); b.textContent = fmtDate(viewDay, { weekday: 'long', day: 'numeric', month: 'long' });
+    var sp = document.createElement('span'); sp.textContent = fmtHijri(viewDay); $('dLabel').appendChild(b); $('dLabel').appendChild(sp);
+    var box = $('plist'); box.textContent = '';
+    var nextKey = null;
+    if (isToday) for (var i = 0; i < NEXT.length; i++) { var v = r.v[NEXT[i]]; if (v != null && !isNaN(v) && v > n.h) { nextKey = NEXT[i]; break; } }
+    var passed = true, lines = [S.place.name + ' — ' + ds(viewDay) + ' — ' + methodName(S.method)];
+    PROWS.forEach(function (p) {
+      var row = document.createElement('div'); row.className = 'prow' + (p[2] ? ' minor' : '');
+      if (isToday && NEXT.indexOf(p[0]) >= 0) { if (p[0] === nextKey) { row.classList.add('now'); passed = false; } else if (passed) row.classList.add('past'); }
+      var nm = document.createElement('div'); nm.className = 'nm';
+      var bb = document.createElement('b'); bb.textContent = t(p[0]); nm.appendChild(bb);
+      if (loc() !== 'ar') { var a = document.createElement('span'); a.className = 'ar'; a.lang = 'ar'; a.textContent = p[1]; nm.appendChild(a); }
+      var tm = document.createElement('div'); tm.className = 'tm'; tm.textContent = fmt(r.v[p[0]]);
+      row.appendChild(nm); row.appendChild(tm); box.appendChild(row);
+      lines.push(t(p[0]) + ': ' + fmt(r.v[p[0]]));
+    });
+    lastText = lines.join('\n');
+    $('qibla').textContent = t('qibla') + ': ' + t('qibla_txt', { n: PT.qibla(S.place.lat, S.place.lng).toFixed(1) });
+    $('tzinfo').textContent = t('tz_txt', { tz: S.place.tz, off: (r.tz >= 0 ? '+' : '') + r.tz });
+    $('latwarn').textContent = t('warn_lat'); $('latwarn').classList.toggle('hidden', !r.bad);
+    $('btnToday').classList.toggle('hidden', isToday);
+  }
+  var lastText = '';
+  $('dPrev').addEventListener('click', function () { viewDay = addDays(viewDay, -1); renderTimes(); });
+  $('dNext').addEventListener('click', function () { viewDay = addDays(viewDay, 1); renderTimes(); });
+  $('btnToday').addEventListener('click', function () { viewDay = null; renderTimes(); });
+  $('btnCopy').addEventListener('click', function () {
+    if (navigator.clipboard) navigator.clipboard.writeText(lastText).then(function () { $('btnCopy').textContent = t('copied'); setTimeout(function () { $('btnCopy').textContent = t('copy'); }, 1500); });
+  });
+
+  // ---------- Ajustes ----------
+  function buildSelects() {
+    var sl = $('s-lang'); sl.textContent = '';
+    Object.keys(I).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = I[k]._name; sl.appendChild(o); });
+    sl.value = loc();
+    var sm = $('s-method'); sm.textContent = '';
+    Object.keys(PT.METHODS).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = methodName(k); sm.appendChild(o); });
+    sm.value = S.method;
+    var sr = $('s-remind'); sr.textContent = '';
+    [0, 5, 10, 15, 30].forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n ? t('min_before', { n: n }) : t('none'); sr.appendChild(o); });
+    sr.value = S.remind;
+    // las <option> con data-i se traducen en applyLang; reasignar valores
+    $('s-fmt').value = S.fmt; $('s-hijri').value = String(S.hijri); $('s-asr').value = S.asr; $('s-hl').value = S.highlats;
+    $('s-sound').value = S.sound;
+  }
+  function buildLists() {
+    var al = $('adj-list'); al.textContent = '';
+    KEYS.forEach(function (k) {
+      var row = document.createElement('div'); row.className = 'adjrow';
+      var l = document.createElement('span'); l.textContent = t(k);
+      var inp = document.createElement('input'); inp.type = 'number'; inp.step = '1'; inp.value = parseInt(S.adj[k], 10) || 0;
+      inp.addEventListener('input', function () { S.adj[k] = parseInt(inp.value, 10) || 0; save(); renderAll(); });
+      row.appendChild(l); row.appendChild(inp); al.appendChild(row);
+    });
+    var nl = $('alert-list'); nl.textContent = '';
+    KEYS.forEach(function (k) {
+      var row = document.createElement('label'); row.className = 'sw';
+      var l = document.createElement('span'); l.textContent = t(k);
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!S.notif[k];
+      cb.addEventListener('change', function () { S.notif[k] = cb.checked; save(); });
+      row.appendChild(l); row.appendChild(cb); nl.appendChild(row);
+    });
+    updateNotifState();
+  }
+  function renderSettings() {
+    if (!S.place) return;
+    $('s-place').textContent = S.place.name; $('s-placemeta').textContent = S.place.region;
+    $('s-cfajr').value = S.cfajr; $('s-cisha').value = S.cisha; $('s-cishamin').value = S.cishamin;
+    $('s-imsak').value = S.imsakMin; $('s-vol').value = S.vol; $('s-vib').checked = !!S.vib;
+    $('s-method').value = S.method; $('s-lang').value = loc(); $('s-fmt').value = S.fmt; $('s-hijri').value = String(S.hijri);
+    $('s-asr').value = S.asr; $('s-hl').value = S.highlats; $('s-remind').value = S.remind; $('s-sound').value = S.sound;
+    $('custom-angles').classList.toggle('hidden', S.method !== 'custom');
+    var m = PT.METHODS[S.method];
+    $('s-methodhint').textContent = (S.method === 'custom' ? '' : 'Fajr ' + m.fajr + '° · Isha ' + (m.ishaMin ? m.ishaMin + ' ' + t('min') : m.isha + '°') + ' — ') + t('method_hint');
+  }
+  function bind(id, key, parse) {
+    $(id).addEventListener('input', function () { S[key] = parse ? parse(this.value) : this.value; save(); if (key === 'method') renderSettings(); renderAll(); });
+  }
+  bind('s-fmt', 'fmt'); bind('s-hijri', 'hijri', Number); bind('s-method', 'method'); bind('s-asr', 'asr'); bind('s-hl', 'highlats');
+  bind('s-cfajr', 'cfajr'); bind('s-cisha', 'cisha'); bind('s-cishamin', 'cishamin'); bind('s-imsak', 'imsakMin');
+  bind('s-remind', 'remind', Number); bind('s-sound', 'sound'); bind('s-vol', 'vol', Number);
+  $('s-vib').addEventListener('change', function () { S.vib = this.checked; save(); });
+  $('s-lang').addEventListener('change', function () { S.lang = this.value; save(); applyLang(); renderAll(); });
+  $('btnChangeCity').addEventListener('click', function () { showOnb('city'); });
+
+  // ---------- Notificaciones y sonido ----------
+  function updateNotifState() {
+    var el = $('notif-state'), b = $('btnNotif');
+    if (!('Notification' in window)) { el.textContent = t('notif_unsupported'); b.classList.add('hidden'); return; }
+    var p = Notification.permission;
+    el.textContent = p === 'granted' ? t('notif_granted') : p === 'denied' ? t('notif_denied') : '';
+    b.classList.toggle('hidden', p !== 'default');
+  }
+  $('btnNotif').addEventListener('click', function () { Notification.requestPermission().then(updateNotifState); ensureAudio(); });
+  var actx = null;
+  function ensureAudio() {
+    try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {}
+  }
+  document.addEventListener('pointerdown', ensureAudio, { once: true });
+  function chime() {
+    if (S.sound === 'none') return; ensureAudio(); if (!actx) return;
+    var vol = Math.max(0.05, S.vol / 100) * 0.35, t0 = actx.currentTime + 0.02;
+    [[523.25, 0], [659.25, .35], [783.99, .7], [1046.5, 1.1]].forEach(function (n) {
+      var o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = n[0];
+      g.gain.setValueAtTime(0.0001, t0 + n[1]); g.gain.exponentialRampToValueAtTime(vol, t0 + n[1] + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + 1.6);
+      o.connect(g); g.connect(actx.destination); o.start(t0 + n[1]); o.stop(t0 + n[1] + 1.7);
+    });
+  }
+  function fire(title, body, tag) {
+    chime(); if (S.vib && navigator.vibrate) navigator.vibrate([250, 120, 250]);
+    if ('Notification' in window && Notification.permission === 'granted') {
+      var opts = { body: body, icon: 'icon-192.png', tag: tag };
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(function (reg) { reg.showNotification(title, opts); }).catch(function () { new Notification(title, opts); });
+      else new Notification(title, opts);
+    }
+  }
+  $('btnTest').addEventListener('click', function () { ensureAudio(); fire(t('test_title'), S.place ? S.place.name : '', 'athan-test'); });
+
+  function checkAlerts() {
+    if (!S.place) return;
+    var n = placeNow(), day = ds(n), fired;
+    try { fired = JSON.parse(localStorage.getItem(FIRED) || '{}'); } catch (e) { fired = {}; }
+    if (fired.day !== day) fired = { day: day, k: {} };
+    var r = computeDay(n), changed = false;
+    KEYS.forEach(function (k) {
+      if (!S.notif[k] || isNaN(r.v[k])) return;
+      var T = r.v[k];
+      function due(at, id, title) {
+        var late = (n.h - at) * 3600;
+        if (late >= 0 && late <= 90 && !fired.k[id]) { fired.k[id] = 1; changed = true; fire(title, S.place.name, id); }
+      }
+      if (S.remind > 0) due(T - S.remind / 60, 'r-' + k, t('remind_title', { p: t(k), n: S.remind }));
+      due(T, k, t(k) + ' · ' + fmt(T));
+    });
+    if (changed) try { localStorage.setItem(FIRED, JSON.stringify(fired)); } catch (e) {}
+  }
+
+  // ---------- Arranque ----------
+  function renderAll() { if (!S.place) return; renderHome(); renderTimes(); renderSettings(); }
+  applyLang();
+  if (!S.lang) showOnb('lang'); else if (!S.place) showOnb('city'); else renderAll();
+  renderSettings();
+  setInterval(function () { renderHome(); if (ds(placeNow()) !== ds(viewDay || placeNow())) {} checkAlerts(); }, 5000);
+  setInterval(function () { if (S.place && $('tab-times').classList.contains('on') && !viewDay) renderTimes(); }, 30000);
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
