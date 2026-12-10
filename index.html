@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#cfe0f7" media="(prefers-color-scheme: light)">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
 
@@ -73,6 +73,7 @@
 
   <!-- 2. Horarios -->
   <section class="tab" id="tab-times"><div class="section">
+    <div id="citybar" class="hidden"><b id="city-name"></b><div id="city-dots"></div></div>
     <div class="daynav">
       <button id="dPrev" aria-label="-">&#8249;</button>
       <div class="d" id="dLabel"></div>
@@ -139,7 +140,9 @@
     <div class="card">
       <label class="f" for="s-lang" data-i="language"></label><select id="s-lang"></select>
       <label class="f" data-i="location"></label>
-      <div class="row2" style="align-items:center"><div style="flex:1"><div class="place" id="s-place"></div><div class="meta" id="s-placemeta"></div></div><button class="secondary" id="btnChangeCity" data-i="change_city"></button></div>
+      <div id="city-list"></div>
+      <div class="row2" style="margin-top:6px"><button class="secondary" id="btnAddCity" data-i="add_city"></button><button class="secondary" id="btnChangeCity" data-i="change_city"></button></div>
+      <div class="hint" data-i="city_hint"></div>
       <label class="f" for="s-fmt" data-i="time_format"></label>
       <select id="s-fmt"><option value="24" data-i="h24"></option><option value="12" data-i="h12"></option></select>
       <label class="f" for="s-hijri" data-i="hijri_offset"></label>
@@ -213,11 +216,11 @@
   <button data-tab="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span data-i="tab_info"></span></button>
 </div></nav>
 
-<script src="prayer-times.js?v=22"></script>
-<script src="i18n.js?v=22"></script>
-<script src="i18n-more.js?v=22"></script>
-<script src="adhkar.js?v=22"></script>
-<script src="calendar.js?v=22"></script>
-<script src="app.js?v=22"></script>
+<script src="prayer-times.js?v=23"></script>
+<script src="i18n.js?v=23"></script>
+<script src="i18n-more.js?v=23"></script>
+<script src="adhkar.js?v=23"></script>
+<script src="calendar.js?v=23"></script>
+<script src="app.js?v=23"></script>
 </body>
 </html>

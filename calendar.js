@@ -7,6 +7,11 @@
   ];
   var T = {
  "es": {
+  "add_city": "Añadir ciudad",
+  "make_default": "Predeterminar",
+  "default_city": "Predeterminada",
+  "remove_city": "Quitar",
+  "city_hint": "Las alertas son solo de la ciudad predeterminada. En Horarios, desliza a un lado para ver las demás.",
   "rem_fast": "Mañana {x}: ayuno",
   "rem_white_start": "Mañana empiezan los días blancos",
   "rem_white": "Mañana, día blanco {n}: ayuno",
@@ -25,6 +30,11 @@
   "mus_adha": "Aíd al-Adha"
  },
  "fr": {
+  "add_city": "Ajouter une ville",
+  "make_default": "Par défaut",
+  "default_city": "Par défaut",
+  "remove_city": "Retirer",
+  "city_hint": "Les alertes concernent uniquement la ville par défaut. Dans Horaires, glissez sur le côté pour voir les autres.",
   "rem_fast": "Demain {x} : jeûne",
   "rem_white_start": "Demain commencent les jours blancs",
   "rem_white": "Demain, jour blanc {n} : jeûne",
@@ -43,6 +53,11 @@
   "mus_adha": "Aïd el-Adha"
  },
  "en": {
+  "add_city": "Add city",
+  "make_default": "Set default",
+  "default_city": "Default",
+  "remove_city": "Remove",
+  "city_hint": "Alerts are only for the default city. In the timetable, swipe sideways to see the others.",
   "rem_fast": "Tomorrow {x}: fasting",
   "rem_white_start": "The white days start tomorrow",
   "rem_white": "Tomorrow, white day {n}: fasting",
@@ -61,6 +76,11 @@
   "mus_adha": "Eid al-Adha"
  },
  "ar": {
+  "add_city": "إضافة مدينة",
+  "make_default": "اجعلها الافتراضية",
+  "default_city": "الافتراضية",
+  "remove_city": "حذف",
+  "city_hint": "التنبيهات للمدينة الافتراضية فقط. في المواقيت، اسحب إلى الجانب لرؤية المدن الأخرى.",
   "rem_fast": "غدًا {x}: صيام",
   "rem_white_start": "تبدأ غدًا الأيام البيض",
   "rem_white": "غدًا من الأيام البيض ({n}): صيام",
@@ -79,6 +99,11 @@
   "mus_adha": "عيد الأضحى"
  },
  "id": {
+  "add_city": "Tambah kota",
+  "make_default": "Jadikan utama",
+  "default_city": "Utama",
+  "remove_city": "Hapus",
+  "city_hint": "Peringatan hanya untuk kota utama. Di halaman jadwal, geser ke samping untuk melihat kota lain.",
   "rem_fast": "Besok {x}: puasa",
   "rem_white_start": "Besok mulai ayyamul bidh",
   "rem_white": "Besok ayyamul bidh {n}: puasa",
@@ -97,6 +122,11 @@
   "mus_adha": "Iduladha"
  },
  "ms": {
+  "add_city": "Tambah bandar",
+  "make_default": "Jadikan utama",
+  "default_city": "Utama",
+  "remove_city": "Buang",
+  "city_hint": "Amaran hanya untuk bandar utama. Di halaman waktu, leret ke sisi untuk melihat bandar lain.",
   "rem_fast": "Esok {x}: puasa",
   "rem_white_start": "Esok bermula hari-hari putih",
   "rem_white": "Esok hari putih {n}: puasa",
@@ -115,6 +145,11 @@
   "mus_adha": "Hari Raya Aidiladha"
  },
  "tr": {
+  "add_city": "Şehir ekle",
+  "make_default": "Varsayılan yap",
+  "default_city": "Varsayılan",
+  "remove_city": "Kaldır",
+  "city_hint": "Uyarılar yalnızca varsayılan şehir içindir. Vakitler sayfasında diğerlerini görmek için yana kaydırın.",
   "rem_fast": "Yarın {x}: oruç",
   "rem_white_start": "Yarın eyyam-ı bîd başlıyor",
   "rem_white": "Yarın eyyam-ı bîd {n}: oruç",
@@ -133,6 +168,11 @@
   "mus_adha": "Kurban Bayramı"
  },
  "ru": {
+  "add_city": "Добавить город",
+  "make_default": "Сделать основным",
+  "default_city": "Основной",
+  "remove_city": "Удалить",
+  "city_hint": "Уведомления только для основного города. В расписании проведите в сторону, чтобы увидеть остальные.",
   "rem_fast": "Завтра {x}: пост",
   "rem_white_start": "Завтра начинаются белые дни",
   "rem_white": "Завтра белый день {n}: пост",
@@ -151,6 +191,11 @@
   "mus_adha": "Курбан-байрам"
  },
  "de": {
+  "add_city": "Stadt hinzufügen",
+  "make_default": "Als Standard",
+  "default_city": "Standard",
+  "remove_city": "Entfernen",
+  "city_hint": "Hinweise gelten nur für die Standardstadt. Bei den Zeiten zur Seite wischen, um die anderen zu sehen.",
   "rem_fast": "Morgen {x}: Fasten",
   "rem_white_start": "Morgen beginnen die weißen Tage",
   "rem_white": "Morgen weißer Tag {n}: Fasten",
@@ -169,6 +214,11 @@
   "mus_adha": "Opferfest"
  },
  "it": {
+  "add_city": "Aggiungi città",
+  "make_default": "Predefinisci",
+  "default_city": "Predefinita",
+  "remove_city": "Rimuovi",
+  "city_hint": "Gli avvisi valgono solo per la città predefinita. Negli orari, scorri di lato per vedere le altre.",
   "rem_fast": "Domani {x}: digiuno",
   "rem_white_start": "Domani iniziano i giorni bianchi",
   "rem_white": "Domani giorno bianco {n}: digiuno",
@@ -187,6 +237,11 @@
   "mus_adha": "Eid al-Adha"
  },
  "pt": {
+  "add_city": "Adicionar cidade",
+  "make_default": "Predefinir",
+  "default_city": "Predefinida",
+  "remove_city": "Remover",
+  "city_hint": "Os alertas são apenas da cidade predefinida. Nos horários, deslize para o lado para ver as outras.",
   "rem_fast": "Amanhã {x}: jejum",
   "rem_white_start": "Amanhã começam os dias brancos",
   "rem_white": "Amanhã, dia branco {n}: jejum",
@@ -205,6 +260,11 @@
   "mus_adha": "Eid al-Adha"
  },
  "nl": {
+  "add_city": "Stad toevoegen",
+  "make_default": "Als standaard",
+  "default_city": "Standaard",
+  "remove_city": "Verwijderen",
+  "city_hint": "Meldingen gelden alleen voor de standaardstad. Veeg bij de tijden opzij om de andere te zien.",
   "rem_fast": "Morgen {x}: vasten",
   "rem_white_start": "Morgen beginnen de witte dagen",
   "rem_white": "Morgen witte dag {n}: vasten",

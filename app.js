@@ -6,7 +6,7 @@
 
   // ---------- Estado ----------
   var DEF = { lang: null, place: null, method: 'mwl', asr: 'standard', highlats: 'angle', imsakMin: '', cfajr: 18, cisha: 17, cishamin: 0,
-    adj: {}, hijri: 0, fmt: '24', notif: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, remind: 0, sound: 'chime', voice: 'alafasy', vol: 70, vib: true };
+    adj: {}, extra: [], hijri: 0, fmt: '24', notif: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, remind: 0, sound: 'chime', voice: 'alafasy', vol: 70, vib: true };
   var S = (function () {
     var s = {}; try { s = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) {}
     for (var k in DEF) if (s[k] === undefined) s[k] = DEF[k];
@@ -47,9 +47,9 @@
     var v = {}; parts.forEach(function (p) { if (p.type !== 'literal') v[p.type] = parseInt(p.value, 10); });
     return (Date.UTC(v.year, v.month - 1, v.day, v.hour, v.minute, v.second) - Math.floor(ref.getTime() / 1000) * 1000) / 3600000;
   }
-  function safeTz(ref) { try { return tzOffset(S.place.tz, ref); } catch (e) { return Math.round(S.place.lng / 15); } }
-  function placeNow() { // fecha y hora decimal locales del lugar
-    var off = safeTz(new Date()), d = new Date(Date.now() + off * 3600e3);
+  function safeTz(ref, p) { p = p || S.place; try { return tzOffset(p.tz, ref); } catch (e) { return Math.round(p.lng / 15); } }
+  function placeNow(p) { // fecha y hora decimal locales del lugar (por defecto, la ciudad predeterminada)
+    var off = safeTz(new Date(), p), d = new Date(Date.now() + off * 3600e3);
     return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600 };
   }
   function addDays(o, n) { var d = new Date(Date.UTC(o.y, o.m - 1, o.d + n)); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() }; }
@@ -62,19 +62,25 @@
     return best[1];
   }
   var KEYS = ['imsak', 'fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
-  function computeDay(o) {
-    var m = PT.METHODS[S.method] || PT.METHODS.mwl, fajrA = m.fajr, ishaA = m.isha, ishaMin = m.ishaMin || 0;
-    if (S.method === 'custom') { fajrA = parseFloat(S.cfajr) || 18; ishaA = parseFloat(S.cisha) || 17; ishaMin = parseInt(S.cishamin, 10) || 0; }
-    var tz = safeTz(new Date(Date.UTC(o.y, o.m - 1, o.d, 12)));
-    var r = PT.compute({ lat: S.place.lat, lng: S.place.lng, tz: tz, year: o.y, month: o.m, day: o.d, fajrAngle: fajrA, ishaAngle: ishaA,
+  // Ciudades: la predeterminada (S.place, S.method, S.adj) y las añadidas (S.extra).
+  function cities() { return [{ place: S.place, method: S.method, adj: S.adj }].concat(S.extra); }
+  function samePlace(a, b) { return Math.abs(a.lat - b.lat) < 0.01 && Math.abs(a.lng - b.lng) < 0.01; }
+
+  function computeDay(o, c) {
+    c = c || cities()[0];
+    var P = c.place, method = c.method, adj = c.adj || {};
+    var m = PT.METHODS[method] || PT.METHODS.mwl, fajrA = m.fajr, ishaA = m.isha, ishaMin = m.ishaMin || 0;
+    if (method === 'custom') { fajrA = parseFloat(S.cfajr) || 18; ishaA = parseFloat(S.cisha) || 17; ishaMin = parseInt(S.cishamin, 10) || 0; }
+    var tz = safeTz(new Date(Date.UTC(o.y, o.m - 1, o.d, 12)), P);
+    var r = PT.compute({ lat: P.lat, lng: P.lng, tz: tz, year: o.y, month: o.m, day: o.d, fajrAngle: fajrA, ishaAngle: ishaA,
       ishaMinutes: ishaMin, asr: S.asr, highLats: S.highlats });
     var v = {};
     KEYS.forEach(function (k) {
       var h = r[k]; if (k === 'imsak') h = NaN;
-      if (h != null && !isNaN(h)) h += (parseInt(S.adj[k], 10) || 0) / 60;
+      if (h != null && !isNaN(h)) h += (parseInt(adj[k], 10) || 0) / 60;
       v[k] = h;
     });
-    if (!isNaN(v.fajr)) v.imsak = v.fajr - imsakMinutes(fajrA) / 60 + (parseInt(S.adj.imsak, 10) || 0) / 60;
+    if (!isNaN(v.fajr)) v.imsak = v.fajr - imsakMinutes(fajrA) / 60 + (parseInt(adj.imsak, 10) || 0) / 60;
     if (!isNaN(v.maghrib) && !isNaN(v.fajr)) {
       var nl = ((v.fajr - v.maghrib) % 24 + 24) % 24;
       v.midnight = v.maghrib + nl / 2; v.lastthird = v.maghrib + 2 * nl / 3;
@@ -169,7 +175,7 @@
   function defaultMethod(p) { var cc = p.cc || TZ_CC[p.tz]; return (cc && COUNTRY_METHOD[cc]) || 'mwl'; }
 
   // ---------- Bienvenida ----------
-  var pending = null;
+  var pending = null, adding = false;
   function showOnb(step) {
     $('onb').classList.remove('hidden');
     $('step-lang').classList.toggle('hidden', step !== 'lang');
@@ -220,11 +226,19 @@
     pending = p; $('results-list').textContent = '';
     $('c-name').textContent = p.name; $('c-meta').textContent = p.region + ' · ' + p.tz;
     $('c-method').textContent = methodName(defaultMethod(p));
+    $('btnStart').textContent = t(adding ? 'add_city' : 'start');
     $('confirm').classList.remove('hidden');
   }
   $('btnStart').addEventListener('click', function () {
-    S.place = pending; S.method = defaultMethod(pending); save();
-    $('onb').classList.add('hidden'); viewDay = null; renderAll();
+    if (adding && S.place) {
+      var found = -1; cities().forEach(function (c, i) { if (samePlace(c.place, pending)) found = i; });
+      if (found < 0) { S.extra.push({ place: pending, method: defaultMethod(pending), adj: {} }); found = S.extra.length; }
+      viewCity = found;
+    } else {
+      S.place = pending; S.method = defaultMethod(pending); viewCity = 0;
+      S.extra = S.extra.filter(function (c) { return !samePlace(c.place, pending); });
+    }
+    save(); $('onb').classList.add('hidden'); viewDay = null; renderAll();
   });
 
   // ---------- Pestañas ----------
@@ -314,12 +328,43 @@
   // ---------- Horarios ----------
   var viewDay = null, PROWS = [['imsak', 'إمساك', 1], ['fajr', 'الفجر'], ['sunrise', 'الشروق', 1], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء'],
     ['midnight', 'منتصف الليل', 1], ['lastthird', 'الثلث الأخير', 1]];
+  var viewCity = 0, shownDay = null;
+  function renderCityBar(list) {
+    $('citybar').classList.toggle('hidden', list.length < 2);
+    $('city-name').textContent = list[viewCity].place.name;
+    var dots = $('city-dots'); dots.textContent = '';
+    list.forEach(function (c, i) {
+      var d = el('button', null, i === viewCity ? 'on' : ''); d.type = 'button'; d.setAttribute('aria-label', c.place.name);
+      d.addEventListener('click', function () { moveCity(i - viewCity); });
+      dots.appendChild(d);
+    });
+  }
+  function moveCity(k) {
+    var i = Math.max(0, Math.min(cities().length - 1, viewCity + k));
+    if (i === viewCity) return;
+    viewCity = i; renderTimes();
+    var p = $('plist'); p.classList.remove('from-left', 'from-right'); void p.offsetWidth;
+    p.classList.add((k > 0) === (document.documentElement.dir !== 'rtl') ? 'from-right' : 'from-left');
+  }
+  (function () { // deslizar de un lado a otro cambia de ciudad
+    var x = null, y = 0, box = $('tab-times');
+    box.addEventListener('touchstart', function (e) { x = e.touches.length === 1 ? e.touches[0].clientX : null; y = e.touches[0].clientY; }, { passive: true });
+    box.addEventListener('touchend', function (e) {
+      if (x === null) return;
+      var dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y; x = null;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+      moveCity((dx < 0 ? 1 : -1) * (document.documentElement.dir === 'rtl' ? -1 : 1));
+    }, { passive: true });
+  })();
+
   function renderTimes() {
     if (!S.place) return;
-    var n = placeNow(); if (!viewDay) viewDay = { y: n.y, m: n.m, d: n.d };
-    var r = computeDay(viewDay), isToday = ds(viewDay) === ds(n);
-    $('dLabel').innerHTML = ''; var b = document.createElement('b'); b.textContent = fmtDate(viewDay, { weekday: 'long', day: 'numeric', month: 'long' });
-    var sp = document.createElement('span'); sp.textContent = fmtHijri(viewDay); $('dLabel').appendChild(b); $('dLabel').appendChild(sp);
+    var list = cities(); if (viewCity >= list.length) viewCity = 0;
+    var c = list[viewCity], P = c.place, n = placeNow(P), day = viewDay || { y: n.y, m: n.m, d: n.d };
+    shownDay = day; renderCityBar(list);
+    var r = computeDay(day, c), isToday = ds(day) === ds(n);
+    $('dLabel').innerHTML = ''; var b = document.createElement('b'); b.textContent = fmtDate(day, { weekday: 'long', day: 'numeric', month: 'long' });
+    var sp = document.createElement('span'); sp.textContent = fmtHijri(day); $('dLabel').appendChild(b); $('dLabel').appendChild(sp);
     var box = $('plist'); box.textContent = '';
     var nextKey = null;
     if (isToday) for (var i = 0; i < NEXT.length; i++) { var v = r.v[NEXT[i]]; if (v != null && !isNaN(v) && v > n.h) { nextKey = NEXT[i]; break; } }
@@ -333,13 +378,13 @@
       var tm = document.createElement('div'); tm.className = 'tm'; tm.textContent = fmt(r.v[p[0]]);
       row.appendChild(nm); row.appendChild(tm); box.appendChild(row);
     });
-    $('qibla').textContent = t('qibla') + ': ' + t('qibla_txt', { n: PT.qibla(S.place.lat, S.place.lng).toFixed(1) });
-    $('tzinfo').textContent = t('tz_txt', { tz: S.place.tz, off: (r.tz >= 0 ? '+' : '') + r.tz });
+    $('qibla').textContent = t('qibla') + ': ' + t('qibla_txt', { n: PT.qibla(P.lat, P.lng).toFixed(1) });
+    $('tzinfo').textContent = t('tz_txt', { tz: P.tz, off: (r.tz >= 0 ? '+' : '') + r.tz });
     $('latwarn').textContent = t('warn_lat'); $('latwarn').classList.toggle('hidden', !r.bad);
     $('btnToday').classList.toggle('hidden', isToday);
   }
-  $('dPrev').addEventListener('click', function () { viewDay = addDays(viewDay, -1); renderTimes(); });
-  $('dNext').addEventListener('click', function () { viewDay = addDays(viewDay, 1); renderTimes(); });
+  $('dPrev').addEventListener('click', function () { viewDay = addDays(shownDay, -1); renderTimes(); });
+  $('dNext').addEventListener('click', function () { viewDay = addDays(shownDay, 1); renderTimes(); });
   $('btnToday').addEventListener('click', function () { viewDay = null; renderTimes(); });
 
   // ---------- Calendario ----------
@@ -474,9 +519,32 @@
     });
     updateNotifState();
   }
+  function renderCities() {
+    var box = $('city-list'); box.textContent = '';
+    cities().forEach(function (c, i) {
+      var row = el('div', null, 'cityrow'), info = el('div');
+      info.appendChild(el('div', c.place.name, 'place')); info.appendChild(el('div', c.place.region, 'meta'));
+      row.appendChild(info);
+      if (i === 0) { if (S.extra.length) row.appendChild(el('em', t('default_city'))); }
+      else {
+        var up = el('button', t('make_default'), 'secondary'); up.type = 'button';
+        up.addEventListener('click', function () { makeDefault(i - 1); });
+        var del = el('button', '✕', 'secondary'); del.type = 'button'; del.setAttribute('aria-label', t('remove_city') + ' ' + c.place.name);
+        del.addEventListener('click', function () { S.extra.splice(i - 1, 1); viewCity = 0; save(); renderAll(); });
+        row.appendChild(up); row.appendChild(del);
+      }
+      box.appendChild(row);
+    });
+  }
+  function makeDefault(i) {
+    var old = { place: S.place, method: S.method, adj: S.adj }, c = S.extra.splice(i, 1)[0];
+    S.place = c.place; S.method = c.method; S.adj = c.adj || {}; S.extra.unshift(old);
+    try { localStorage.removeItem(FIRED); } catch (e) {} // las alertas pasan a la nueva ciudad
+    viewCity = 0; viewDay = null; calSel = null; calMonth = null; save(); buildSelects(); buildLists(); renderAll();
+  }
   function renderSettings() {
     if (!S.place) return;
-    $('s-place').textContent = S.place.name; $('s-placemeta').textContent = S.place.region;
+    renderCities();
     $('s-cfajr').value = S.cfajr; $('s-cisha').value = S.cisha; $('s-cishamin').value = S.cishamin;
     $('s-imsak').value = S.imsakMin; $('s-vol').value = S.vol; $('s-vib').checked = !!S.vib;
     $('s-method').value = S.method; $('s-lang').value = loc(); $('s-fmt').value = S.fmt; $('s-hijri').value = String(S.hijri);
@@ -493,7 +561,8 @@
   bind('s-remind', 'remind', Number); bind('s-sound', 'sound'); $('s-sound').addEventListener('change', function () { buildVoices(); }); bind('s-vol', 'vol', Number);
   $('s-vib').addEventListener('change', function () { S.vib = this.checked; save(); });
   $('s-lang').addEventListener('change', function () { S.lang = this.value; save(); applyLang(); renderAll(); });
-  $('btnChangeCity').addEventListener('click', function () { showOnb('city'); });
+  $('btnChangeCity').addEventListener('click', function () { adding = false; showOnb('city'); });
+  $('btnAddCity').addEventListener('click', function () { adding = true; showOnb('city'); $('q').value = ''; });
 
   // ---------- Notificaciones y sonido ----------
   function updateNotifState() {
