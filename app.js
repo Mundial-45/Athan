@@ -10,6 +10,7 @@
   var S = (function () {
     var s = {}; try { s = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) {}
     for (var k in DEF) if (s[k] === undefined) s[k] = DEF[k];
+    if (s.lang && !I[s.lang]) s.lang = 'en'; // idioma retirado de la app
     return s;
   })();
   function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
@@ -329,18 +330,15 @@
   }
   function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
   // Idiomas en los que "quedan" va detrás del tiempo, y su forma de decir "dentro de N días".
-  var AFTER = { ur: 'بعد', bn: 'পরে', tr: 'sonra', fa: 'دیگر', uz: 'keyin', ps: 'وروسته', so: 'kadib', kk: 'кейін', az: 'sonra' };
-
-  // En suajili la unidad va delante del número.
-  function amount(n, unit) { return loc() === 'sw' ? unit + ' ' + n : n + ' ' + unit; }
+  var AFTER = { ur: 'بعد', bn: 'পরে', tr: 'sonra', fa: 'دیگر' };
 
   function leftText(h, m) {
-    var x = (h ? amount(h, t('h')) + ' ' : '') + amount(m, t('min'));
+    var x = (h ? h + ' ' + t('h') + ' ' : '') + m + ' ' + t('min');
     return AFTER[loc()] ? x + ' ' + t('in_') : t('in_') + ' ' + x;
   }
 
   function inDaysText(n) {
-    var x = loc() === 'sw' ? amount(n, t('days')) : daysText(n);
+    var x = daysText(n);
     return AFTER[loc()] ? x + ' ' + AFTER[loc()] : t('in_') + ' ' + x;
   }
 
