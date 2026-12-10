@@ -9,7 +9,7 @@
  "es": {
   "tab_cal": "Calendario",
   "cal_upcoming": "Próximos días importantes",
-  "cal_note": "Fechas orientativas: dependen del avistamiento de la luna. El día islámico empieza al ponerse el sol la víspera. Laylat al-Qadr se busca en las noches impares de las diez últimas de Ramadán (aquí se marca el 27, por costumbre) y la fecha de Isra y Mi'raj no está establecida con certeza.",
+  "cal_note": "Fechas orientativas: dependen del avistamiento de la luna. El día islámico empieza al ponerse el sol la víspera. Laylat al-Qadr se busca en las noches impares de los diez últimos días de Ramadán (aquí se marca el 27, por costumbre) y la fecha de Isra y Mi'raj no está establecida con certeza.",
   "days": "días",
   "mus_hijriNew": "Año nuevo hegiriano",
   "mus_ashura": "Achura",
@@ -54,7 +54,7 @@
  "ar": {
   "tab_cal": "التقويم",
   "cal_upcoming": "المناسبات القادمة",
-  "cal_note": "التواريخ تقريبية وتتوقف على رؤية الهلال. يبدأ اليوم الهجري من غروب الشمس في الليلة السابقة. تُلتمس ليلة القدر في الليالي الوتر من العشر الأواخر من رمضان (وأُشير هنا إلى 27 جريًا على العادة)، وتاريخ الإسراء والمعراج غير ثابت.",
+  "cal_note": "التواريخ تقريبية وتتوقف على رؤية الهلال. يبدأ اليوم الهجري من غروب شمس اليوم السابق. تُلتمس ليلة القدر في الليالي الوتر من العشر الأواخر من رمضان (وأُشير هنا إلى 27 جريًا على العادة)، وتاريخ الإسراء والمعراج غير ثابت.",
   "days": "يوم",
   "mus_hijriNew": "رأس السنة الهجرية",
   "mus_ashura": "عاشوراء",

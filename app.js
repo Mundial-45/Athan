@@ -328,6 +328,14 @@
     return out;
   }
   function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+  // En árabe la palabra "día" cambia según el número.
+  function daysText(n) {
+    if (loc() !== 'ar') return n + ' ' + t('days');
+    if (n === 2) return 'يومين';
+    var r = n % 100;
+    return n + ' ' + (r >= 3 && r <= 10 ? 'أيام' : r >= 11 ? 'يومًا' : 'يوم');
+  }
+
   function renderCalendar() {
     if (!S.place || !$('tab-cal').classList.contains('on')) return;
     var n = placeNow(), today = { y: n.y, m: n.m, d: n.d };
@@ -372,7 +380,7 @@
       info.appendChild(el('span', fmtDate(e.o, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })));
       info.appendChild(el('span', fmtHijri(e.o)));
       row.appendChild(info);
-      row.appendChild(el('em', e.i === 0 ? t('today') : e.i === 1 ? t('tomorrow') : t('in_') + ' ' + e.i + ' ' + t('days')));
+      row.appendChild(el('em', e.i === 0 ? t('today') : e.i === 1 ? t('tomorrow') : t('in_') + ' ' + daysText(e.i)));
       row.addEventListener('click', function () { calSel = e.o; calMonth = { y: e.o.y, m: e.o.m }; renderCalendar(); window.scrollTo(0, 0); });
       list.appendChild(row);
     });
