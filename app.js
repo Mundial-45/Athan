@@ -330,7 +330,7 @@
   }
   function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
   // Idiomas en los que "quedan" va detrás del tiempo, y su forma de decir "dentro de N días".
-  var AFTER = { ur: 'بعد', bn: 'পরে', tr: 'sonra', fa: 'دیگر' };
+  var AFTER = { tr: 'sonra' };
 
   function leftText(h, m) {
     var x = (h ? h + ' ' + t('h') + ' ' : '') + m + ' ' + t('min');
