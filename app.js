@@ -186,7 +186,9 @@
       if (!c || Date.now() - c.at > maxAge) hijriMonth(ym[0], ym[1]);
     });
   }
-  function hijriOf(o) {
+  function hijriOf(o, place) {
+    var official = window.HABOUS.hijri(place || S.place, o, parseInt(S.hijri, 10) || 0, uaqParts);
+    if (official) return official;
     var c = H[o.y + '-' + o.m], sight = (c && c.off && c.off[o.d]) || 0;
     return uaqParts(new Date(Date.UTC(o.y, o.m - 1, o.d + sight + (parseInt(S.hijri, 10) || 0), 12)));
   }
@@ -479,7 +481,7 @@
     }
     var days = new Date(Date.UTC(y, mo, 0)).getUTCDate(), rows = [], months = [], prev = 0;
     for (var d = 1; d <= days; d++) {
-      var o = { y: y, m: mo, d: d }, hj = hijriOf(o);
+      var o = { y: y, m: mo, d: d }, hj = hijriOf(o, c.place);
       if (hj.month !== prev) { prev = hj.month; months.push(cap(hijriName(hj.month)) + ' ' + hj.year); rows.push({ head: cap(hijriName(hj.month)) }); }
       var v = computeDay(o, c).v;
       rows.push({ cells: [two(d), two(hj.day), cap(fmtDate(o, { weekday: 'long' }))].concat(['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map(function (k) { return sheetTime(v[k]); })) });
