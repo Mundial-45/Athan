@@ -24,6 +24,6 @@
 })();
 /* Murillo: el "método" es el horario del imam */
 (function () {
-  var X = {"es": "Horario dado por el imam de la mezquita", "fr": "Horaires donnés par l’imam de la mosquée", "en": "Timetable given by the mosque’s imam", "ar": "أوقات حددها إمام المسجد", "id": "Jadwal dari imam masjid", "ms": "Jadual daripada imam masjid", "tr": "Cami imamının verdiği vakitler", "ru": "Расписание от имама мечети", "de": "Zeiten vom Imam der Moschee", "it": "Orari dati dall’imam della moschea", "pt": "Horário dado pelo imã da mesquita", "nl": "Tijden van de imam van de moskee"};
+  var X = {"es": "Horario oficial de la mezquita", "fr": "Horaires officiels de la mosquée", "en": "Official mosque timetable", "ar": "التوقيت الرسمي للمسجد", "id": "Jadwal resmi masjid", "ms": "Jadual rasmi masjid", "tr": "Caminin resmi vakitleri", "ru": "Официальное расписание мечети", "de": "Offizielle Zeiten der Moschee", "it": "Orari ufficiali della moschea", "pt": "Horário oficial da mesquita", "nl": "Officiële tijden van de moskee"};
   for (var k in X) window.I18N[k].imam_method = X[k];
 })();
