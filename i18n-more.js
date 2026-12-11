@@ -27,3 +27,9 @@
   var X = {"es": "Horario oficial de la mezquita", "fr": "Horaires officiels de la mosquée", "en": "Official mosque timetable", "ar": "التوقيت الرسمي للمسجد", "id": "Jadwal resmi masjid", "ms": "Jadual rasmi masjid", "tr": "Caminin resmi vakitleri", "ru": "Официальное расписание мечети", "de": "Offizielle Zeiten der Moschee", "it": "Orari ufficiali della moschea", "pt": "Horário oficial da mesquita", "nl": "Officiële tijden van de moskee"};
   for (var k in X) window.I18N[k].imam_method = X[k];
 })();
+
+/* Tabla del mes para descargar */
+(function () {
+  var X = {es: ["Descargar horario", "Día"], fr: ["Télécharger les horaires", "Jour"], en: ["Download timetable", "Day"], ar: ["تنزيل التوقيت", "اليوم"], id: ["Unduh jadwal", "Hari"], ms: ["Muat turun jadual", "Hari"], tr: ["Vakit çizelgesini indir", "Gün"], ru: ["Скачать расписание", "День"], de: ["Zeitplan herunterladen", "Tag"], it: ["Scarica orario", "Giorno"], pt: ["Descarregar horário", "Dia"], nl: ["Rooster downloaden", "Dag"]};
+  for (var k in X) { window.I18N[k].pdf_get = X[k][0]; window.I18N[k].pdf_day = X[k][1]; }
+})();

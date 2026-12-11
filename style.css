@@ -51,6 +51,10 @@ h3.sub { font-size:.8rem; letter-spacing:.1em; text-transform:uppercase; color:v
 .prow.night b { font-weight:500; font-size:.85rem; color:var(--muted); } .prow.night .ar { color:var(--gold2); font-size:.82rem; opacity:.7; }
 input[type=time] { padding:8px 10px; border:1px solid var(--line); border-radius:10px; font-size:.92rem; background:var(--bg2); color:var(--text); font-family:inherit; }
 
+#btnPdf { width:100%; margin-top:12px; }
+#pdfdlg { position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(0,0,0,.55); }
+#pdfdlg.hidden { display:none; } #pdfdlg .card { max-width:380px; width:100%; margin:0; }
+#pdf-months { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0; }
 #tip { position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(0,0,0,.55); }
 #tip.hidden { display:none; }
 #tip .card { max-width:380px; width:100%; margin:0; } #tip p { margin:10px 0 14px; white-space:pre-line; font-size:.92rem; } #tip .row2 { justify-content:flex-end; }

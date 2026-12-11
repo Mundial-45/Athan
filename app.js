@@ -439,6 +439,97 @@
   $('dNext').addEventListener('click', function () { viewDay = addDays(shownDay, 1); renderTimes(); });
   $('btnToday').addEventListener('click', function () { viewDay = null; renderTimes(); });
 
+  // ---------- Tabla del mes en PDF, como las hojas de la mezquita ----------
+  function cap(x) { return x.charAt(0).toLocaleUpperCase(intlLoc()) + x.slice(1); }
+  function two(n) { return String(n).padStart(2, '0'); }
+  // Como en las hojas: reloj de 12 horas sin AM/PM.
+  function sheetTime(h) {
+    if (h == null || isNaN(h)) return '--:--';
+    var m = ((Math.round(h * 60) % 1440) + 1440) % 1440;
+    return two(Math.floor(m / 60) % 12 || 12) + ':' + two(m % 60);
+  }
+  function drawSheet(c, y, mo) {
+    var W = 595, H = 842, S2 = 2.5, rtl = loc() === 'ar';
+    var cv = document.createElement('canvas'); cv.width = W * S2; cv.height = H * S2;
+    var g = cv.getContext('2d'); g.scale(S2, S2); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    g.direction = rtl ? 'rtl' : 'ltr'; g.textBaseline = 'middle';
+    function text(str, x, yy, size, color, max, align) {
+      g.fillStyle = color || '#000'; g.textAlign = align || 'center';
+      do { g.font = 'bold ' + size + 'px "Times New Roman", Tinos, "Liberation Serif", serif'; size -= .5; } while (max && size > 6 && g.measureText(str).width > max);
+      g.fillText(str, x, yy);
+    }
+    var days = new Date(Date.UTC(y, mo, 0)).getUTCDate(), rows = [], months = [], prev = 0;
+    for (var d = 1; d <= days; d++) {
+      var o = { y: y, m: mo, d: d }, hj = hijriOf(o);
+      if (hj.month !== prev) { prev = hj.month; months.push(cap(hijriName(hj.month)) + ' ' + hj.year); rows.push({ head: cap(hijriName(hj.month)) }); }
+      var v = computeDay(o, c).v;
+      rows.push({ cells: [two(d), two(hj.day), cap(fmtDate(o, { weekday: 'long' }))].concat(['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map(function (k) { return sheetTime(v[k]); })) });
+    }
+    var month = cap(fmtDate({ y: y, m: mo, d: 1 }, { month: 'long' }));
+    text(month + ' ' + y, W / 2, 62, 44, '#000', 535);
+    text(months.join(' – '), W / 2, 112, 25, '#000', 535);
+    var widths = [52, 80, 68, 47, 52, 48, 44, 58, 44], total = widths.reduce(function (a, b) { return a + b; }), x = 30, cols = widths.map(function (w) {
+      w = w * 535 / total; var col = { x: rtl ? W - x - w : x, w: w }; x += w; return col;
+    });
+    var rh = Math.min(19, 645 / rows.length), top = 145, n = 0;
+    var names = [t('fajr'), loc() === 'ar' ? 'الشروق' : loc() === 'ru' ? t('sunrise') : 'Shuruq', t('dhuhr'), t('asr'), t('maghrib'), t('isha')];
+    rows.forEach(function (r, i) {
+      var yy = top + i * rh, mid = yy + rh / 2 + .5;
+      if (r.head) { g.fillStyle = '#9bbb59'; g.fillRect(30, yy, 535, rh); n = 0; }
+      else if (n++ % 2) { g.fillStyle = '#e4e4e4'; g.fillRect(30, yy, 535, rh); }
+      (r.head ? [month, r.head, t('pdf_day')].concat(names) : r.cells).forEach(function (s, k) {
+        var col = cols[k], left = k === 2;
+        text(s, left ? (rtl ? col.x + col.w - 3 : col.x + 3) : col.x + col.w / 2, mid, 12, '#000', col.w - 3, left ? (rtl ? 'right' : 'left') : 'center');
+      });
+    });
+    var j = jumuaFixed(c.place);
+    var label = loc() === 'ar' || loc() === 'ru' ? t('jumua') : "Khutbatul Jumu'a";
+    text(label + (j ? ' ' + j + (loc() === 'es' ? ' h.' : '') : ': ' + t('dhuhr')), W / 2, Math.min(815, top + rows.length * rh + 28), 14, '#c00000', 535);
+    return cv;
+  }
+  // PDF de una página A4 con la hoja como imagen JPEG.
+  function pdfFrom(cv) {
+    var bin = atob(cv.toDataURL('image/jpeg', .92).split(',')[1]), img = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) img[i] = bin.charCodeAt(i);
+    var enc = new TextEncoder(), parts = [], at = 0, offs = [];
+    function put(x) { var b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); at += b.length; }
+    function obj(n, body, stream) {
+      offs[n] = at; put(n + ' 0 obj\n' + body + '\n');
+      if (stream) { put('stream\n'); put(stream); put('\nendstream\n'); }
+      put('endobj\n');
+    }
+    var draw = 'q 595 0 0 842 0 0 cm /I Do Q';
+    put('%PDF-1.4\n');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+    obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /I 4 0 R >> >> /Contents 5 0 R >>');
+    obj(4, '<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + img.length + ' >>', img);
+    obj(5, '<< /Length ' + draw.length + ' >>', draw);
+    var xref = at; put('xref\n0 6\n0000000000 65535 f \n');
+    for (var n = 1; n <= 5; n++) put(String(offs[n]).padStart(10, '0') + ' 00000 n \n');
+    put('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  function downloadSheet(y, mo) {
+    var c = cities()[viewCity] || cities()[0], a = document.createElement('a');
+    a.href = URL.createObjectURL(pdfFrom(drawSheet(c, y, mo)));
+    a.download = 'Athan ' + c.place.name.replace(/[^\p{L}\p{N} -]/gu, ' ') + ' ' + y + '-' + two(mo) + '.pdf';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+  }
+  function closePdf() { $('pdfdlg').classList.add('hidden'); }
+  $('btnPdf').addEventListener('click', function () { // los doce meses desde el que se está viendo
+    var box = $('pdf-months'); box.textContent = '';
+    for (var i = 0; i < 12; i++) (function (d) {
+      var y = d.getUTCFullYear(), mo = d.getUTCMonth() + 1;
+      var b = el('button', cap(fmtDate({ y: y, m: mo, d: 1 }, { month: 'long' })) + ' ' + y, 'secondary'); b.type = 'button';
+      b.addEventListener('click', function () { closePdf(); hijriMonth(y, mo); downloadSheet(y, mo); });
+      box.appendChild(b);
+    })(new Date(Date.UTC(shownDay.y, shownDay.m - 1 + i, 1)));
+    $('pdfdlg').classList.remove('hidden');
+  });
+  $('pdf-cancel').addEventListener('click', closePdf);
+
   // ---------- Calendario ----------
   var calMonth = null, calSel = null;
   function same(a, b) { return a.y === b.y && a.m === b.m && a.d === b.d; }
