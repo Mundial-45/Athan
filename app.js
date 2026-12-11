@@ -245,7 +245,7 @@
   function pick(p) {
     pending = p; $('results-list').textContent = '';
     $('c-name').textContent = p.name; $('c-meta').textContent = p.region + ' · ' + p.tz;
-    $('c-method').textContent = methodName(defaultMethod(p));
+    $('c-method').textContent = window.MOSQUE.matches(p) ? t('imam_method') : methodName(defaultMethod(p));
     $('btnStart').textContent = t(adding ? 'add_city' : 'start');
     $('confirm').classList.remove('hidden');
   }
@@ -589,7 +589,13 @@
     $('custom-angles').classList.toggle('hidden', S.method !== 'custom');
     var m = PT.METHODS[S.method];
     $('s-methodhint').textContent = (S.method === 'custom' ? '' : 'Fajr ' + m.fajr + '° · Isha ' + (m.ishaMin ? m.ishaMin + ' ' + t('min') : m.isha + '°') + ' — ') + t('method_hint');
-    if (window.MOSQUE.matches(S.place)) $('s-methodhint').textContent = mosqueNote();
+    // En Murillo no hay método que elegir: mandan las hojas del imam.
+    var imam = window.MOSQUE.matches(S.place), sel = $('s-method'), opt = sel.querySelector('option[value=imam]');
+    if (opt) opt.remove();
+    if (imam) { opt = document.createElement('option'); opt.value = 'imam'; opt.textContent = t('imam_method'); sel.appendChild(opt); sel.value = 'imam'; $('s-methodhint').textContent = mosqueNote(); }
+    sel.disabled = imam;
+    $('custom-angles').classList.toggle('hidden', imam || S.method !== 'custom');
+    $('calc-only').classList.toggle('hidden', imam);
   }
   function bind(id, key, parse) {
     $(id).addEventListener('input', function () { S[key] = parse ? parse(this.value) : this.value; save(); if (key === 'method') renderSettings(); renderAll(); });
