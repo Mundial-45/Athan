@@ -3,7 +3,7 @@
 import json, os, re, ssl, sys, time, urllib.request, urllib.robotparser
 from html.parser import HTMLParser
 
-BASE = "https://habous.gov.ma"
+BASE = "https://www.habous.gov.ma"
 URL = BASE + "/prieres/horaire_hijri_2.php?ville={}"
 CITIES = {58: "Casablanca", 1: "Rabat"}
 AGENT = "Athan-app (+https://github.com/Mundial-45/Athan)"
@@ -95,6 +95,9 @@ def main(out):
                 page.feed(text)
                 report["cities"][name] = {"status": status, "bytes": len(text), "rows": page.rows, "selects": page.selects,
                                           "links": sorted(set(re.findall(r'href="([^"]*horaire[^"]*)"', text)))[:20]}
+            except urllib.error.HTTPError as e:  # se guarda lo que contesta, para saber por qué
+                report["cities"][name] = {"error": str(e), "url": e.geturl(), "server": e.headers.get("Server"),
+                                          "body": e.read().decode("utf-8", "replace")[:600]}
             except Exception as e:
                 report["cities"][name] = {"error": str(e)}
             time.sleep(3)

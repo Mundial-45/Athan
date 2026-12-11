@@ -16,7 +16,7 @@ jobs:
       # una autoridad en la que el sistema ya confía: la comprobación sigue activa.
       - name: Completar la cadena de certificados
         run: |
-          openssl s_client -connect habous.gov.ma:443 -servername habous.gov.ma </dev/null 2>/dev/null | openssl x509 > /tmp/servidor.pem
+          openssl s_client -connect www.habous.gov.ma:443 -servername www.habous.gov.ma </dev/null 2>/dev/null | openssl x509 > /tmp/servidor.pem
           openssl x509 -in /tmp/servidor.pem -noout -issuer -enddate
           url=$(openssl x509 -in /tmp/servidor.pem -noout -ext authorityInfoAccess | sed -n 's/.*CA Issuers - URI://p' | head -1)
           curl -fsSL --max-time 30 "$url" -o /tmp/intermedio.bin
