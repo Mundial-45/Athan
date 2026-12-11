@@ -94,8 +94,10 @@ def distance(a, b, c, d):
     return 111 * math.hypot(a - c, (b - d) * math.cos(math.radians((a + c) / 2)))
 
 
-def locate(code, name, lat, lng, check):
+def locate(code, name, lat, lng, check, fixed=False):
     """La búsqueda más cercana a la aproximación que case con las horas; si no, la aproximación."""
+    if fixed:  # posición deducida de las propias horas oficiales: no hace falta buscarla
+        return (lat, lng) if check.ok(code, lat, lng) else None
     query = urllib.parse.urlencode({"name": name, "count": 10, "language": "fr", "format": "json"})
     found = []
     for attempt in (1, 2, 3):
@@ -110,6 +112,23 @@ def locate(code, name, lat, lng, check):
         if km <= 45 and check.ok(code, a, b):
             return round(a, 4), round(b, 4)
     return (lat, lng) if check.ok(code, lat, lng) else None
+
+
+def save_hijri(page):
+    """Comienzo de cada mes hijri anunciado por el Ministerio: [[AAAA-MM-DD, mes, año, duración|null]]."""
+    text = page("/data/hijri.js")
+    found = re.findall(r"debut:\s*'(\d{4}-\d{2}-\d{2})'\s*,\s*mois:\s*(\d+)\s*,\s*annee:\s*(\d+)\s*,\s*duree:\s*(\d+|null)", text)
+    assert found, "hijri.js ha cambiado de formato"
+    path = os.path.join(OUT, "hijri.json")
+    old = {r[0]: r for r in json.load(open(path))} if os.path.exists(path) else {}
+    for d, m, y, n in found:
+        assert 1 <= int(m) <= 12 and 1400 <= int(y) <= 1500 and n in ("29", "30", "null"), "mes raro: " + d
+        old[d] = [d, int(m), int(y), None if n == "null" else int(n)]
+    rows = [old[d] for d in sorted(old)]
+    for a, b in zip(rows, rows[1:]):  # los comienzos consecutivos deben distar lo que dura el mes
+        gap = (calendar.datetime.date.fromisoformat(b[0]) - calendar.datetime.date.fromisoformat(a[0])).days
+        assert gap in (29, 30) and (a[3] in (None, gap)), "meses incoherentes: %s %s" % (a, b)
+    save("hijri.json", rows)
 
 
 def main():
@@ -133,16 +152,18 @@ def main():
         arabic.update(names)
         last = month
 
+    save_hijri(page)
+
     villes_file = os.path.join(OUT, "villes.json")
     known = {v[0]: v for v in json.load(open(villes_file, encoding="utf-8"))} if os.path.exists(villes_file) else {}
     check, missing = Check(last), []
     with open(os.path.join(HERE, "habous_villes.tsv"), encoding="utf-8") as f:
         rows = [line.rstrip("\n").split("\t") for line in f]
-    todo = [(int(c), n, float(a), float(b)) for c, n, a, b in rows if int(c) not in known and c in last["h"]]
+    todo = [(int(r[0]), r[1], float(r[2]), float(r[3]), len(r) > 4) for r in rows if int(r[0]) not in known and r[0] in last["h"]]
     # Varias búsquedas a la vez: de una en una no cabían en el tiempo de la tarea.
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
-        results = pool.map(lambda t: locate(str(t[0]), t[1], t[2], t[3], check), todo)
-        for (code, name, lat, lng), where in zip(todo, results):
+        results = pool.map(lambda t: locate(str(t[0]), t[1], t[2], t[3], check, t[4]), todo)
+        for (code, name, lat, lng, _), where in zip(todo, results):
             if where:
                 known[code] = [code, name, arabic[code], where[0], where[1]]
             else:

@@ -26,7 +26,7 @@
 27	Oued Laou	35.45	-5.10
 28	Bab Berred	35.00	-4.97
 29	Ouazzane	34.80	-5.58
-30	Bouskoura	33.45	-7.65
+30	Bouskour	34.71	-3.59	fijo
 31	Oujda	34.68	-1.91
 32	Berkane	34.92	-2.32
 33	Figuig	32.11	-1.23
@@ -150,7 +150,7 @@
 152	Tan-Tan	28.44	-11.10
 153	Bouizakarne	29.17	-9.73
 154	Mahbes	27.41	-9.07
-155	Lamsid	26.54	-13.88
+155	Lamsid	27.97	-10.8	fijo
 156	Laâyoune	27.15	-13.20
 157	Smara	26.74	-11.67
 158	Boujdour	26.13	-14.48
@@ -166,23 +166,23 @@
 168	Bir Gandouz	21.60	-16.47
 169	Bir Anzarane	23.89	-14.53
 301	Khemis Sidi Abdeljalil	34.15	-4.60
-302	Oulad Ayad	32.20	-6.79
+302	Oulad Ayad	34.09	-4.59	fijo
 304	Matmata	34.10	-4.45
 305	Imintanoute	31.18	-8.85
-306	Sidi Ghanem	31.67	-8.07
-307	Taftane	31.90	-8.70
-308	Ait Kak	31.70	-6.90
+306	Sidi Ghanem	31.27	-9.44	fijo
+307	Tafentane	31.37	-7.51	fijo
+308	Ait Kak	31.21	-7.77	fijo
 309	Agoudal Imilchil	32.00	-5.48
 310	Agoudal Midelt	32.35	-5.30
-311	Akayouar	33.30	-5.80
+311	Akayouar	31.25	-7.81	fijo
 312	Aïn El Aouda	33.81	-6.79
 313	Askine	30.80	-7.80
 314	Aït Ourir	31.56	-7.66
 315	Moulay Brahim	31.29	-7.97
-316	Toulkoult	31.20	-8.30
+316	Toulkoult	31.21	-9.06	fijo
 317	Ighil	31.00	-8.40
-318	Gueris	31.90	-4.70
+318	Gueris	31.53	-7.63	fijo
 319	Tissint	29.90	-7.32
 320	Foum Zguid	30.09	-6.87
 321	Ksar Ich	32.50	-1.03
-322	Imi N'Tlit	31.20	-9.20
+322	Imi N'Tlit	31.61	-6.52	fijo
