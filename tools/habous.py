@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prueba: ¿se pueden leer las tablas oficiales de habous.gov.ma? Solo Casablanca y Rabat."""
+"""Prueba: ¿se pueden leer las tablas oficiales de habous.gov.ma? Mira la página principal."""
 import json, os, re, ssl, sys, time, urllib.request, urllib.robotparser
 from html.parser import HTMLParser
 
@@ -84,23 +84,20 @@ def main(out):
         report["robots"] = {"error": str(e)}
         report["stop"] = "robots.txt no accesible"
     if "stop" not in report:
-        for number, name in CITIES.items():
-            url = URL.format(number)
-            if not robots.can_fetch(AGENT, url):
-                report["cities"][name] = {"error": "robots.txt lo prohíbe"}
-                continue
+        url = BASE + "/"
+        if not robots.can_fetch(AGENT, url):
+            report["stop"] = "robots.txt lo prohíbe"
+        else:
             try:
                 status, text = get(url)
-                page = Page()
-                page.feed(text)
-                report["cities"][name] = {"status": status, "bytes": len(text), "rows": page.rows, "selects": page.selects,
-                                          "links": sorted(set(re.findall(r'href="([^"]*horaire[^"]*)"', text)))[:20]}
-            except urllib.error.HTTPError as e:  # se guarda lo que contesta, para saber por qué
-                report["cities"][name] = {"error": str(e), "url": e.geturl(), "server": e.headers.get("Server"),
-                                          "body": e.read().decode("utf-8", "replace")[:600]}
+                section = re.search(r'<section[^>]*id="prieres".*?</section>', text, re.S)
+                scripts = re.findall(r"<script\b([^>]*)>(.*?)</script>", text, re.S)
+                report["home"] = {"status": status, "bytes": len(text),
+                                  "section": section.group(0)[:30000] if section else None,
+                                  "src": [m for a, _ in scripts for m in re.findall(r'src="([^"]+)"', a)],
+                                  "inline": [b.strip()[:12000] for _, b in scripts if re.search("ville|priere|horaire", b, re.I)]}
             except Exception as e:
-                report["cities"][name] = {"error": str(e)}
-            time.sleep(3)
+                report["home"] = {"error": str(e)}
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "prueba.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=1)

@@ -30,7 +30,7 @@ jobs:
             cat $cert >> /tmp/cadena.pem
           done
           openssl verify -untrusted /tmp/cadena.pem /tmp/servidor.pem
-      - name: Descargar Casablanca y Rabat
+      - name: Leer la página principal
         run: HABOUS_CA=/tmp/cadena.pem python3 tools/habous.py /tmp/salida
       - name: Guardar el resultado en la rama habous-prueba
         run: |
