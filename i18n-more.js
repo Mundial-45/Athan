@@ -39,3 +39,9 @@
   var X = {es: ["Nombre de la mezquita", "Mezquita de {c}"], fr: ["Nom de la mosquée", "Mosquée de {c}"], en: ["Mosque name", "{c} Mosque"], ar: ["اسم المسجد", "مسجد {c}"], id: ["Nama masjid", "Masjid {c}"], ms: ["Nama masjid", "Masjid {c}"], tr: ["Caminin adı", "{c} Camii"], ru: ["Название мечети", "Мечеть: {c}"], de: ["Name der Moschee", "Moschee {c}"], it: ["Nome della moschea", "Moschea di {c}"], pt: ["Nome da mesquita", "Mesquita de {c}"], nl: ["Naam van de moskee", "Moskee van {c}"]};
   for (var k in X) { window.I18N[k].mosque_name = X[k][0]; window.I18N[k].mosque_of = X[k][1]; }
 })();
+
+/* Guardar o compartir la tabla como imagen */
+(function () {
+  var X = {es: ["Guardar imagen", "Compartir", "No se pudo guardar la imagen"], fr: ["Enregistrer l’image", "Partager", "Impossible d’enregistrer l’image"], en: ["Save image", "Share", "The image couldn’t be saved"], ar: ["حفظ الصورة", "مشاركة", "تعذّر حفظ الصورة"], id: ["Simpan gambar", "Bagikan", "Gambar tidak dapat disimpan"], ms: ["Simpan imej", "Kongsi", "Imej tidak dapat disimpan"], tr: ["Resmi kaydet", "Paylaş", "Resim kaydedilemedi"], ru: ["Сохранить картинку", "Поделиться", "Не удалось сохранить картинку"], de: ["Bild speichern", "Teilen", "Bild konnte nicht gespeichert werden"], it: ["Salva immagine", "Condividi", "Impossibile salvare l’immagine"], pt: ["Guardar imagem", "Partilhar", "Não foi possível guardar a imagem"], nl: ["Afbeelding opslaan", "Delen", "Afbeelding kon niet worden opgeslagen"]};
+  for (var k in X) { window.I18N[k].img_save = X[k][0]; window.I18N[k].img_share = X[k][1]; window.I18N[k].img_failed = X[k][2]; }
+})();

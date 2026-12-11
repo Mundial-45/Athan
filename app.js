@@ -439,7 +439,7 @@
   $('dNext').addEventListener('click', function () { viewDay = addDays(shownDay, 1); renderTimes(); });
   $('btnToday').addEventListener('click', function () { viewDay = null; renderTimes(); });
 
-  // ---------- Tabla del mes en PDF, como las hojas de la mezquita ----------
+  // ---------- Tabla del mes en imagen, como las hojas de la mezquita ----------
   function cap(x) { return x.charAt(0).toLocaleUpperCase(intlLoc()) + x.slice(1); }
   function two(n) { return String(n).padStart(2, '0'); }
   // Como en las hojas: reloj de 12 horas sin AM/PM.
@@ -488,46 +488,42 @@
     text(label + (j ? ' ' + j + (loc() === 'es' ? ' h.' : '') : ': ' + t('dhuhr')), W / 2, Math.min(815, top + rows.length * rh + 28), 14, '#c00000', 535);
     return cv;
   }
-  // PDF de una página A4 con la hoja como imagen JPEG.
-  function pdfFrom(cv) {
-    var bin = atob(cv.toDataURL('image/jpeg', .92).split(',')[1]), img = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) img[i] = bin.charCodeAt(i);
-    var enc = new TextEncoder(), parts = [], at = 0, offs = [];
-    function put(x) { var b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); at += b.length; }
-    function obj(n, body, stream) {
-      offs[n] = at; put(n + ' 0 obj\n' + body + '\n');
-      if (stream) { put('stream\n'); put(stream); put('\nendstream\n'); }
-      put('endobj\n');
-    }
-    var draw = 'q 595 0 0 842 0 0 cm /I Do Q';
-    put('%PDF-1.4\n');
-    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
-    obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-    obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /I 4 0 R >> >> /Contents 5 0 R >>');
-    obj(4, '<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + img.length + ' >>', img);
-    obj(5, '<< /Length ' + draw.length + ' >>', draw);
-    var xref = at; put('xref\n0 6\n0000000000 65535 f \n');
-    for (var n = 1; n <= 5; n++) put(String(offs[n]).padStart(10, '0') + ' 00000 n \n');
-    put('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
-    return new Blob(parts, { type: 'application/pdf' });
+  var sheet = null; // la imagen del mes elegido, ya dibujada para que compartir sea inmediato
+  function makeSheet(y, mo) {
+    var c = cities()[viewCity] || cities()[0], url = drawSheet(c, y, mo).toDataURL('image/png');
+    var bin = atob(url.split(',')[1]), data = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i);
+    var name = 'Athan ' + c.place.name.replace(/[^\p{L}\p{N} -]/gu, ' ') + ' ' + y + '-' + two(mo) + '.png';
+    return new File([data], name, { type: 'image/png' });
   }
-  function downloadSheet(y, mo) {
-    var c = cities()[viewCity] || cities()[0], a = document.createElement('a');
-    a.href = URL.createObjectURL(pdfFrom(drawSheet(c, y, mo)));
-    a.download = 'Athan ' + c.place.name.replace(/[^\p{L}\p{N} -]/gu, ' ') + ' ' + y + '-' + two(mo) + '.pdf';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
-  }
-  function closePdf() { $('pdfdlg').classList.add('hidden'); }
+  function closePdf() { $('pdfdlg').classList.add('hidden'); sheet = null; }
   $('btnPdf').addEventListener('click', function () { // los doce meses desde el que se está viendo
     var box = $('pdf-months'); box.textContent = '';
+    $('pdf-title').textContent = t('pdf_get');
+    box.classList.remove('hidden'); $('pdf-actions').classList.add('hidden');
     for (var i = 0; i < 12; i++) (function (d) {
-      var y = d.getUTCFullYear(), mo = d.getUTCMonth() + 1;
-      var b = el('button', cap(fmtDate({ y: y, m: mo, d: 1 }, { month: 'long' })) + ' ' + y, 'secondary'); b.type = 'button';
-      b.addEventListener('click', function () { closePdf(); hijriMonth(y, mo); downloadSheet(y, mo); });
+      var y = d.getUTCFullYear(), mo = d.getUTCMonth() + 1, label = cap(fmtDate({ y: y, m: mo, d: 1 }, { month: 'long' })) + ' ' + y;
+      var b = el('button', label, 'secondary'); b.type = 'button';
+      b.addEventListener('click', function () {
+        hijriMonth(y, mo); sheet = makeSheet(y, mo);
+        $('pdf-title').textContent = label;
+        box.classList.add('hidden'); $('pdf-actions').classList.remove('hidden');
+        $('pdf-share').classList.toggle('hidden', !(navigator.canShare && navigator.canShare({ files: [sheet] })));
+      });
       box.appendChild(b);
     })(new Date(Date.UTC(shownDay.y, shownDay.m - 1 + i, 1)));
     $('pdfdlg').classList.remove('hidden');
+  });
+  $('pdf-save').addEventListener('click', function () {
+    var a = document.createElement('a'), url = URL.createObjectURL(sheet);
+    a.href = url; a.download = sheet.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    closePdf();
+  });
+  $('pdf-share').addEventListener('click', function () {
+    navigator.share({ files: [sheet], title: sheet.name }).catch(function () {});
+    closePdf();
   });
   $('pdf-cancel').addEventListener('click', closePdf);
 
