@@ -1,3 +1,4 @@
+@font-face { font-family:"Amiri Quran"; src:url("fonts/AmiriQuran-Regular.woff") format("woff"); font-display:swap; }
 :root { --bg:#0b1424; --bg2:#11213a; --card:#14253f; --card2:#1a2f4f; --line:rgba(255,255,255,.08);
   --text:#eef2f8; --muted:#8fa3bf; --gold:#e0b45c; --gold2:#f3d58e; --teal:#3fb6a8; --nav:68px; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -197,11 +198,11 @@ button { border:none; border-radius:10px; padding:10px 16px; font-size:.88rem; f
 /* Azkar */
 .az-list { display:grid; gap:10px; margin:6px 0; }
 .az-list button { text-align:start; background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:16px; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:.95rem; line-height:1.4; }
-.az-list button .ar { color:var(--gold2); font-size:1.05rem; }
+.az-list button .ar { color:var(--gold2); font-size:1.15rem; font-family:"Amiri Quran","Amiri","Noto Naskh Arabic",serif; }
 .az-list button small { color:var(--muted); font-weight:500; }
 #az-top { position:sticky; top:0; z-index:12; background:var(--bg); margin:0 -16px; padding:0 16px 6px; }
 #az-back { background:none; color:var(--gold2); padding:8px 0; font-size:.9rem; }
-.az-item .az-ar { font-size:1.6rem; line-height:2; direction:rtl; text-align:center; color:var(--gold2); white-space:pre-line; font-family:"Noto Naskh Arabic","Amiri","Scheherazade New","Traditional Arabic",serif; }
+.az-item .az-ar { font-size:1.7rem; line-height:2.1; direction:rtl; text-align:center; color:var(--gold2); white-space:pre-line; font-family:"Amiri Quran","Amiri","Noto Naskh Arabic",serif; }
 .az-item .az-lat { color:var(--muted); font-style:italic; margin-top:8px; white-space:pre-line; font-size:.9rem; }
 .az-item .az-tr { margin-top:10px; white-space:pre-line; font-size:.93rem; }
 .az-item .az-note { color:var(--gold2); font-size:.82rem; margin:6px 0; white-space:pre-line; }
