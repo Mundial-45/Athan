@@ -685,11 +685,24 @@
     }
     renderAlerts(); renderTimes();
   }
+  // La primera vez que se activa un aviso: cómo ajustarlo y cambiar el athan.
+  function alertTip() {
+    if (S.tipAlerts) return;
+    S.tipAlerts = true; save();
+    $('tip-text').textContent = t('tip_text', { m: t('tab_settings') + ' > ' + t('s_alerts') });
+    $('tip').classList.remove('hidden');
+  }
+  $('tip-ok').addEventListener('click', function () { $('tip').classList.add('hidden'); });
+  $('tip-open').addEventListener('click', function () {
+    $('tip').classList.add('hidden');
+    document.querySelector('.tabs button[data-tab=settings]').click();
+    document.querySelector('#s-tabs button[data-s=al]').click();
+  });
   function modeButton(k) {
     var m = al(k).m, b = el('button', null, 'amode ' + m); b.type = 'button';
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[m] + '</svg>';
     b.setAttribute('aria-label', t(k) + ': ' + t(MODE_NAMES[m])); b.title = t(MODE_NAMES[m]);
-    b.addEventListener('click', function () { var l = modes(k); setAl(k, 'm', l[(l.indexOf(al(k).m) + 1) % l.length]); });
+    b.addEventListener('click', function () { var l = modes(k); var was = al(k).m; setAl(k, 'm', l[(l.indexOf(was) + 1) % l.length]); if (was === 'off') alertTip(); });
     return b;
   }
   // selector compacto: se ve «shown» (texto o icono) y al pulsar se abre la lista completa
