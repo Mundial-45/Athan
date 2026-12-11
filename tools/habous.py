@@ -1,120 +1,156 @@
 #!/usr/bin/env python3
-"""Prueba: ¿se pueden leer las tablas oficiales de habous.gov.ma? Mira la página principal."""
-import json, os, re, ssl, sys, time, urllib.request, urllib.robotparser
-from html.parser import HTMLParser
+"""Descarga las tablas oficiales de habous.gov.ma y las deja en habous/ para la web y Android.
+
+habous/AAAA-MM.json : {"y","m","h":{código:[[6 minutos del día, en GMT] por día]}}
+habous/villes.json  : [[código, nombre latino, nombre árabe, lat, lng]]
+habous/index.json   : meses disponibles
+"""
+import calendar, glob, json, math, os, re, ssl, sys, time, urllib.parse, urllib.request, urllib.robotparser
 
 BASE = "https://www.habous.gov.ma"
-URL = BASE + "/prieres/horaire_hijri_2.php?ville={}"
-CITIES = {58: "Casablanca", 1: "Rabat"}
+GEO = "https://geocoding-api.open-meteo.com/v1/search?"
 AGENT = "Athan-app (+https://github.com/Mundial-45/Athan)"
-
-
-class Page(HTMLParser):
-    """Filas de la tabla «horaire» y las listas desplegables de la página."""
-
-    def __init__(self):
-        super().__init__()
-        self.rows, self.selects = [], {}
-        self.depth = 0
-        self.cell = self.option = self.select = None
-
-    def handle_starttag(self, tag, attrs):
-        a = dict(attrs)
-        if tag == "table" and (self.depth or a.get("id") == "horaire"):
-            self.depth += 1
-        elif tag == "tr" and self.depth:
-            self.rows.append([])
-        elif tag in ("td", "th") and self.depth:
-            self.cell = []
-        elif tag == "select":
-            self.select = a.get("name") or a.get("id") or "?"
-            self.selects[self.select] = []
-        elif tag == "option" and self.select:
-            self.option = [a.get("value", ""), ""]
-            self.selects[self.select].append(self.option)
-
-    def handle_endtag(self, tag):
-        if tag == "table" and self.depth:
-            self.depth -= 1
-        elif tag in ("td", "th") and self.cell is not None and self.rows:
-            self.rows[-1].append(" ".join("".join(self.cell).split()))
-            self.cell = None
-        elif tag == "select":
-            self.select = self.option = None
-        elif tag == "option":
-            self.option = None
-
-    def handle_data(self, data):
-        if self.cell is not None:
-            self.cell.append(data)
-        if self.option:
-            self.option[1] += data.strip()
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "..", "habous")
 
 
 def context():
-    """Comprobación normal, más el intermedio ya verificado que el servidor omite."""
+    """Comprobación normal, más los intermedios ya verificados que el servidor omite."""
     ctx = ssl.create_default_context()
     extra = os.environ.get("HABOUS_CA")
-    if extra:
+    if extra and os.path.getsize(extra):
         ctx.load_verify_locations(cafile=extra)
     return ctx
 
 
 def get(url):
     request = urllib.request.Request(url, headers={"User-Agent": AGENT})
-    with urllib.request.urlopen(request, timeout=40, context=context()) as response:
-        return response.status, response.read().decode("utf-8", "replace")
+    with urllib.request.urlopen(request, timeout=60, context=context() if url.startswith(BASE) else None) as response:
+        return response.read().decode("utf-8")
 
 
-def main(out):
-    report = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "cities": {}}
-    # Si el sitio no deja leer sus reglas o prohíbe la página, no se descarga nada.
-    robots = urllib.robotparser.RobotFileParser()
+def save(name, data):
+    with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+
+
+def minutes(hhmm):
+    h, m = hhmm.split(":")
+    return int(h) * 60 + int(m)
+
+
+def parse_month(text):
+    data = json.loads(text[text.index(".push(") + 6:text.rindex(")")])
+    year, month = data["annee"], data["mois"]
+    assert data["fuseau"] == "GMT", "huso inesperado: " + data["fuseau"]
+    assert data["cols"] == ["Fajr", "Chorouq", "Dhuhr", "Asr", "Maghrib", "Ishae"], data["cols"]
+    days = calendar.monthrange(year, month)[1]
+    table, names = {}, {}
+    for city in data["villes"]:
+        rows = [[minutes(t) for t in day] for day in city["h"]]
+        # Una tabla incompleta o desordenada no se publica.
+        assert len(rows) == days and all(len(r) == 6 and r == sorted(r) for r in rows), "tabla rara: %s" % city["c"]
+        table[str(city["c"])] = rows
+        names[city["c"]] = city["n"]
+    assert len(table) > 150, "faltan ciudades"
+    return {"y": year, "m": month, "h": table}, names
+
+
+def solar(lat, lng, year, month, day):
+    """Mediodía y duración del día en minutos GMT (fórmulas de NOAA abreviadas)."""
+    n = (calendar.datetime.date(year, month, day) - calendar.datetime.date(year, 1, 1)).days
+    g = 2 * math.pi / 365 * n
+    eq = 229.18 * (0.000075 + 0.001868 * math.cos(g) - 0.032077 * math.sin(g) - 0.014615 * math.cos(2 * g) - 0.040849 * math.sin(2 * g))
+    dec = (0.006918 - 0.399912 * math.cos(g) + 0.070257 * math.sin(g) - 0.006758 * math.cos(2 * g) + 0.000907 * math.sin(2 * g)
+           - 0.002697 * math.cos(3 * g) + 0.00148 * math.sin(3 * g))
+    p = math.radians(lat)
+    h = math.degrees(math.acos(math.cos(math.radians(90.833)) / (math.cos(p) * math.cos(dec)) - math.tan(p) * math.tan(dec)))
+    return 720 - 4 * lng - eq, 8 * h
+
+
+class Check:
+    """¿Casan unas coordenadas con las horas de la ciudad? Rabat fija el margen que añade el Ministerio."""
+
+    def __init__(self, month):
+        self.y, self.m, self.h = month["y"], month["m"], month["h"]
+        self.base = self.raw("1", 34.02, -6.84)
+
+    def raw(self, code, lat, lng):
+        noon = length = 0
+        days = self.h[code]
+        for d, row in enumerate(days, 1):
+            n, l = solar(lat, lng, self.y, self.m, d)
+            noon += row[2] - n
+            length += (row[4] - row[1]) - l
+        return noon / len(days), length / len(days)
+
+    def ok(self, code, lat, lng):
+        noon, length = self.raw(code, lat, lng)
+        return abs(noon - self.base[0]) <= 2.5 and abs(length - self.base[1]) <= 7
+
+
+def distance(a, b, c, d):
+    return 111 * math.hypot(a - c, (b - d) * math.cos(math.radians((a + c) / 2)))
+
+
+def locate(code, name, lat, lng, check):
+    """La búsqueda más cercana a la aproximación que case con las horas; si no, la aproximación."""
     try:
-        status, text = get(BASE + "/robots.txt")
-        robots.parse(text.splitlines())
-        report["robots"] = {"status": status, "text": text[:2000]}
-    except urllib.error.HTTPError as e:
-        report["robots"] = {"status": e.code}
-        if e.code == 404:  # no hay reglas
-            robots.parse([])
-        else:
-            report["stop"] = "robots.txt no accesible"
+        query = urllib.parse.urlencode({"name": name, "count": 10, "language": "fr", "format": "json"})
+        found = json.loads(get(GEO + query)).get("results", [])
     except Exception as e:
-        report["robots"] = {"error": str(e)}
-        report["stop"] = "robots.txt no accesible"
-    if "stop" not in report:
-        url = BASE + "/"
+        print("búsqueda fallida", name, e)
+        found = []
+    near = sorted((distance(lat, lng, r["latitude"], r["longitude"]), r["latitude"], r["longitude"])
+                  for r in found if r.get("country_code") in ("MA", "EH"))
+    for km, a, b in near:
+        if km <= 45 and check.ok(code, a, b):
+            return round(a, 4), round(b, 4)
+    return (lat, lng) if check.ok(code, lat, lng) else None
+
+
+def main():
+    robots = urllib.robotparser.RobotFileParser()
+    robots.parse(get(BASE + "/robots.txt").splitlines())
+
+    def page(path):
+        url = BASE + "/" + path.lstrip("/")
         if not robots.can_fetch(AGENT, url):
-            report["stop"] = "robots.txt lo prohíbe"
-        else:
-            try:
-                status, text = get(url)
-                section = re.search(r'<section[^>]*id="prieres".*?</section>', text, re.S)
-                scripts = re.findall(r"<script\b([^>]*)>(.*?)</script>", text, re.S)
-                report["home"] = {"status": status, "bytes": len(text),
-                                  "section": section.group(0)[:30000] if section else None,
-                                  "src": [m for a, _ in scripts for m in re.findall(r'src="([^"]+)"', a)],
-                                  "inline": [b.strip()[:12000] for _, b in scripts if re.search("ville|priere|horaire", b, re.I)]}
-                report["files"] = {}
-                for src in report["home"]["src"]:
-                    path = BASE + "/" + src.lstrip("/")
-                    if not robots.can_fetch(AGENT, path):
-                        continue
-                    time.sleep(3)
-                    code, body = get(path)
-                    # De los datos basta una muestra; el programa de la página se guarda entero.
-                    if src.startswith("data/horaires-"):  # lista de ciudades: código y nombre
-                        month = json.loads(body[body.index(".push(") + 6:body.rindex(")")])
-                        report["villes"] = [[v["c"], v["n"]] for v in month["villes"]]
-                    report["files"][src.split("?")[0]] = {"bytes": len(body), "text": body[:2500 if src.startswith("data/") else 15000]}
-            except Exception as e:
-                report["home"] = dict(report.get("home", {}), error=str(e))
-    os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, "prueba.json"), "w", encoding="utf-8") as f:
-        json.dump(report, f, ensure_ascii=False, indent=1)
-    print(json.dumps(report, ensure_ascii=False)[:3000])
+            sys.exit("robots.txt lo prohíbe: " + url)
+        time.sleep(2)
+        return get(url)
+
+    sources = re.findall(r'src="(data/horaires-\d{4}-\d{2}\.js[^"]*)"', page("/"))
+    assert sources, "la página ya no enlaza las tablas"
+    os.makedirs(OUT, exist_ok=True)
+    arabic, last = {}, None
+    for src in sorted(sources):
+        month, names = parse_month(page(src))
+        save("%04d-%02d.json" % (month["y"], month["m"]), month)
+        arabic.update(names)
+        last = month
+
+    villes_file = os.path.join(OUT, "villes.json")
+    known = {v[0]: v for v in json.load(open(villes_file, encoding="utf-8"))} if os.path.exists(villes_file) else {}
+    check, missing = Check(last), []
+    with open(os.path.join(HERE, "habous_villes.tsv"), encoding="utf-8") as f:
+        for line in f:
+            code, name, lat, lng = line.rstrip("\n").split("\t")
+            code = int(code)
+            if code in known or str(code) not in last["h"]:
+                continue
+            where = locate(str(code), name, float(lat), float(lng), check)
+            if where:
+                known[code] = [code, name, arabic[code], where[0], where[1]]
+            else:
+                missing.append("%d %s %s" % (code, name, ["%.1f" % x for x in check.raw(str(code), float(lat), float(lng))]))
+    save("villes.json", [known[c] for c in sorted(known)])
+    save("index.json", sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(OUT, "????-??.json"))))
+    print("margen de Rabat", check.base)
+    print("ciudades situadas:", len(known), "sin situar:", missing)
+    with open(os.path.join(OUT, "sin-situar.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(missing) + "\n")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "salida")
+    main()

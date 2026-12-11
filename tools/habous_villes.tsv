@@ -1,0 +1,188 @@
+1	Rabat	34.02	-6.84
+2	Khémisset	33.82	-6.07
+3	Tiflet	33.89	-6.31
+4	Rommani	33.53	-6.61
+5	Oulmès	33.43	-6.01
+6	Bouznika	33.79	-7.16
+7	Kénitra	34.26	-6.58
+8	Sidi Kacem	34.22	-5.71
+9	Sidi Yahya du Gharb	34.31	-6.31
+10	Sidi Slimane	34.26	-5.93
+11	Souk El Arbaa	34.68	-5.99
+12	Arbaoua	34.90	-5.92
+13	Moulay Bousselham	34.88	-6.29
+14	Tanger	35.77	-5.80
+15	Tétouan	35.57	-5.37
+16	Larache	35.19	-6.16
+17	Asilah	35.47	-6.04
+18	Chefchaouen	35.17	-5.27
+19	Martil	35.62	-5.28
+20	M'diq	35.69	-5.32
+21	Ksar El Kebir	35.00	-5.91
+22	Ksar Sghir	35.85	-5.56
+23	Al Hoceima	35.25	-3.93
+25	Fnideq	35.85	-5.36
+26	Jebha	35.21	-4.67
+27	Oued Laou	35.45	-5.10
+28	Bab Berred	35.00	-4.97
+29	Ouazzane	34.80	-5.58
+30	Bouskoura	33.45	-7.65
+31	Oujda	34.68	-1.91
+32	Berkane	34.92	-2.32
+33	Figuig	32.11	-1.23
+34	Bouarfa	32.53	-1.96
+35	Guercif	34.23	-3.35
+36	Jerada	34.31	-2.16
+37	Aïn Chaïr	32.17	-2.50
+38	Taourirt	34.41	-2.90
+39	Nador	35.17	-2.93
+41	Debdou	33.98	-3.04
+42	Selouane	35.07	-2.94
+43	Beni Ensar	35.26	-2.93
+44	Farkhana	35.29	-2.97
+45	Talsint	32.54	-3.44
+46	Tendrara	33.06	-2.00
+47	El Aïoun Sidi Mellouk	34.59	-2.51
+48	Bni Drar	34.86	-1.99
+49	Saïdia	35.09	-2.23
+50	Ras El Ma	35.14	-2.41
+51	Tafoughalt	34.81	-2.40
+52	Fezouane	34.91	-2.21
+53	Ahfir	34.95	-2.10
+54	Zaïo	34.94	-2.73
+55	Driouch	34.98	-3.39
+56	Beni Tadjit	32.29	-3.48
+57	Bouanane	32.04	-3.05
+58	Casablanca	33.57	-7.59
+59	Mohammedia	33.69	-7.38
+60	Benslimane	33.61	-7.12
+61	Settat	33.00	-7.62
+62	El Gara	33.28	-7.22
+63	El Borouj	32.50	-7.19
+64	Ben Ahmed	33.07	-7.25
+65	Berrechid	33.27	-7.59
+66	El Jadida	33.23	-8.50
+67	Azemmour	33.29	-8.34
+68	Sidi Bennour	32.65	-8.43
+69	Zemamra	32.63	-8.70
+70	Khénifra	32.94	-5.67
+71	Moulay Bouazza	33.23	-6.20
+72	Zaouiat Ahansal	31.83	-6.11
+73	Béni Mellal	32.34	-6.35
+74	Azilal	31.96	-6.57
+75	Fquih Ben Salah	32.50	-6.69
+76	Demnate	31.73	-7.00
+77	El Ksiba	32.57	-6.04
+78	Kasba Tadla	32.60	-6.27
+79	Khouribga	32.88	-6.91
+80	Oued Zem	32.86	-6.57
+81	Fès	34.03	-5.00
+82	Sefrou	33.83	-4.84
+83	Moulay Yacoub	34.09	-5.18
+84	Boulemane	33.36	-4.73
+85	Missour	33.05	-3.99
+86	Ribat El Kheir	33.82	-4.41
+87	El Menzel	33.84	-4.55
+88	Imouzzer Kandar	33.73	-5.01
+89	Taza	34.21	-4.01
+90	Taounate	34.54	-4.64
+91	Aknoul	34.65	-3.87
+92	Tizi Ouasli	34.75	-3.80
+93	Bourd	34.74	-4.00
+94	Tahla	34.05	-4.43
+95	Tissa	34.28	-4.67
+96	Karia Ba Mohamed	34.37	-5.21
+97	Ketama	34.91	-4.57
+98	Oued Amlil	34.20	-4.28
+99	Meknès	33.89	-5.55
+100	Ifrane	33.53	-5.11
+101	El Hajeb	33.69	-5.37
+102	Moulay Idriss Zerhoun	34.05	-5.52
+103	Azrou	33.44	-5.22
+104	Marrakech	31.63	-8.00
+105	El Kelaa des Sraghna	32.05	-7.41
+106	Essaouira	31.51	-9.77
+107	Chichaoua	31.54	-8.76
+108	Ben Guerir	32.23	-7.95
+109	Rehamna	32.23	-7.95
+110	Tamanar	31.00	-9.68
+111	Safi	32.30	-9.23
+112	Oualidia	32.73	-9.03
+113	Youssoufia	32.25	-8.53
+114	Tassoultante	31.55	-7.98
+115	Tameslouht	31.50	-8.10
+116	Ras El Ain Rhamna Kattara	31.80	-8.10
+117	Agadir	30.42	-9.60
+118	Taroudant	30.47	-8.88
+119	Tiznit	29.70	-9.73
+120	Igherm	30.08	-8.46
+121	Taliouine	30.53	-7.92
+122	Tafraout	29.72	-8.98
+123	Tata	29.75	-7.97
+124	Akka	29.39	-8.26
+125	Foum Lahcen	29.04	-8.89
+126	Biougra	30.21	-9.37
+127	Oulad Teima	30.40	-9.21
+128	Errachidia	31.93	-4.42
+129	Rissani	31.28	-4.27
+130	Erfoud	31.43	-4.23
+131	Tendite	32.67	-3.85
+132	Goulmima	31.69	-4.96
+133	Imilchil	32.15	-5.63
+134	Tinejdad	31.52	-5.02
+135	Er-Rich	32.26	-4.50
+136	Midelt	32.68	-4.74
+137	Zagora	30.33	-5.84
+138	Ouarzazate	30.92	-6.89
+139	Tinghir	31.51	-5.53
+140	Skoura	31.06	-6.55
+141	Kelaat M'Gouna	31.24	-6.13
+142	Agdz	30.70	-6.45
+143	Boumalne Dadès	31.37	-5.99
+144	Alnif	31.12	-5.17
+145	Assoul	32.02	-5.20
+146	Msemrir	31.70	-5.81
+147	Tazarine	30.78	-5.58
+148	Sidi Ifni	29.38	-10.17
+149	Guelmim	28.99	-10.06
+150	Assa	28.61	-9.43
+151	Zag	28.02	-9.33
+152	Tan-Tan	28.44	-11.10
+153	Bouizakarne	29.17	-9.73
+154	Mahbes	27.41	-9.07
+155	Lamsid	26.54	-13.88
+156	Laâyoune	27.15	-13.20
+157	Smara	26.74	-11.67
+158	Boujdour	26.13	-14.48
+159	Tarfaya	27.94	-12.92
+160	Tifariti	26.16	-10.57
+161	Boucraa	26.35	-12.85
+162	Gueltat Zemmour	25.14	-12.37
+163	Amgala	26.45	-11.40
+164	Akhfennir	28.09	-12.05
+165	Dakhla	23.72	-15.93
+166	Lagouira	20.83	-17.09
+167	Aousserd	22.55	-14.33
+168	Bir Gandouz	21.60	-16.47
+169	Bir Anzarane	23.89	-14.53
+301	Khemis Sidi Abdeljalil	34.15	-4.60
+302	Oulad Ayad	32.20	-6.79
+304	Matmata	34.10	-4.45
+305	Imintanoute	31.18	-8.85
+306	Sidi Ghanem	31.67	-8.07
+307	Taftane	31.90	-8.70
+308	Ait Kak	31.70	-6.90
+309	Agoudal Imilchil	32.00	-5.48
+310	Agoudal Midelt	32.35	-5.30
+311	Akayouar	33.30	-5.80
+312	Aïn El Aouda	33.81	-6.79
+313	Askine	30.80	-7.80
+314	Aït Ourir	31.56	-7.66
+315	Moulay Brahim	31.29	-7.97
+316	Toulkoult	31.20	-8.30
+317	Ighil	31.00	-8.40
+318	Gueris	31.90	-4.70
+319	Tissint	29.90	-7.32
+320	Foum Zguid	30.09	-6.87
+321	Ksar Ich	32.50	-1.03
+322	Imi N'Tlit	31.20	-9.20

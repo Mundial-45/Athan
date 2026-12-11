@@ -1,13 +1,16 @@
-name: Horarios de Habous (prueba)
+name: Horarios de Habous
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "23 6 1,25 * *"   # el 25 y el 1: el mes siguiente puede publicarse tarde
   push:
     branches: [main]
-    paths: [tools/habous.py, .github/workflows/habous.yml]
+    paths: [tools/habous.py, tools/habous_villes.tsv, .github/workflows/habous.yml]
 permissions:
   contents: write
+  pages: write
 jobs:
-  prueba:
+  horarios:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -30,14 +33,18 @@ jobs:
             cat $cert >> /tmp/cadena.pem
           done
           openssl verify -untrusted /tmp/cadena.pem /tmp/servidor.pem
-      - name: Leer la página principal
-        run: HABOUS_CA=/tmp/cadena.pem python3 tools/habous.py /tmp/salida
-      - name: Guardar el resultado en la rama habous-prueba
+      - name: Descargar las tablas
+        run: HABOUS_CA=/tmp/cadena.pem python3 tools/habous.py
+      - name: Publicar si hay cambios
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name Abdelhalim-45
           git config user.email 190404374+Mundial-45@users.noreply.github.com
-          git switch --orphan habous-prueba
-          cp /tmp/salida/prueba.json .
-          git add prueba.json
-          git commit -m "Resultado de la prueba de Habous"
-          git push --force origin habous-prueba
+          git add habous
+          git diff --cached --quiet && exit 0
+          git commit -m "Horarios oficiales de Habous"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # Lo que sube la tarea no reconstruye la web solo: se pide aquí.
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"
