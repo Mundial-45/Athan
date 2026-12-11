@@ -86,7 +86,8 @@ class Check:
 
     def ok(self, code, lat, lng):
         noon, length = self.raw(code, lat, lng)
-        return abs(noon - self.base[0]) <= 2.5 and abs(length - self.base[1]) <= 7
+        # En la montaña el día de la tabla es más largo (el Ministerio cuenta la altitud).
+        return abs(noon - self.base[0]) <= 2.5 and -7 <= length - self.base[1] <= 16
 
 
 def distance(a, b, c, d):
@@ -95,12 +96,14 @@ def distance(a, b, c, d):
 
 def locate(code, name, lat, lng, check):
     """La búsqueda más cercana a la aproximación que case con las horas; si no, la aproximación."""
-    try:
-        query = urllib.parse.urlencode({"name": name, "count": 10, "language": "fr", "format": "json"})
-        found = json.loads(get(GEO + query, 8)).get("results", [])
-    except Exception as e:
-        print("búsqueda fallida", name, e)
-        found = []
+    query = urllib.parse.urlencode({"name": name, "count": 10, "language": "fr", "format": "json"})
+    found = []
+    for attempt in (1, 2, 3):
+        try:
+            found = json.loads(get(GEO + query, 15)).get("results", [])
+            break
+        except Exception as e:
+            print("búsqueda fallida", attempt, name, e)
     near = sorted((distance(lat, lng, r["latitude"], r["longitude"]), r["latitude"], r["longitude"])
                   for r in found if r.get("country_code") in ("MA", "EH"))
     for km, a, b in near:
@@ -137,7 +140,7 @@ def main():
         rows = [line.rstrip("\n").split("\t") for line in f]
     todo = [(int(c), n, float(a), float(b)) for c, n, a, b in rows if int(c) not in known and c in last["h"]]
     # Varias búsquedas a la vez: de una en una no cabían en el tiempo de la tarea.
-    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
         results = pool.map(lambda t: locate(str(t[0]), t[1], t[2], t[3], check), todo)
         for (code, name, lat, lng), where in zip(todo, results):
             if where:
