@@ -106,7 +106,7 @@ button { border:none; border-radius:10px; padding:10px 16px; font-size:.88rem; f
 .amode svg { width:24px; height:24px; }
 
 /* Subpestañas de Ajustes y opciones de cada aviso */
-.seg { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; background:var(--card2); border-radius:14px; padding:4px; margin:0 0 4px; }
+.seg { display:grid; grid-template-columns:repeat(auto-fit,minmax(0,1fr)); gap:4px; background:var(--card2); border-radius:14px; padding:4px; margin:0 0 4px; }
 .seg button { background:transparent; color:var(--muted); padding:9px 4px; font-size:.8rem; }
 .seg button.on { background:var(--card); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,.18); }
 .spane { display:none; } .spane.on { display:block; }
@@ -189,3 +189,24 @@ button { border:none; border-radius:10px; padding:10px 16px; font-size:.88rem; f
   .brand svg circle:first-child { fill:#c8962f; } .brand svg circle:last-child { fill:#d3e2f8; }
   #compass text:not([fill="#ff6b5e"]) { fill:var(--muted); }
 }
+
+/* Subpestañas de ajustes: siempre a la vista al subir o bajar */
+#tab-settings #s-tabs { position:sticky; top:0; z-index:15; margin:0 -16px 8px; border-radius:0 0 14px 14px; padding:8px 16px 6px; background:var(--bg); box-shadow:0 6px 10px -8px rgba(0,0,0,.5); gap:4px; }
+#tab-settings #s-tabs button { font-size:.74rem; padding:9px 2px; overflow-wrap:anywhere; }
+#sp-info .card { margin:12px 0; }
+/* Azkar */
+.az-list { display:grid; gap:10px; margin:6px 0; }
+.az-list button { text-align:start; background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:16px; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:.95rem; line-height:1.4; }
+.az-list button .ar { color:var(--gold2); font-size:1.05rem; }
+.az-list button small { color:var(--muted); font-weight:500; }
+#az-top { position:sticky; top:0; z-index:12; background:var(--bg); margin:0 -16px; padding:0 16px 6px; }
+#az-back { background:none; color:var(--gold2); padding:8px 0; font-size:.9rem; }
+.az-item .az-ar { font-size:1.6rem; line-height:2; direction:rtl; text-align:center; color:var(--gold2); white-space:pre-line; font-family:"Noto Naskh Arabic","Amiri","Scheherazade New","Traditional Arabic",serif; }
+.az-item .az-lat { color:var(--muted); font-style:italic; margin-top:8px; white-space:pre-line; font-size:.9rem; }
+.az-item .az-tr { margin-top:10px; white-space:pre-line; font-size:.93rem; }
+.az-item .az-note { color:var(--gold2); font-size:.82rem; margin:6px 0; white-space:pre-line; }
+.az-item .az-sub { font-weight:700; margin-bottom:6px; color:var(--teal); }
+.az-count { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; }
+.az-count button.tap { flex:1; background:var(--card2); color:var(--text); border:1px solid var(--line); padding:12px; font-size:1.05rem; }
+.az-count button.tap.done { background:var(--teal); color:#06231f; }
+.az-count button.reset { background:none; color:var(--muted); font-size:.78rem; padding:6px; }

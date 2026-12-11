@@ -38,6 +38,7 @@
     document.querySelectorAll('[data-i]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i')); });
     document.querySelectorAll('[data-ph]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-ph')); });
     buildSelects(); buildLists();
+    if (window.AzkarUI && document.getElementById('tab-azkar').classList.contains('on')) window.AzkarUI.render();
   }
 
   // ---------- Zona horaria y cálculo ----------
@@ -290,6 +291,7 @@
       window.scrollTo(0, 0);
       compassTab(b.getAttribute('data-tab') === 'qibla');
       renderCalendar();
+      if (b.getAttribute('data-tab') === 'azkar' && window.AzkarUI) window.AzkarUI.open();
     });
   });
 
@@ -1024,6 +1026,7 @@
   applyLang(); loadCustom();
   if (!S.lang) showOnb('lang'); else if (!S.place) showOnb('city'); else renderAll();
   renderSettings();
+  if (window.AzkarUI) window.AzkarUI.init({ t: t, loc: loc });
   window.HABOUS.onload(renderAll);
   refreshHijri();
   setInterval(function () { renderHome(); if (ds(placeNow()) !== ds(viewDay || placeNow())) {} checkAlerts(); refreshHijri(); }, 5000);
