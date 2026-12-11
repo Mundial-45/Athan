@@ -74,6 +74,12 @@
     var tz = safeTz(new Date(Date.UTC(o.y, o.m - 1, o.d, 12)), P);
     var r = PT.compute({ lat: P.lat, lng: P.lng, tz: tz, year: o.y, month: o.m, day: o.d, fajrAngle: fajrA, ishaAngle: ishaA,
       ishaMinutes: ishaMin, asr: S.asr, highLats: S.highlats });
+    // Murillo de Río Leza: los horarios son los de la hoja de la mezquita, no los calculados.
+    var table = window.MOSQUE.matches(P);
+    if (table) {
+      var sheet = window.MOSQUE.day(o.m, o.d); fajrA = 18; r = {};
+      ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(function (k, i) { r[k] = (sheet[i] + (tz - 1) * 60) / 60; });
+    }
     var v = {};
     KEYS.forEach(function (k) {
       var h = r[k]; if (k === 'imsak') h = NaN;
@@ -87,6 +93,7 @@
     }
     return { v: v, tz: tz, bad: isNaN(r.fajr) || isNaN(r.isha) };
   }
+  function mosqueNote() { return window.MOSQUE.note[loc()] || window.MOSQUE.note.en; }
   function fmt(h) {
     if (h == null || isNaN(h)) return '--:--';
     var m = Math.round(h * 60); m = ((m % 1440) + 1440) % 1440;
@@ -365,6 +372,7 @@
     var r = computeDay(day, c), isToday = ds(day) === ds(n);
     $('dLabel').innerHTML = ''; var b = document.createElement('b'); b.textContent = fmtDate(day, { weekday: 'long', day: 'numeric', month: 'long' });
     var sp = document.createElement('span'); sp.textContent = fmtHijri(day); $('dLabel').appendChild(b); $('dLabel').appendChild(sp);
+    $('mosque-note').textContent = window.MOSQUE.matches(P) ? mosqueNote() : '';
     var box = $('plist'); box.textContent = '';
     var nextKey = null;
     if (isToday) for (var i = 0; i < NEXT.length; i++) { var v = r.v[NEXT[i]]; if (v != null && !isNaN(v) && v > n.h) { nextKey = NEXT[i]; break; } }
@@ -542,6 +550,7 @@
     $('custom-angles').classList.toggle('hidden', S.method !== 'custom');
     var m = PT.METHODS[S.method];
     $('s-methodhint').textContent = (S.method === 'custom' ? '' : 'Fajr ' + m.fajr + '° · Isha ' + (m.ishaMin ? m.ishaMin + ' ' + t('min') : m.isha + '°') + ' — ') + t('method_hint');
+    if (window.MOSQUE.matches(S.place)) $('s-methodhint').textContent = mosqueNote();
   }
   function bind(id, key, parse) {
     $(id).addEventListener('input', function () { S[key] = parse ? parse(this.value) : this.value; save(); if (key === 'method') renderSettings(); renderAll(); });
