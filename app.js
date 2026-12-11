@@ -295,7 +295,7 @@
     }
     for (i = 0; i < ev.length; i++) {
       e = ev[i];
-      if (e.i > 1 && e.i <= (e.key === 'mus_ramadan' ? 30 : 10)) return name(e) + ' ' + inDaysText(e.i);
+      if (e.key !== 'mus_ramadan' && e.i > 1 && e.i <= 10) return name(e) + ' ' + inDaysText(e.i);
     }
     return '';
   }
@@ -326,7 +326,28 @@
     var start = prev != null ? prev : (found.add ? today.v.isha : found.h - 5);
     var span = found.h + found.add - start; if (span <= 0) span += 24;
     $('n-bar').style.width = Math.max(0, Math.min(100, (n.h - start) / span * 100)) + '%';
+    renderStrip(found.add ? computeDay(addDays(n, 1)) : today, found.k);
+    renderRamadan(n);
     renderZikr();
+  }
+  // Las cinco oraciones; tras Isha ya son las de mañana.
+  function renderStrip(day, next) {
+    var box = $('h-prayers'); box.textContent = '';
+    ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(function (k) {
+      var c = el('div', null, k === next ? 'next' : '');
+      c.appendChild(el('span', t(k))); c.appendChild(el('b', fmt(day.v[k])));
+      box.appendChild(c);
+    });
+  }
+  // Cuenta atrás hasta Ramadán; durante el mes, el día en que estamos.
+  var ramKey = '', ramHit = null;
+  function renderRamadan(n) {
+    var key = n.y + '-' + n.m + '-' + n.d + '-' + (S.hijri || 0), i = 0, h = hijriOf(n);
+    if (h.month !== 9 && key !== ramKey) { while (i < 400 && hijriOf(addDays(n, i)).month !== 9) i++; ramKey = key; ramHit = { i: i, y: hijriOf(addDays(n, i)).year }; }
+    var during = h.month === 9;
+    var m = hijriName(9);
+    $('r-name').textContent = m.charAt(0).toLocaleUpperCase(intlLoc()) + m.slice(1) + ' ' + (during ? h.year : ramHit.y);
+    $('r-when').textContent = during ? h.day + ' ' + hijriName(9) : inDaysText(ramHit.i);
   }
 
   // ---------- Zikr (cambia solo cada 30 min; toca para otro) ----------

@@ -32,6 +32,13 @@ h2.title { font-size:1.2rem; margin:22px 4px 10px; }
 h3.sub { font-size:.8rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:22px 4px 8px; font-weight:600; }
 
 /* Zikr */
+#h-prayers { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; margin-top:12px; }
+#h-prayers div { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 2px; text-align:center; }
+#h-prayers div.next { border:2px solid var(--teal); padding:7px 1px; }
+#h-prayers span { display:block; font-size:.72rem; color:var(--muted); } #h-prayers b { font-size:.88rem; }
+#tab-home { padding-bottom:56px; }
+#h-ramadan { position:fixed; left:16px; right:16px; max-width:488px; margin:0 auto; bottom:calc(var(--nav) + 6px + env(safe-area-inset-bottom)); z-index:19; display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 16px; }
+#h-ramadan span { color:var(--teal); font-weight:700; }
 .zikr { margin-top:16px; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px 18px; text-align:center; cursor:pointer; }
 .zikr .ar-text { font-size:1.75rem; line-height:1.9; direction:rtl; color:var(--gold2); }
 .zikr .tr { margin-top:10px; font-size:.98rem; }
