@@ -5,7 +5,7 @@
   var STORE = 'athan-v1', FIRED = 'athan-fired';
 
   // ---------- Estado ----------
-  var DEF = { lang: null, place: null, method: 'mwl', asr: 'standard', highlats: 'angle', imsakMin: '', cfajr: 18, cisha: 17, cishamin: 0,
+  var DEF = { lang: null, place: null, method: 'mwl', asr: 'standard', highlats: 'angle', imsakMin: '', imsakShow: 'ramadan', cfajr: 18, cisha: 17, cishamin: 0,
     adj: {}, extra: [], hijri: 0, fmt: '24', notif: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, remind: 0, sound: 'chime', voice: 'athan_ma_1', voiceF: 'fajr_ma_1', al: {}, vol: 70, vib: true };
   var S = (function () {
     var s = {}; try { s = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) {}
@@ -66,6 +66,19 @@
   function cities() { return [{ place: S.place, method: S.method, adj: S.adj }].concat(S.extra); }
   function samePlace(a, b) { return Math.abs(a.lat - b.lat) < 0.01 && Math.abs(a.lng - b.lng) < 0.01; }
 
+  // Imsak: solo en Ramadán salvo que se elija «siempre» o «nunca» en Ajustes.
+  function showImsak(o) { return S.imsakShow === 'always' || (S.imsakShow !== 'never' && hijriOf(o).month === 9); }
+  // Jumu'a de cada ciudad: la elegida; si no, la de la hoja de la mezquita; si no, la del Dhuhr.
+  function placeKey(p) { return p.name + '|' + Math.round(p.lat * 100) + '|' + Math.round(p.lng * 100); }
+  function jumuaSet(p) { return (S.jumua || {})[placeKey(p)] || ''; }
+  function jumuaFixed(p) { return jumuaSet(p) || (window.MOSQUE.matches(p) ? window.MOSQUE.jumua : ''); }
+  function setJumua(p, v) { S.jumua = S.jumua || {}; if (v) S.jumua[placeKey(p)] = v; else delete S.jumua[placeKey(p)]; save(); renderAll(); }
+  function jumuaText(n) { // n: ahora en la ciudad predeterminada
+    var v = jumuaFixed(S.place);
+    if (v) return fmt(parseInt(v.slice(0, 2), 10) + parseInt(v.slice(3), 10) / 60);
+    var dow = new Date(Date.UTC(n.y, n.m - 1, n.d)).getUTCDay();
+    return fmt(computeDay(addDays(n, (5 - dow + 7) % 7)).v.dhuhr);
+  }
   function computeDay(o, c) {
     c = c || cities()[0];
     var P = c.place, method = c.method, adj = c.adj || {};
@@ -298,6 +311,7 @@
     $('h-note').classList.toggle('hidden', !note);
     $('brand-name').classList.toggle('hidden', !!note);
     $('h-dates').textContent = fmtDate(n, { weekday: 'long', day: 'numeric', month: 'long' }) + (hj ? ' · ' + hj : '');
+    $('h-jumua').textContent = t('jumua') + ' · ' + jumuaText(n);
     var found = null, prev = null;
     for (var i = 0; i < NEXT.length; i++) {
       var v = today.v[NEXT[i]]; if (v == null || isNaN(v)) continue;
@@ -377,7 +391,15 @@
     var nextKey = null;
     if (isToday) for (var i = 0; i < NEXT.length; i++) { var v = r.v[NEXT[i]]; if (v != null && !isNaN(v) && v > n.h) { nextKey = NEXT[i]; break; } }
     var passed = true;
+    var imsak = showImsak(day), night = null;
     PROWS.forEach(function (p) {
+      if (p[0] === 'imsak' && !imsak) return;
+      if (p[0] === 'midnight' || p[0] === 'lastthird') { // las dos en la misma línea
+        if (!night) { night = el('div', null, 'prow minor night'); box.appendChild(night); }
+        var cell = el('div', null, 'cell'); cell.appendChild(el('b', t(p[0])));
+        if (loc() !== 'ar') { var ar = el('span', p[1], 'ar'); ar.lang = 'ar'; cell.appendChild(ar); }
+        cell.appendChild(el('div', fmt(r.v[p[0]]), 'tm')); night.appendChild(cell); return;
+      }
       var row = document.createElement('div'); row.className = 'prow' + (p[2] ? ' minor' : '');
       if (isToday && NEXT.indexOf(p[0]) >= 0) { if (p[0] === nextKey) { row.classList.add('now'); passed = false; } else if (passed) row.classList.add('past'); }
       var nm = document.createElement('div'); nm.className = 'nm';
@@ -517,6 +539,22 @@
     renderAlerts();
     updateNotifState();
   }
+  function renderJumua() {
+    var box = $('jumua-list'); box.textContent = '';
+    cities().forEach(function (c) {
+      var row = el('div', null, 'cityrow'), info = el('div'), set = jumuaSet(c.place), v = jumuaFixed(c.place);
+      info.appendChild(el('div', c.place.name, 'place')); if (!v) info.appendChild(el('div', t('jumua_auto'), 'meta'));
+      var input = document.createElement('input'); input.type = 'time'; input.value = v; input.setAttribute('aria-label', t('jumua_title') + ' ' + c.place.name);
+      input.addEventListener('change', function () { setJumua(c.place, input.value); });
+      row.appendChild(info); row.appendChild(input);
+      if (set) {
+        var del = el('button', '✕', 'secondary'); del.type = 'button'; del.setAttribute('aria-label', t('jumua_auto'));
+        del.addEventListener('click', function () { setJumua(c.place, ''); });
+        row.appendChild(del);
+      }
+      box.appendChild(row);
+    });
+  }
   function renderCities() {
     var box = $('city-list'); box.textContent = '';
     cities().forEach(function (c, i) {
@@ -542,7 +580,8 @@
   }
   function renderSettings() {
     if (!S.place) return;
-    renderCities();
+    renderCities(); renderJumua(); renderAlerts();
+    $('s-imsakshow').value = S.imsakShow || 'ramadan';
     $('s-cfajr').value = S.cfajr; $('s-cisha').value = S.cisha; $('s-cishamin').value = S.cishamin;
     $('s-imsak').value = S.imsakMin; $('s-vol').value = S.vol; $('s-vib').checked = !!S.vib;
     $('s-method').value = S.method; $('s-lang').value = loc(); $('s-fmt').value = S.fmt; $('s-hijri').value = String(S.hijri);
@@ -556,7 +595,7 @@
     $(id).addEventListener('input', function () { S[key] = parse ? parse(this.value) : this.value; save(); if (key === 'method') renderSettings(); renderAll(); });
   }
   bind('s-fmt', 'fmt'); bind('s-hijri', 'hijri', Number); bind('s-method', 'method'); bind('s-asr', 'asr'); bind('s-hl', 'highlats');
-  bind('s-cfajr', 'cfajr'); bind('s-cisha', 'cisha'); bind('s-cishamin', 'cishamin'); bind('s-imsak', 'imsakMin');
+  bind('s-cfajr', 'cfajr'); bind('s-cisha', 'cisha'); bind('s-cishamin', 'cishamin'); bind('s-imsak', 'imsakMin'); bind('s-imsakshow', 'imsakShow');
   bind('s-vol', 'vol', Number);
   document.querySelectorAll('#s-tabs button').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -670,7 +709,9 @@
   function renderAlerts() {
     var list = $('alert-list'); list.textContent = '';
     var custom = false;
+    var imsak = !!S.place && showImsak(placeNow());
     KEYS.forEach(function (k) {
+      if (k === 'imsak' && !imsak) return;
       var a = al(k), box = el('div', null, 'alrow'), row = el('label', null, 'sw');
       var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = a.m !== 'off';
       cb.addEventListener('change', function () { setAl(k, 'm', cb.checked ? 'bell' : 'off'); });
@@ -737,7 +778,7 @@
     if (fired.day !== day) fired = { day: day, k: {} };
     var r = computeDay(n), changed = false;
     KEYS.forEach(function (k) {
-      var a = al(k); if (a.m === 'off' || isNaN(r.v[k])) return;
+      var a = al(k); if (a.m === 'off' || isNaN(r.v[k]) || (k === 'imsak' && !showImsak(n))) return;
       var T = r.v[k];
       function due(at, id, title, mode) {
         var late = (n.h - at) * 3600;

@@ -38,6 +38,12 @@ h3.sub { font-size:.8rem; letter-spacing:.1em; text-transform:uppercase; color:v
 .zikr .src { margin-top:10px; font-size:.78rem; color:var(--muted); }
 .zikr .hintx { margin-top:8px; font-size:.7rem; color:var(--muted); opacity:.7; }
 
+#h-jumua { display:inline-block; margin-top:10px; padding:5px 14px; border:1px solid var(--line); border-radius:20px; background:var(--card); font-size:.88rem; font-weight:600; color:var(--gold2); }
+.prow.night { grid-template-columns:1fr 1fr; text-align:center; }
+.prow.night .cell { display:flex; flex-direction:column; align-items:center; }
+.prow.night b { font-weight:500; font-size:.85rem; color:var(--muted); } .prow.night .ar { color:var(--gold2); font-size:.82rem; opacity:.7; }
+input[type=time] { padding:8px 10px; border:1px solid var(--line); border-radius:10px; font-size:.92rem; background:var(--bg2); color:var(--text); font-family:inherit; }
+
 /* Tarjetas, formularios */
 .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin:12px 0; }
 label.f { display:block; font-size:.76rem; font-weight:600; color:var(--muted); margin:12px 0 4px; }

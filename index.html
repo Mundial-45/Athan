@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#cfe0f7" media="(prefers-color-scheme: light)">
 <link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png?v=2">
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
 
@@ -52,6 +52,7 @@
       <div class="brand"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="#f3d58e"/><circle cx="60" cy="42" r="28" fill="#132642"/></svg><span id="brand-name">ATHAN</span><button type="button" id="h-note" class="hidden"></button></div>
       <div id="h-city"></div>
       <div id="h-dates"></div>
+      <div id="h-jumua"></div>
       <div id="next">
         <div class="lbl" data-i="next_prayer"></div>
         <div id="n-name"></div>
@@ -150,6 +151,10 @@
       <label class="f" for="s-hijri" data-i="hijri_offset"></label>
       <select id="s-hijri"><option value="-2">-2</option><option value="-1">-1</option><option value="0">0</option><option value="1">+1</option><option value="2">+2</option></select>
     </div>
+    <div class="card">
+      <div style="font-weight:600" data-i="jumua_title"></div><div class="hint" style="margin:2px 0 8px" data-i="jumua_note"></div>
+      <div id="jumua-list"></div>
+    </div>
 
     </div>
     <div class="spane" id="sp-calc">
@@ -167,6 +172,8 @@
       <select id="s-asr"><option value="standard" data-i="asr_std"></option><option value="hanafi" data-i="asr_hanafi"></option></select>
       <label class="f" for="s-hl" data-i="highlats"></label>
       <select id="s-hl"><option value="angle" data-i="hl_angle"></option><option value="middle" data-i="hl_middle"></option><option value="seventh" data-i="hl_seventh"></option><option value="none" data-i="hl_none"></option></select>
+      <label class="f" for="s-imsakshow" data-i="imsak_show"></label>
+      <select id="s-imsakshow"><option value="ramadan" data-i="imsak_ramadan"></option><option value="always" data-i="imsak_always"></option><option value="never" data-i="imsak_never"></option></select>
       <label class="f" for="s-imsak" data-i="imsak_min"></label><input id="s-imsak" type="number" step="1" min="0" data-ph="imsak_auto">
     </div>
     <div class="card">
@@ -214,12 +221,12 @@
   <button data-tab="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span data-i="tab_info"></span></button>
 </div></nav>
 
-<script src="prayer-times.js?v=29"></script>
-<script src="i18n.js?v=29"></script>
-<script src="i18n-more.js?v=29"></script>
-<script src="adhkar.js?v=29"></script>
-<script src="calendar.js?v=29"></script>
-<script src="mosque.js?v=29"></script>
-<script src="app.js?v=29"></script>
+<script src="prayer-times.js?v=30"></script>
+<script src="i18n.js?v=30"></script>
+<script src="i18n-more.js?v=30"></script>
+<script src="adhkar.js?v=30"></script>
+<script src="calendar.js?v=30"></script>
+<script src="mosque.js?v=30"></script>
+<script src="app.js?v=30"></script>
 </body>
 </html>
