@@ -1,0 +1,805 @@
+{
+ "at": "2026-12-11T16:53:33Z",
+ "cities": {},
+ "robots": {
+  "status": 200,
+  "text": "# As a condition of accessing this website, you agree to abide by the following\n# content signals:\n\n# (a)  If a Content-Signal = yes, you may collect content for the corresponding\n#      use.\n# (b)  If a Content-Signal = no, you may not collect content for the\n#      corresponding use.\n# (c)  If the website operator does not include a Content-Signal for a\n#      corresponding use, the website operator neither grants nor restricts\n#      permission via Content-Signal with respect to the corresponding use.\n\n# The content signals and their meanings are:\n\n# search:   building a search index and providing search results (e.g., returning\n#           hyperlinks and short excerpts from your website's contents). Search does not\n#           include providing AI-generated search summaries.\n# ai-input: inputting content into one or more AI models (e.g., retrieval\n#           augmented generation, grounding, or other real-time taking of content for\n#           generative AI search answers).\n# ai-train: training or fine-tuning AI models.\n# use:      how AI systems may consume the content (immediate, reference, or full).\n\n# ANY RESTRICTIONS EXPRESSED VIA CONTENT SIGNALS ARE EXPRESS RESERVATIONS OF\n# RIGHTS UNDER ARTICLE 4 OF THE EUROPEAN UNION DIRECTIVE 2019/790 ON COPYRIGHT\n# AND RELATED RIGHTS IN THE DIGITAL SINGLE MARKET.\n\n# BEGIN Cloudflare Managed content\n\n\nUser-agent: *\nContent-Signal: search=yes,ai-train=no,use=reference\nAllow: /\n\n# Training crawlers\nUser-agent: Amazonbot\nDisallow: /\n\nUser-agent: Applebot-Extended\nDisallow: /\n\nUser-agent: Bytespider\nDisallow: /\n\nUser-agent: CCBot\nDisallow: /\n\nUser-agent: ClaudeBot\nDisallow: /\n\nUser-agent: Diffbot\nDisallow: /\n\nUser-agent: Google-Extended\nDisallow: /\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: omgili\nDisallow: /\n\nUser-agent: anthropic-ai\nDisallow: /\n\nUser-agent: Claude-Web\nDisallow: /\n\nUser-agent: cohere-ai\nDisallow: /\n\nUser-agent: MistralAI-Training\nDisallow: /\n\nUser-agent: meta-externalagent\nDisallow: /\n\nUser-agent: Google"
+ },
+ "home": {
+  "status": 200,
+  "bytes": 15843,
+  "section": "<section class=\"section\" id=\"prieres\" aria-labelledby=\"prieres-titre\">\n        <div class=\"section-head\">\n          <img class=\"ornament\" src=\"assets/img/pattern-star.svg\" alt=\"\" aria-hidden=\"true\">\n          <h2 id=\"prieres-titre\">مواقيت الصلاة</h2>\n          <span class=\"sub\">حسب التوقيت الرسمي للمملكة المغربية (GMT)</span>\n        </div>\n\n        <div class=\"card prayer-card\">\n          <div class=\"prayer-tools\">\n            <label for=\"ville\">المدينة</label>\n            <select id=\"ville\" name=\"ville\"></select>\n            <p class=\"prayer-date\" id=\"prayer-date\" aria-live=\"polite\"></p>\n          </div>\n          <p class=\"prayer-alert\" id=\"prayer-alert\" hidden></p>\n          <noscript><p class=\"prayer-alert\">يرجى تفعيل JavaScript لعرض مواقيت الصلاة.</p></noscript>\n\n          <ul class=\"today\" id=\"today\" aria-label=\"مواقيت اليوم\"></ul>\n        </div>\n      </section>",
+  "src": [
+   "data/horaires-2026-10.js?v=426bec493c",
+   "data/horaires-2026-11.js?v=17f3372351",
+   "data/horaires-2026-12.js?v=6616d96c80",
+   "data/hijri.js?v=72dc1a2524",
+   "assets/js/prieres.js?v=43aecbb0a6"
+  ],
+  "inline": []
+ },
+ "files": {
+  "data/horaires-2026-10.js": {
+   "bytes": 300288,
+   "text": "(window.HORAIRES_MOIS=window.HORAIRES_MOIS||[]).push({\"annee\":2026,\"mois\":10,\"fuseau\":\"GMT\",\"cols\":[\"Fajr\",\"Chorouq\",\"Dhuhr\",\"Asr\",\"Maghrib\",\"Ishae\"],\"villes\":[{\"c\":1,\"n\":\"الرباط\",\"h\":[[\"04:53\",\"06:19\",\"12:22\",\"15:39\",\"18:16\",\"19:30\"],[\"04:54\",\"06:20\",\"12:22\",\"15:38\",\"18:14\",\"19:29\"],[\"04:55\",\"06:20\",\"12:21\",\"15:37\",\"18:13\",\"19:27\"],[\"04:56\",\"06:21\",\"12:21\",\"15:36\",\"18:12\",\"19:26\"],[\"04:56\",\"06:22\",\"12:21\",\"15:35\",\"18:10\",\"19:24\"],[\"04:57\",\"06:23\",\"12:21\",\"15:34\",\"18:09\",\"19:23\"],[\"04:58\",\"06:23\",\"12:20\",\"15:34\",\"18:08\",\"19:22\"],[\"04:59\",\"06:24\",\"12:20\",\"15:33\",\"18:06\",\"19:20\"],[\"04:59\",\"06:25\",\"12:20\",\"15:32\",\"18:05\",\"19:19\"],[\"05:00\",\"06:26\",\"12:19\",\"15:31\",\"18:04\",\"19:18\"],[\"05:01\",\"06:26\",\"12:19\",\"15:30\",\"18:02\",\"19:17\"],[\"05:02\",\"06:27\",\"12:19\",\"15:29\",\"18:01\",\"19:15\"],[\"05:02\",\"06:28\",\"12:19\",\"15:28\",\"18:00\",\"19:14\"],[\"05:03\",\"06:29\",\"12:18\",\"15:27\",\"17:59\",\"19:13\"],[\"05:04\",\"06:29\",\"12:18\",\"15:26\",\"17:57\",\"19:12\"],[\"05:05\",\"06:30\",\"12:18\",\"15:25\",\"17:56\",\"19:11\"],[\"05:05\",\"06:31\",\"12:18\",\"15:24\",\"17:55\",\"19:09\"],[\"05:06\",\"06:32\",\"12:18\",\"15:23\",\"17:54\",\"19:08\"],[\"05:07\",\"06:33\",\"12:17\",\"15:22\",\"17:52\",\"19:07\"],[\"05:08\",\"06:34\",\"12:17\",\"15:22\",\"17:51\",\"19:06\"],[\"05:08\",\"06:34\",\"12:17\",\"15:21\",\"17:50\",\"19:05\"],[\"05:09\",\"06:35\",\"12:17\",\"15:20\",\"17:49\",\"19:04\"],[\"05:10\",\"06:36\",\"12:17\",\"15:19\",\"17:48\",\"19:03\"],[\"05:11\",\"06:37\",\"12:17\",\"15:18\",\"17:47\",\"19:02\"],[\"05:11\",\"06:38\",\"12:16\",\"15:17\",\"17:46\",\"19:01\"],[\"05:12\",\"06:39\",\"12:16\",\"15:17\",\"17:45\",\"19:00\"],[\"05:13\",\"06:39\",\"12:16\",\"15:16\",\"17:44\",\"18:59\"],[\"05:14\",\"06:40\",\"12:16\",\"15:15\",\"17:43\",\"18:58\"],[\"05:15\",\"06:41\",\"12:16\",\"15:14\",\"17:42\",\"18:57\"],[\"05:15\",\"06:42\",\"12:16\",\"15:13\",\"17:41\",\"18:56\"],[\"05:16\",\"06:43\",\"12:16\",\"15:13\",\"17:40\",\"18:55\"]]},{\"c\":2,\"n\":\"الخميسات\",\"h\":[[\"04:50\",\"06:14\",\"12:19\",\"15:36\",\"18:14\",\"19:27\"],[\"04:51\",\"06:15\",\"12:19\",\"15:35\",\"18:13\",\"19:25\"],[\"04:52\",\"06:16\",\"12:18\",\"15:34\",\"18:11\",\"19:24\"],[\"04:53\",\"06:16\",\"12:18\",\"15:33\",\"18:10\",\"19:23\"],[\"04:53\",\"06:17\",\"12:18\",\"15:32\",\"18:09\",\"19:21\"],[\"04:54\",\"06:18\",\"12:17\",\"15:31\",\"18:07\",\"19:20\"],[\"04:55\",\"06:19\",\"12:17\",\"15:31\",\"18:06\",\"19:19\"],[\"04:56\",\"06:19\",\"12:17\",\"15:30\",\"18:05\",\"19:17\"],[\"04:56\",\"06:20\",\"12:17\",\"15:29\",\"18:03\",\"19:16\"],[\"04:57\",\"06:21\",\"12:16\",\"15:28\",\"18:02\",\"19:15\"],[\"04:58\",\"06:22\",\"12:16\",\"15:27\",\"18:01\",\"19:14\"],[\"04:59\",\"06:22\",\"12:16\",\"15:26\",\"18:00\",\"19:12\"],[\"04:59\",\"06:23\",\"12:16\",\"15:25\",\"17:58\",\"19:11\"],[\"05:00\",\"06:24\",\"12:15\",\"15:24\",\"17:57\",\"19:10\"],[\"05:01\",\"06:25\",\"12:15\",\"15:23\",\"17"
+  },
+  "data/horaires-2026-11.js": {
+   "bytes": 290788,
+   "text": "(window.HORAIRES_MOIS=window.HORAIRES_MOIS||[]).push({\"annee\":2026,\"mois\":11,\"fuseau\":\"GMT\",\"cols\":[\"Fajr\",\"Chorouq\",\"Dhuhr\",\"Asr\",\"Maghrib\",\"Ishae\"],\"villes\":[{\"c\":1,\"n\":\"الرباط\",\"h\":[[\"05:17\",\"06:44\",\"12:16\",\"15:12\",\"17:39\",\"18:54\"],[\"05:18\",\"06:45\",\"12:16\",\"15:11\",\"17:38\",\"18:54\"],[\"05:18\",\"06:46\",\"12:16\",\"15:11\",\"17:37\",\"18:53\"],[\"05:19\",\"06:47\",\"12:16\",\"15:10\",\"17:36\",\"18:52\"],[\"05:20\",\"06:47\",\"12:16\",\"15:09\",\"17:35\",\"18:51\"],[\"05:21\",\"06:48\",\"12:16\",\"15:09\",\"17:34\",\"18:51\"],[\"05:22\",\"06:49\",\"12:16\",\"15:08\",\"17:33\",\"18:50\"],[\"05:22\",\"06:50\",\"12:16\",\"15:07\",\"17:33\",\"18:49\"],[\"05:23\",\"06:51\",\"12:16\",\"15:07\",\"17:32\",\"18:49\"],[\"05:24\",\"06:52\",\"12:16\",\"15:06\",\"17:31\",\"18:48\"],[\"05:25\",\"06:53\",\"12:16\",\"15:06\",\"17:30\",\"18:47\"],[\"05:26\",\"06:54\",\"12:17\",\"15:05\",\"17:30\",\"18:47\"],[\"05:26\",\"06:55\",\"12:17\",\"15:05\",\"17:29\",\"18:46\"],[\"05:27\",\"06:56\",\"12:17\",\"15:04\",\"17:28\",\"18:46\"],[\"05:28\",\"06:57\",\"12:17\",\"15:04\",\"17:28\",\"18:45\"],[\"05:29\",\"06:58\",\"12:17\",\"15:03\",\"17:27\",\"18:45\"],[\"05:30\",\"06:59\",\"12:17\",\"15:03\",\"17:27\",\"18:44\"],[\"05:30\",\"07:00\",\"12:18\",\"15:02\",\"17:26\",\"18:44\"],[\"05:31\",\"07:00\",\"12:18\",\"15:02\",\"17:26\",\"18:44\"],[\"05:32\",\"07:01\",\"12:18\",\"15:02\",\"17:25\",\"18:43\"],[\"05:33\",\"07:02\",\"12:18\",\"15:01\",\"17:25\",\"18:43\"],[\"05:34\",\"07:03\",\"12:19\",\"15:01\",\"17:24\",\"18:43\"],[\"05:34\",\"07:04\",\"12:19\",\"15:01\",\"17:24\",\"18:43\"],[\"05:35\",\"07:05\",\"12:19\",\"15:01\",\"17:24\",\"18:42\"],[\"05:36\",\"07:06\",\"12:19\",\"15:00\",\"17:23\",\"18:42\"],[\"05:37\",\"07:07\",\"12:20\",\"15:00\",\"17:23\",\"18:42\"],[\"05:38\",\"07:08\",\"12:20\",\"15:00\",\"17:23\",\"18:42\"],[\"05:38\",\"07:09\",\"12:20\",\"15:00\",\"17:23\",\"18:42\"],[\"05:39\",\"07:10\",\"12:21\",\"15:00\",\"17:22\",\"18:42\"],[\"05:40\",\"07:11\",\"12:21\",\"15:00\",\"17:22\",\"18:42\"]]},{\"c\":2,\"n\":\"الخميسات\",\"h\":[[\"05:14\",\"06:39\",\"12:13\",\"15:09\",\"17:37\",\"18:51\"],[\"05:14\",\"06:40\",\"12:13\",\"15:08\",\"17:36\",\"18:51\"],[\"05:15\",\"06:41\",\"12:13\",\"15:08\",\"17:36\",\"18:50\"],[\"05:16\",\"06:41\",\"12:13\",\"15:07\",\"17:35\",\"18:49\"],[\"05:17\",\"06:42\",\"12:13\",\"15:06\",\"17:34\",\"18:48\"],[\"05:18\",\"06:43\",\"12:13\",\"15:06\",\"17:33\",\"18:48\"],[\"05:18\",\"06:44\",\"12:13\",\"15:05\",\"17:32\",\"18:47\"],[\"05:19\",\"06:45\",\"12:13\",\"15:05\",\"17:31\",\"18:46\"],[\"05:20\",\"06:46\",\"12:13\",\"15:04\",\"17:31\",\"18:46\"],[\"05:21\",\"06:47\",\"12:13\",\"15:03\",\"17:30\",\"18:45\"],[\"05:22\",\"06:48\",\"12:13\",\"15:03\",\"17:29\",\"18:44\"],[\"05:22\",\"06:49\",\"12:13\",\"15:02\",\"17:29\",\"18:44\"],[\"05:23\",\"06:50\",\"12:14\",\"15:02\",\"17:28\",\"18:43\"],[\"05:24\",\"06:51\",\"12:14\",\"15:01\",\"17:27\",\"18:43\"],[\"05:25\",\"06:52\",\"12:14\",\"15:01\",\"17:27\",\"18:42\"],[\"05:26\",\"06:53\",\"12:14\",\"15:00\",\"17"
+  },
+  "data/horaires-2026-12.js": {
+   "bytes": 300288,
+   "text": "(window.HORAIRES_MOIS=window.HORAIRES_MOIS||[]).push({\"annee\":2026,\"mois\":12,\"fuseau\":\"GMT\",\"cols\":[\"Fajr\",\"Chorouq\",\"Dhuhr\",\"Asr\",\"Maghrib\",\"Ishae\"],\"villes\":[{\"c\":1,\"n\":\"الرباط\",\"h\":[[\"05:41\",\"07:11\",\"12:21\",\"15:00\",\"17:22\",\"18:42\"],[\"05:41\",\"07:12\",\"12:22\",\"15:00\",\"17:22\",\"18:42\"],[\"05:42\",\"07:13\",\"12:22\",\"15:00\",\"17:22\",\"18:42\"],[\"05:43\",\"07:14\",\"12:23\",\"15:00\",\"17:22\",\"18:42\"],[\"05:44\",\"07:15\",\"12:23\",\"15:00\",\"17:22\",\"18:42\"],[\"05:44\",\"07:16\",\"12:23\",\"15:00\",\"17:22\",\"18:42\"],[\"05:45\",\"07:16\",\"12:24\",\"15:00\",\"17:22\",\"18:42\"],[\"05:46\",\"07:17\",\"12:24\",\"15:00\",\"17:22\",\"18:42\"],[\"05:46\",\"07:18\",\"12:25\",\"15:00\",\"17:22\",\"18:42\"],[\"05:47\",\"07:19\",\"12:25\",\"15:00\",\"17:22\",\"18:43\"],[\"05:48\",\"07:19\",\"12:26\",\"15:01\",\"17:23\",\"18:43\"],[\"05:48\",\"07:20\",\"12:26\",\"15:01\",\"17:23\",\"18:43\"],[\"05:49\",\"07:21\",\"12:27\",\"15:01\",\"17:23\",\"18:43\"],[\"05:50\",\"07:22\",\"12:27\",\"15:02\",\"17:23\",\"18:44\"],[\"05:50\",\"07:22\",\"12:28\",\"15:02\",\"17:24\",\"18:44\"],[\"05:51\",\"07:23\",\"12:28\",\"15:02\",\"17:24\",\"18:44\"],[\"05:52\",\"07:23\",\"12:28\",\"15:03\",\"17:24\",\"18:45\"],[\"05:52\",\"07:24\",\"12:29\",\"15:03\",\"17:25\",\"18:45\"],[\"05:53\",\"07:25\",\"12:29\",\"15:03\",\"17:25\",\"18:46\"],[\"05:53\",\"07:25\",\"12:30\",\"15:04\",\"17:26\",\"18:46\"],[\"05:54\",\"07:26\",\"12:30\",\"15:04\",\"17:26\",\"18:47\"],[\"05:54\",\"07:26\",\"12:31\",\"15:05\",\"17:27\",\"18:47\"],[\"05:55\",\"07:27\",\"12:31\",\"15:05\",\"17:27\",\"18:48\"],[\"05:55\",\"07:27\",\"12:32\",\"15:06\",\"17:28\",\"18:48\"],[\"05:56\",\"07:28\",\"12:32\",\"15:07\",\"17:28\",\"18:49\"],[\"05:56\",\"07:28\",\"12:33\",\"15:07\",\"17:29\",\"18:49\"],[\"05:56\",\"07:28\",\"12:33\",\"15:08\",\"17:30\",\"18:50\"],[\"05:57\",\"07:29\",\"12:34\",\"15:08\",\"17:30\",\"18:51\"],[\"05:57\",\"07:29\",\"12:34\",\"15:09\",\"17:31\",\"18:51\"],[\"05:57\",\"07:29\",\"12:35\",\"15:10\",\"17:32\",\"18:52\"],[\"05:58\",\"07:29\",\"12:35\",\"15:10\",\"17:32\",\"18:53\"]]},{\"c\":2,\"n\":\"الخميسات\",\"h\":[[\"05:37\",\"07:06\",\"12:18\",\"14:57\",\"17:21\",\"18:39\"],[\"05:38\",\"07:07\",\"12:19\",\"14:57\",\"17:21\",\"18:39\"],[\"05:39\",\"07:08\",\"12:19\",\"14:57\",\"17:21\",\"18:39\"],[\"05:40\",\"07:09\",\"12:20\",\"14:57\",\"17:21\",\"18:39\"],[\"05:40\",\"07:09\",\"12:20\",\"14:57\",\"17:21\",\"18:39\"],[\"05:41\",\"07:10\",\"12:20\",\"14:57\",\"17:21\",\"18:39\"],[\"05:42\",\"07:11\",\"12:21\",\"14:57\",\"17:21\",\"18:39\"],[\"05:42\",\"07:12\",\"12:21\",\"14:57\",\"17:21\",\"18:39\"],[\"05:43\",\"07:13\",\"12:22\",\"14:58\",\"17:21\",\"18:40\"],[\"05:44\",\"07:13\",\"12:22\",\"14:58\",\"17:22\",\"18:40\"],[\"05:44\",\"07:14\",\"12:23\",\"14:58\",\"17:22\",\"18:40\"],[\"05:45\",\"07:15\",\"12:23\",\"14:58\",\"17:22\",\"18:40\"],[\"05:46\",\"07:15\",\"12:24\",\"14:59\",\"17:22\",\"18:41\"],[\"05:46\",\"07:16\",\"12:24\",\"14:59\",\"17:22\",\"18:41\"],[\"05:47\",\"07:17\",\"12:24\",\"14:59\",\"17"
+  },
+  "data/hijri.js": {
+   "bytes": 1096,
+   "text": "/* Correspondances hégire — début de chaque mois tel qu'annoncé par le Ministère (observation du croissant).\n * À compléter après chaque annonce : ajouter le mois suivant et fixer la durée (29 ou 30) du mois qui se termine.\n * duree: null = mois en cours, durée pas encore connue. */\nwindow.HIJRI = {\n  noms: ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذي القعدة', 'ذي الحجة'],\n  mois: [\n    // source : config.json de la VM prières (réglage set-mois.php)\n    { debut: '2026-09-13', mois: 4, annee: 1448, duree: 30 },\n    // source : خطبة الجمعة « خطبة ليوم 11 جمادى الأولى 1448هـ الموافق لـ 23 أكتوبر 2026م »\n    { debut: '2026-10-13', mois: 5, annee: 1448, duree: 29 },\n    // source : annonce du Ministère « فاتح جمادى الآخرة 1448هـ : الأربعاء 11 نونبر 2026م » (جمادى الأولى = 29 jours)\n    { debut: '2026-11-11', mois: 6, annee: 1448, duree: 30 },\n    // source : annonce du Ministère « فاتح رجب 1448 هـ : الجمعة 11 دجنبر 2026م » (جمادى الآخرة = 30 jours)\n    { debut: '2026-12-11', mois: 7, annee: 1448, duree: null }\n  ]\n};\n"
+  },
+  "assets/js/prieres.js": {
+   "bytes": 6588,
+   "text": "/* Horaires de prière — lit window.HORAIRES_MOIS (data/horaires-AAAA-MM.js, un fichier par mois), aucun appel réseau. */\n(function () {\n  'use strict';\n\n  var moisDispo = window.HORAIRES_MOIS || [];\n  var root = document.getElementById('prieres');\n  if (!moisDispo.length || !root) return;\n\n  // Mois affiché : celui de la date du jour (choisirMois), sinon le dernier mois publié.\n  var data = moisDispo[moisDispo.length - 1];\n\n  var NOMS = ['الصبح', 'الشروق', 'الظهر', 'العصر', 'المغرب', 'العشاء'];\n  var JOURS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];\n  var MOIS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو', 'يوليوز', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر'];\n  var VILLE_DEFAUT = 1; // الرباط\n  // Codes retirés car en double : ancien code -> code conservé (anciens liens ?ville=N).\n  var ALIAS = { 303: 94 }; // تاهلة\n  var CLE = 'habous-ville';\n\n  var select = document.getElementById('ville');\n  var dateEl = document.getElementById('prayer-date');\n  var todayEl = document.getElementById('today');\n  var alertEl = document.getElementById('prayer-alert');\n\n  // Heure légale du Maroc = GMT depuis le 20/09/2026 (décret 2.26.530).\n  // Calculée depuis l'UTC plutôt que via 'Africa/Casablanca' : les navigateurs\n  // dont la base de fuseaux n'est pas à jour y appliquent encore GMT+1.\n  var DECALAGE_MAROC_MINUTES = 0;\n\n  function maintenantMaroc() {\n    var d = new Date(Date.now() + DECALAGE_MAROC_MINUTES * 60000);\n    return {\n      annee: d.getUTCFullYear(), mois: d.getUTCMonth() + 1, jour: d.getUTCDate(),\n      minutes: d.getUTCHours() * 60 + d.getUTCMinutes()\n    };\n  }\n\n  // Date hégirienne d'après les débuts de mois annoncés (data/hijri.js), sans calcul astronomique.\n  // Renvoie null si la date sort des mois connus.\n  var HIJRI = window.HIJRI;\n  function dateHijri(a, m, j) {\n    if (!HIJRI) return null;\n    var t = Date.UTC(a, m - 1, j);\n    for (var i = HIJRI.mois.length - 1; i >= 0; i--) {\n      var e = HIJRI.mois[i];\n      var p = e.debut.split('-');\n      var n = Math.round((t - Date.UTC(+p[0], +p[1] - 1, +p[2])) / 86400000) + 1;\n      if (n < 1) continue;\n      if (n > (e.duree || 30)) return null;\n      return {\n        jour: n,\n        nom: HIJRI.noms[e.mois - 1],\n        annee: e.annee,\n        // 30e jour d'un mois dont la durée n'est pas encore annoncée\n        incertain: e.duree === null && n === 30\n      };\n    }\n    return null;\n  }\n\n  function texteHijri(h, avecAnnee) {\n    if (!h) return '—';\n    if (h.incertain) return 'حسب نتيجة المراقبة';\n    return h.jour + ' ' + h.nom + (avecAnnee ? ' ' + h.annee + 'هـ' : '');\n  }\n\n  function enMinutes(hhmm) {\n    var t = hhmm.split(':');\n    return (+t[0]) * 60 + (+t[1]);\n  }\n\n  function jourSemaine(a, m, j) {\n    return new Date(Date.UTC(a, m - 1, j)).getUTCDay();\n  }\n\n  function lireStockage() {\n    try { return window.localStorage.getItem(CLE); } catch (e) { return null; }\n  }\n  function ecrireStockage(v) {\n    try { window.localStorage.setItem(CLE, v); } catch (e) { /* stockage indisponible */ }\n  }\n\n  function trouverVille(code) {\n    for (var i = 0; i < data.villes.length; i++) {\n      if (data.villes[i].c === code) return data.villes[i];\n    }\n    return null;\n  }\n\n  // Ville initiale : ?ville=N (compatible avec les anciens liens), sinon dernier choix, sinon Rabat.\n  function villeInitiale() {\n    var m = /[?&]ville=(\\d+)/.exec(window.location.search);\n    var candidats = [m && +m[1], +lireStockage(), VILLE_DEFAUT].map(function (c) { return ALIAS[c] || c; });\n    for (var i = 0; i < candidats.length; i++) {\n      if (candidats[i] && trouverVille(candidats[i])) return candidats[i];\n    }\n    return data.villes[0].c;\n  }\n\n  // Liste déroulante triée selon l'ordre de villes.json (même ordre que le site actuel).\n  data.villes.forEach(function (v) {\n    var o = document.createElement('option');\n    o.value = v.c;\n    o.textContent = v.n;\n    select.appendChild(o);\n  });\n\n  var nbJours, moisLabel;\n\n  function choisirMois(now) {\n    data = moisDispo[moisDispo.length - 1];\n    for (var i = 0; i < moisDispo.length; i++) {\n      if (moisDispo[i].annee === now.annee && moisDispo[i].mois === now.mois) data = moisDispo[i];\n    }\n    nbJours = data.villes[0].h.length;\n    moisLabel = MOIS[data.mois - 1] + ' ' + data.annee;\n  }\n\n\n  function afficher(code) {\n    var now = maintenantMaroc();\n    choisirMois(now);\n    var ville = trouverVille(code);\n    var dansLeMois = now.annee === data.annee && now.mois === data.mois;\n    var jourIdx = dansLeMois ? now.jour - 1 : -1;\n\n    // Jour affiché : aujourd'hui si couvert par les données, sinon le premier jour du mois publié.\n    var idx = jourIdx >= 0 && jourIdx < nbJours ? jourIdx : 0;\n    var h = ville.h[idx];\n    var j = idx + 1;\n\n    dateEl.innerHTML = '';\n    var strong = document.createElement('strong');\n    strong.textContent = JOURS[jourSemaine(data.annee, data.mois, j)] + ' ' + j + ' ' + MOIS[data.mois - 1] + ' ' + data.annee;\n    dateEl.appendChild(document.createTextNode(ville.n + ' — '));\n    dateEl.appendChild(strong);\n    var hj = dateHijri(data.annee, data.mois, j);\n    if (hj) {\n      var hs = document.createElement('strong');\n      hs.className = 'hijri';\n      hs.textContent = texteHijri(hj, true);\n      dateEl.appendChild(document.createTextNode(' · '));\n      dateEl.appendChild(hs);\n    }\n\n    alertEl.hidden = jourIdx >= 0;\n    if (!alertEl.hidden) {\n      alertEl.textContent = 'المواقيت المعروضة خاصة بشهر ' + moisLabel + '، وسيتم تحيينها قريبا.';\n    }\n\n    // Prochaine prière (le lever du soleil n'est pas une prière).\n    var prochaine = -1;\n    if (jourIdx >= 0) {\n      for (var k = 0; k < 6; k++) {\n        if (k !== 1 && enMinutes(h[k]) > now.minutes) { prochaine = k; break; }\n      }\n    }\n\n    todayEl.innerHTML = '';\n    for (var p = 0; p < 6; p++) {\n      var li = document.createElement('li');\n      if (p === prochaine) li.className = 'next';\n      li.innerHTML = '<span class=\"name\"></span><span class=\"time\"></span><span class=\"tag\"></span>';\n      li.children[0].textContent = NOMS[p];\n      li.children[1].textContent = h[p];\n      li.children[2].textContent = p === prochaine ? 'الصلاة القادمة' : '';\n      todayEl.appendChild(li);\n    }\n  }\n\n  var initiale = villeInitiale();\n  select.value = String(initiale);\n  afficher(initiale);\n\n  select.addEventListener('change', function () {\n    var code = +select.value;\n    ecrireStockage(String(code));\n    afficher(code);\n  });\n\n  // La surbrillance de la prochaine prière suit l'heure qui passe.\n  window.setInterval(function () { afficher(+select.value); }, 60000);\n})();\n"
+  }
+ },
+ "villes": [
+  [
+   1,
+   "الرباط"
+  ],
+  [
+   2,
+   "الخميسات"
+  ],
+  [
+   3,
+   "تيفلت"
+  ],
+  [
+   4,
+   "الرماني"
+  ],
+  [
+   5,
+   "والماس"
+  ],
+  [
+   6,
+   "بوزنيقة"
+  ],
+  [
+   7,
+   "القنيطرة"
+  ],
+  [
+   8,
+   "سيدي قاسم"
+  ],
+  [
+   9,
+   "سيدي يحيى الغرب"
+  ],
+  [
+   10,
+   "سيدي سليمان"
+  ],
+  [
+   11,
+   "سوق أربعاء الغرب"
+  ],
+  [
+   12,
+   "عرباوة"
+  ],
+  [
+   13,
+   "مولاي بوسلهام"
+  ],
+  [
+   14,
+   "طنجة"
+  ],
+  [
+   15,
+   "تطوان"
+  ],
+  [
+   16,
+   "العرائش"
+  ],
+  [
+   17,
+   "أصيلة"
+  ],
+  [
+   18,
+   "شفشاون"
+  ],
+  [
+   19,
+   "مرتيل"
+  ],
+  [
+   20,
+   "المضيق"
+  ],
+  [
+   21,
+   "القصر الكبير"
+  ],
+  [
+   22,
+   "القصر الصغير"
+  ],
+  [
+   23,
+   "الحسيمة"
+  ],
+  [
+   24,
+   "سبتة"
+  ],
+  [
+   25,
+   "الفنيدق"
+  ],
+  [
+   26,
+   "الجبهة"
+  ],
+  [
+   27,
+   "واد لاو"
+  ],
+  [
+   28,
+   "باب برد"
+  ],
+  [
+   29,
+   "وزان"
+  ],
+  [
+   30,
+   "بوسكور"
+  ],
+  [
+   31,
+   "وجدة"
+  ],
+  [
+   32,
+   "بركان"
+  ],
+  [
+   33,
+   "فكيك"
+  ],
+  [
+   34,
+   "بوعرفة"
+  ],
+  [
+   35,
+   "كرسيف"
+  ],
+  [
+   36,
+   "جرادة"
+  ],
+  [
+   37,
+   "عين الشعير"
+  ],
+  [
+   38,
+   "تاوريرت"
+  ],
+  [
+   39,
+   "الناظور"
+  ],
+  [
+   40,
+   "مليلية"
+  ],
+  [
+   41,
+   "دبدو"
+  ],
+  [
+   42,
+   "سلوان"
+  ],
+  [
+   43,
+   "بني أنصار"
+  ],
+  [
+   44,
+   "فرخانة"
+  ],
+  [
+   45,
+   "تالسينت"
+  ],
+  [
+   46,
+   "تندرارة"
+  ],
+  [
+   47,
+   "العيون الشرقية"
+  ],
+  [
+   48,
+   "بني ادرار"
+  ],
+  [
+   49,
+   "السعيدية"
+  ],
+  [
+   50,
+   "رأس الماء"
+  ],
+  [
+   51,
+   "تافوغالت"
+  ],
+  [
+   52,
+   "فزوان"
+  ],
+  [
+   53,
+   "أحفير"
+  ],
+  [
+   54,
+   "زايو"
+  ],
+  [
+   55,
+   "دريوش"
+  ],
+  [
+   56,
+   "بني تجيت"
+  ],
+  [
+   57,
+   "بوعنان"
+  ],
+  [
+   58,
+   "الدار البيضاء"
+  ],
+  [
+   59,
+   "المحمدية"
+  ],
+  [
+   60,
+   "بن سليمان"
+  ],
+  [
+   61,
+   "سطات"
+  ],
+  [
+   62,
+   "الكارة"
+  ],
+  [
+   63,
+   "البروج"
+  ],
+  [
+   64,
+   "ابن أحمد"
+  ],
+  [
+   65,
+   "برشيد"
+  ],
+  [
+   66,
+   "الجديدة"
+  ],
+  [
+   67,
+   "أزمور"
+  ],
+  [
+   68,
+   "سيدي بنور"
+  ],
+  [
+   69,
+   "خميس الزمامرة"
+  ],
+  [
+   70,
+   "خنيفرة"
+  ],
+  [
+   71,
+   "مولاي بوعزة"
+  ],
+  [
+   72,
+   "زاوية أحنصال"
+  ],
+  [
+   73,
+   "بني ملال"
+  ],
+  [
+   74,
+   "أزيلال"
+  ],
+  [
+   75,
+   "الفقيه بنصالح"
+  ],
+  [
+   76,
+   "دمنات"
+  ],
+  [
+   77,
+   "القصيبة"
+  ],
+  [
+   78,
+   "قصبة تادلة"
+  ],
+  [
+   79,
+   "خريبكة"
+  ],
+  [
+   80,
+   "وادي زم"
+  ],
+  [
+   81,
+   "فاس"
+  ],
+  [
+   82,
+   "صفرو"
+  ],
+  [
+   83,
+   "مولاي يعقوب"
+  ],
+  [
+   84,
+   "بولمان"
+  ],
+  [
+   85,
+   "ميسور"
+  ],
+  [
+   86,
+   "رباط الخير"
+  ],
+  [
+   87,
+   "المنزل بني يازغة"
+  ],
+  [
+   88,
+   "إموزار كندر"
+  ],
+  [
+   89,
+   "تازة"
+  ],
+  [
+   90,
+   "تاونات"
+  ],
+  [
+   91,
+   "أكنول"
+  ],
+  [
+   92,
+   "تيزي وسلي"
+  ],
+  [
+   93,
+   "بورد"
+  ],
+  [
+   94,
+   "تاهلة"
+  ],
+  [
+   95,
+   "تيسة"
+  ],
+  [
+   96,
+   "قرية با محمد"
+  ],
+  [
+   97,
+   "كتامة"
+  ],
+  [
+   98,
+   "واد أمليل"
+  ],
+  [
+   99,
+   "مكناس"
+  ],
+  [
+   100,
+   "يفرن"
+  ],
+  [
+   101,
+   "الحاجب"
+  ],
+  [
+   102,
+   "زرهون"
+  ],
+  [
+   103,
+   "آزرو"
+  ],
+  [
+   104,
+   "مراكش"
+  ],
+  [
+   105,
+   "قلعة السراغنة"
+  ],
+  [
+   106,
+   "الصويرة"
+  ],
+  [
+   107,
+   "شيشاوة"
+  ],
+  [
+   108,
+   "بنجرير"
+  ],
+  [
+   109,
+   "الرحامنة"
+  ],
+  [
+   110,
+   "تمنار"
+  ],
+  [
+   111,
+   "آسفي"
+  ],
+  [
+   112,
+   "الوليدية"
+  ],
+  [
+   113,
+   "اليوسفية"
+  ],
+  [
+   114,
+   "تسلطانت"
+  ],
+  [
+   115,
+   "تامصلوحت"
+  ],
+  [
+   116,
+   "قطارة"
+  ],
+  [
+   117,
+   "أكادير"
+  ],
+  [
+   118,
+   "تارودانت"
+  ],
+  [
+   119,
+   "تزنيت"
+  ],
+  [
+   120,
+   "إغرم"
+  ],
+  [
+   121,
+   "تالوين"
+  ],
+  [
+   122,
+   "تافراوت"
+  ],
+  [
+   123,
+   "طاطا"
+  ],
+  [
+   124,
+   "أقا"
+  ],
+  [
+   125,
+   "فم لحصن"
+  ],
+  [
+   126,
+   "بويكرة"
+  ],
+  [
+   127,
+   "أولاد تايمة"
+  ],
+  [
+   128,
+   "الرشيدية"
+  ],
+  [
+   129,
+   "الريصاني"
+  ],
+  [
+   130,
+   "أرفود"
+  ],
+  [
+   131,
+   "تنديت"
+  ],
+  [
+   132,
+   "كلميمة"
+  ],
+  [
+   133,
+   "إملشيل"
+  ],
+  [
+   134,
+   "تنجداد"
+  ],
+  [
+   135,
+   "الريش"
+  ],
+  [
+   136,
+   "ميدلت"
+  ],
+  [
+   137,
+   "زاكورة"
+  ],
+  [
+   138,
+   "ورزازات"
+  ],
+  [
+   139,
+   "تنغير"
+  ],
+  [
+   140,
+   "هسكورة"
+  ],
+  [
+   141,
+   "قلعة مكونة"
+  ],
+  [
+   142,
+   "أكدز"
+  ],
+  [
+   143,
+   "بومالن دادس"
+  ],
+  [
+   144,
+   "النيف"
+  ],
+  [
+   145,
+   "أسول"
+  ],
+  [
+   146,
+   "أمسمرير"
+  ],
+  [
+   147,
+   "تازارين"
+  ],
+  [
+   148,
+   "سيدي إفني"
+  ],
+  [
+   149,
+   "كلميم"
+  ],
+  [
+   150,
+   "أسا"
+  ],
+  [
+   151,
+   "الزاك"
+  ],
+  [
+   152,
+   "طانطان"
+  ],
+  [
+   153,
+   "بويزكارن"
+  ],
+  [
+   154,
+   "المحبس"
+  ],
+  [
+   155,
+   "لمسيد"
+  ],
+  [
+   156,
+   "العيون"
+  ],
+  [
+   157,
+   "السمارة"
+  ],
+  [
+   158,
+   "بوجدور"
+  ],
+  [
+   159,
+   "طرفاية"
+  ],
+  [
+   160,
+   "تفاريتي"
+  ],
+  [
+   161,
+   "بوكراع"
+  ],
+  [
+   162,
+   "كلتة زمور"
+  ],
+  [
+   163,
+   "أمكالة"
+  ],
+  [
+   164,
+   "أخفنير"
+  ],
+  [
+   165,
+   "الداخلة"
+  ],
+  [
+   166,
+   "الكويرة"
+  ],
+  [
+   167,
+   "أوسرد"
+  ],
+  [
+   168,
+   "بئر كندوز"
+  ],
+  [
+   169,
+   "بئر أنزاران"
+  ],
+  [
+   301,
+   "خميس سيدي عبد الجليل"
+  ],
+  [
+   302,
+   "أولاد عياد"
+  ],
+  [
+   304,
+   "مطماطة"
+  ],
+  [
+   305,
+   "إيمنتانوت"
+  ],
+  [
+   306,
+   "سيدي غانم"
+  ],
+  [
+   307,
+   "تفنتان"
+  ],
+  [
+   308,
+   "آيت القاق"
+  ],
+  [
+   309,
+   "أكدال أملشيل"
+  ],
+  [
+   310,
+   "اكودال املشيل ميدلت"
+  ],
+  [
+   311,
+   "أكايوار"
+  ],
+  [
+   312,
+   "عين العودة"
+  ],
+  [
+   313,
+   "أسكين"
+  ],
+  [
+   314,
+   "آيت ورير"
+  ],
+  [
+   315,
+   "زاوية مولاي ابراهيم"
+  ],
+  [
+   316,
+   "تولكولت"
+  ],
+  [
+   317,
+   "إيكس"
+  ],
+  [
+   318,
+   "كرس"
+  ],
+  [
+   319,
+   "تيسنت"
+  ],
+  [
+   320,
+   "فم زكيد"
+  ],
+  [
+   321,
+   "قصر إيش"
+  ],
+  [
+   322,
+   "إيمين ثلاث"
+  ]
+ ]
+}
