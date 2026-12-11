@@ -96,8 +96,17 @@ def main(out):
                                   "section": section.group(0)[:30000] if section else None,
                                   "src": [m for a, _ in scripts for m in re.findall(r'src="([^"]+)"', a)],
                                   "inline": [b.strip()[:12000] for _, b in scripts if re.search("ville|priere|horaire", b, re.I)]}
+                report["files"] = {}
+                for src in report["home"]["src"]:
+                    path = BASE + "/" + src.lstrip("/")
+                    if not robots.can_fetch(AGENT, path):
+                        continue
+                    time.sleep(3)
+                    code, body = get(path)
+                    # De los datos basta una muestra; el programa de la página se guarda entero.
+                    report["files"][src.split("?")[0]] = {"bytes": len(body), "text": body[:2500 if src.startswith("data/") else 15000]}
             except Exception as e:
-                report["home"] = {"error": str(e)}
+                report["home"] = dict(report.get("home", {}), error=str(e))
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "prueba.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=1)
