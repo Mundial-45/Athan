@@ -644,11 +644,19 @@
     b.addEventListener('click', function () { var l = modes(k); setAl(k, 'm', l[(l.indexOf(al(k).m) + 1) % l.length]); });
     return b;
   }
-  function field(label, options, value, onChange) {
-    var box = el('div'), l = el('label', label, 'f'), sel = document.createElement('select');
+  // selector compacto: se ve «shown» (texto o icono) y al pulsar se abre la lista completa
+  function field(label, options, value, onChange, shown, cls) {
+    var box = el('label', null, 'pick ' + cls), face = el('span', null, 'face'), sel = document.createElement('select');
+    box.appendChild(el('span', label, 'cap'));
+    face.innerHTML = shown; box.appendChild(face);
     options.forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op); });
-    sel.value = value; sel.addEventListener('change', function () { onChange(this.value); });
-    l.appendChild(sel); box.appendChild(l); return box;
+    sel.value = value; sel.setAttribute('aria-label', label); sel.addEventListener('change', function () { onChange(this.value); });
+    box.appendChild(sel); return box;
+  }
+  function icon(m) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[m] + '</svg>'; }
+  function shortVoice(id) { // bandera y número; el nombre del país sale en la lista
+    var v = SOUNDS.voice.concat(SOUNDS.voiceF).filter(function (x) { return x.id === id; })[0];
+    return v ? String.fromCodePoint(0x1F1A5 + v.cc.charCodeAt(0), 0x1F1A5 + v.cc.charCodeAt(1)) + (v.takbir ? ' Takbir' : ' ' + v.n) : '🎵';
   }
   function renderAlerts() {
     var list = $('alert-list'); list.textContent = '';
@@ -659,19 +667,17 @@
       cb.addEventListener('change', function () { setAl(k, 'm', cb.checked ? 'bell' : 'off'); });
       row.appendChild(el('span', t(k))); row.appendChild(cb); box.appendChild(row);
       if (a.m !== 'off') {
-        var main = MAIN.indexOf(k) >= 0, opts = el('div', null, 'alopts'), two = el('div', null, 'grid2');
-        two.appendChild(field(t('remind_before'), [0, 5, 10, 15, 30].map(function (n) { return [n, n ? t('min_before', { n: n }) : t('none')]; }), a.r,
-          function (v) { setAl(k, 'r', Number(v)); }));
-        two.appendChild(field(t('sound'), modes(k).slice(1).map(function (m) { return [m, t(MODE_NAMES[m])]; }), a.m, function (v) { setAl(k, 'm', v); }));
-        opts.appendChild(two);
+        var main = MAIN.indexOf(k) >= 0, opts = el('div', null, 'alopts');
+        opts.appendChild(field(t('remind_before'), [0, 5, 10, 15, 30].map(function (n) { return [n, n ? t('min_before', { n: n }) : t('none')]; }), a.r,
+          function (v) { setAl(k, 'r', Number(v)); }, a.r ? a.r + ' ' + t('min') : t('none'), 'prev'));
+        opts.appendChild(field(t('sound'), modes(k).slice(1).map(function (m) { return [m, t(MODE_NAMES[m])]; }), a.m, function (v) { setAl(k, 'm', v); }, icon(a.m), 'snd'));
         if (main) {
           var names = voiceList(k).map(function (v) { return [v.id, soundLabel(v)]; })
             .sort(function (x, y) { return x[1].slice(4).localeCompare(y[1].slice(4), loc(), { numeric: true }); }).concat([['custom', t('voice_custom')]]);
-          var line = el('div', null, 'voiceline');
-          line.appendChild(field(t(k === 'fajr' ? 'voice_fajr' : 'voice'), names, a.v, function (v) { (S.al[k] = S.al[k] || {}).v = v; setAl(k, 'm', 'athan'); }));
+          opts.appendChild(field(t(k === 'fajr' ? 'voice_fajr' : 'voice'), names, a.v, function (v) { (S.al[k] = S.al[k] || {}).v = v; setAl(k, 'm', 'athan'); }, shortVoice(a.v), 'voz'));
           var play = el('button', '▶', 'secondary'); play.type = 'button'; play.setAttribute('aria-label', t('play'));
           play.addEventListener('click', function () { if (curBtn === play) stopAdhan(); else { ensureAudio(); playAdhan(k, play); } });
-          line.appendChild(play); opts.appendChild(line);
+          opts.appendChild(play);
           if (a.v === 'custom') custom = true;
         }
         box.appendChild(opts);
