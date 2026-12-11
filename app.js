@@ -591,7 +591,7 @@
   function fire(title, body, tag, key) {
     if (S.sound === 'adhan' && key && MAIN.indexOf(key) >= 0) playAdhan(key); else chime(); if (S.vib && navigator.vibrate) navigator.vibrate([250, 120, 250]);
     if ('Notification' in window && Notification.permission === 'granted') {
-      var opts = { body: body, icon: 'icon-192.png', tag: tag };
+      var opts = { body: body, icon: 'icon-192.png?v=2', tag: tag };
       if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(function (reg) { reg.showNotification(title, opts); }).catch(function () { new Notification(title, opts); });
       else new Notification(title, opts);
     }
