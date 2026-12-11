@@ -12,7 +12,7 @@ permissions:
 jobs:
   horarios:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       # El servidor no envía su certificado intermedio. Se descarga y solo se usa si lo firma
@@ -34,7 +34,7 @@ jobs:
           done
           openssl verify -untrusted /tmp/cadena.pem /tmp/servidor.pem
       - name: Descargar las tablas
-        run: HABOUS_CA=/tmp/cadena.pem python3 tools/habous.py
+        run: HABOUS_CA=/tmp/cadena.pem python3 -u tools/habous.py
       - name: Publicar si hay cambios
         env:
           GH_TOKEN: ${{ github.token }}

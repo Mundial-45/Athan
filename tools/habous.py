@@ -5,7 +5,7 @@ habous/AAAA-MM.json : {"y","m","h":{código:[[6 minutos del día, en GMT] por d�
 habous/villes.json  : [[código, nombre latino, nombre árabe, lat, lng]]
 habous/index.json   : meses disponibles
 """
-import calendar, glob, json, math, os, re, ssl, sys, time, urllib.parse, urllib.request, urllib.robotparser
+import calendar, concurrent.futures, glob, json, math, os, re, ssl, sys, time, urllib.parse, urllib.request, urllib.robotparser
 
 BASE = "https://www.habous.gov.ma"
 GEO = "https://geocoding-api.open-meteo.com/v1/search?"
@@ -23,9 +23,9 @@ def context():
     return ctx
 
 
-def get(url):
+def get(url, timeout=60):
     request = urllib.request.Request(url, headers={"User-Agent": AGENT})
-    with urllib.request.urlopen(request, timeout=60, context=context() if url.startswith(BASE) else None) as response:
+    with urllib.request.urlopen(request, timeout=timeout, context=context() if url.startswith(BASE) else None) as response:
         return response.read().decode("utf-8")
 
 
@@ -97,7 +97,7 @@ def locate(code, name, lat, lng, check):
     """La búsqueda más cercana a la aproximación que case con las horas; si no, la aproximación."""
     try:
         query = urllib.parse.urlencode({"name": name, "count": 10, "language": "fr", "format": "json"})
-        found = json.loads(get(GEO + query)).get("results", [])
+        found = json.loads(get(GEO + query, 8)).get("results", [])
     except Exception as e:
         print("búsqueda fallida", name, e)
         found = []
@@ -134,16 +134,16 @@ def main():
     known = {v[0]: v for v in json.load(open(villes_file, encoding="utf-8"))} if os.path.exists(villes_file) else {}
     check, missing = Check(last), []
     with open(os.path.join(HERE, "habous_villes.tsv"), encoding="utf-8") as f:
-        for line in f:
-            code, name, lat, lng = line.rstrip("\n").split("\t")
-            code = int(code)
-            if code in known or str(code) not in last["h"]:
-                continue
-            where = locate(str(code), name, float(lat), float(lng), check)
+        rows = [line.rstrip("\n").split("\t") for line in f]
+    todo = [(int(c), n, float(a), float(b)) for c, n, a, b in rows if int(c) not in known and c in last["h"]]
+    # Varias búsquedas a la vez: de una en una no cabían en el tiempo de la tarea.
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        results = pool.map(lambda t: locate(str(t[0]), t[1], t[2], t[3], check), todo)
+        for (code, name, lat, lng), where in zip(todo, results):
             if where:
                 known[code] = [code, name, arabic[code], where[0], where[1]]
             else:
-                missing.append("%d %s %s" % (code, name, ["%.1f" % x for x in check.raw(str(code), float(lat), float(lng))]))
+                missing.append("%d %s %s" % (code, name, ["%.1f" % x for x in check.raw(str(code), lat, lng)]))
     save("villes.json", [known[c] for c in sorted(known)])
     save("index.json", sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(OUT, "????-??.json"))))
     print("margen de Rabat", check.base)
