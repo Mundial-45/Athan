@@ -18,13 +18,20 @@ jobs:
         run: |
           openssl s_client -connect www.habous.gov.ma:443 -servername www.habous.gov.ma </dev/null 2>/dev/null | openssl x509 > /tmp/servidor.pem
           openssl x509 -in /tmp/servidor.pem -noout -issuer -enddate
-          url=$(openssl x509 -in /tmp/servidor.pem -noout -ext authorityInfoAccess | sed -n 's/.*CA Issuers - URI://p' | head -1)
-          curl -fsSL --max-time 30 "$url" -o /tmp/intermedio.bin
-          openssl x509 -inform DER -in /tmp/intermedio.bin -out /tmp/intermedio.pem || openssl x509 -in /tmp/intermedio.bin -out /tmp/intermedio.pem
-          openssl verify /tmp/intermedio.pem
-          openssl verify -untrusted /tmp/intermedio.pem /tmp/servidor.pem
+          : > /tmp/cadena.pem
+          cert=/tmp/servidor.pem
+          for paso in 1 2 3; do
+            openssl verify -untrusted /tmp/cadena.pem /tmp/servidor.pem && break
+            url=$(openssl x509 -in $cert -noout -ext authorityInfoAccess | sed -n 's/.*CA Issuers - URI://p' | head -1)
+            curl -fsSL --max-time 30 "$url" -o /tmp/eslabon.bin
+            cert=/tmp/eslabon$paso.pem
+            openssl x509 -inform DER -in /tmp/eslabon.bin -out $cert || openssl x509 -in /tmp/eslabon.bin -out $cert
+            openssl x509 -in $cert -noout -subject -issuer
+            cat $cert >> /tmp/cadena.pem
+          done
+          openssl verify -untrusted /tmp/cadena.pem /tmp/servidor.pem
       - name: Descargar Casablanca y Rabat
-        run: HABOUS_CA=/tmp/intermedio.pem python3 tools/habous.py /tmp/salida
+        run: HABOUS_CA=/tmp/cadena.pem python3 tools/habous.py /tmp/salida
       - name: Guardar el resultado en la rama habous-prueba
         run: |
           git config user.name Abdelhalim-45
