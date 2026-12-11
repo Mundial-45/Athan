@@ -104,6 +104,9 @@ def main(out):
                     time.sleep(3)
                     code, body = get(path)
                     # De los datos basta una muestra; el programa de la página se guarda entero.
+                    if src.startswith("data/horaires-"):  # lista de ciudades: código y nombre
+                        month = json.loads(body[body.index(".push(") + 6:body.rindex(")")])
+                        report["villes"] = [[v["c"], v["n"]] for v in month["villes"]]
                     report["files"][src.split("?")[0]] = {"bytes": len(body), "text": body[:2500 if src.startswith("data/") else 15000]}
             except Exception as e:
                 report["home"] = dict(report.get("home", {}), error=str(e))
