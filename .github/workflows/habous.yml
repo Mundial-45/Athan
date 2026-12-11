@@ -1,0 +1,25 @@
+name: Horarios de Habous (prueba)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tools/habous.py, .github/workflows/habous.yml]
+permissions:
+  contents: write
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar Casablanca y Rabat
+        run: python3 tools/habous.py /tmp/salida
+      - name: Guardar el resultado en la rama habous-prueba
+        run: |
+          git config user.name Abdelhalim-45
+          git config user.email 190404374+Mundial-45@users.noreply.github.com
+          git switch --orphan habous-prueba
+          cp /tmp/salida/prueba.json .
+          git add prueba.json
+          git commit -m "Resultado de la prueba de Habous"
+          git push --force origin habous-prueba
