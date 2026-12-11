@@ -6,7 +6,7 @@
 
   // ---------- Estado ----------
   var DEF = { lang: null, place: null, method: 'mwl', asr: 'standard', highlats: 'angle', imsakMin: '', cfajr: 18, cisha: 17, cishamin: 0,
-    adj: {}, extra: [], hijri: 0, fmt: '24', notif: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, remind: 0, sound: 'chime', voice: 'athan_ma_1', voiceF: 'fajr_ma_1', vol: 70, vib: true };
+    adj: {}, extra: [], hijri: 0, fmt: '24', notif: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, remind: 0, sound: 'chime', voice: 'athan_ma_1', voiceF: 'fajr_ma_1', al: {}, vol: 70, vib: true };
   var S = (function () {
     var s = {}; try { s = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) {}
     for (var k in DEF) if (s[k] === undefined) s[k] = DEF[k];
@@ -37,7 +37,7 @@
     document.documentElement.lang = l; document.documentElement.dir = l === 'ar' || (I[l] && I[l]._rtl) ? 'rtl' : 'ltr';
     document.querySelectorAll('[data-i]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i')); });
     document.querySelectorAll('[data-ph]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-ph')); });
-    buildSelects(); buildLists(); buildVoices();
+    buildSelects(); buildLists();
   }
 
   // ---------- Zona horaria y cálculo ----------
@@ -376,7 +376,8 @@
       var bb = document.createElement('b'); bb.textContent = t(p[0]); nm.appendChild(bb);
       if (loc() !== 'ar') { var a = document.createElement('span'); a.className = 'ar'; a.lang = 'ar'; a.textContent = p[1]; nm.appendChild(a); }
       var tm = document.createElement('div'); tm.className = 'tm'; tm.textContent = fmt(r.v[p[0]]);
-      row.appendChild(nm); row.appendChild(tm); box.appendChild(row);
+      var bell = viewCity === 0 && KEYS.indexOf(p[0]) >= 0 ? modeButton(p[0]) : el('span');
+      row.appendChild(nm); row.appendChild(bell); row.appendChild(tm); box.appendChild(row);
     });
     $('qibla').textContent = t('qibla') + ': ' + t('qibla_txt', { n: PT.qibla(P.lat, P.lng).toFixed(1) });
     $('tzinfo').textContent = t('tz_txt', { tz: P.tz, off: (r.tz >= 0 ? '+' : '') + r.tz });
@@ -493,12 +494,8 @@
     var sm = $('s-method'); sm.textContent = '';
     Object.keys(PT.METHODS).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = methodName(k); sm.appendChild(o); });
     sm.value = S.method;
-    var sr = $('s-remind'); sr.textContent = '';
-    [0, 5, 10, 15, 30].forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n ? t('min_before', { n: n }) : t('none'); sr.appendChild(o); });
-    sr.value = S.remind;
     // las <option> con data-i se traducen en applyLang; reasignar valores
     $('s-fmt').value = S.fmt; $('s-hijri').value = String(S.hijri); $('s-asr').value = S.asr; $('s-hl').value = S.highlats;
-    $('s-sound').value = S.sound;
   }
   function buildLists() {
     var al = $('adj-list'); al.textContent = '';
@@ -509,14 +506,7 @@
       inp.addEventListener('input', function () { S.adj[k] = parseInt(inp.value, 10) || 0; save(); renderAll(); });
       row.appendChild(l); row.appendChild(inp); al.appendChild(row);
     });
-    var nl = $('alert-list'); nl.textContent = '';
-    KEYS.forEach(function (k) {
-      var row = document.createElement('label'); row.className = 'sw';
-      var l = document.createElement('span'); l.textContent = t(k);
-      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!S.notif[k];
-      cb.addEventListener('change', function () { S.notif[k] = cb.checked; save(); });
-      row.appendChild(l); row.appendChild(cb); nl.appendChild(row);
-    });
+    renderAlerts();
     updateNotifState();
   }
   function renderCities() {
@@ -548,7 +538,7 @@
     $('s-cfajr').value = S.cfajr; $('s-cisha').value = S.cisha; $('s-cishamin').value = S.cishamin;
     $('s-imsak').value = S.imsakMin; $('s-vol').value = S.vol; $('s-vib').checked = !!S.vib;
     $('s-method').value = S.method; $('s-lang').value = loc(); $('s-fmt').value = S.fmt; $('s-hijri').value = String(S.hijri);
-    $('s-asr').value = S.asr; $('s-hl').value = S.highlats; $('s-remind').value = S.remind; $('s-sound').value = S.sound;
+    $('s-asr').value = S.asr; $('s-hl').value = S.highlats;
     $('custom-angles').classList.toggle('hidden', S.method !== 'custom');
     var m = PT.METHODS[S.method];
     $('s-methodhint').textContent = (S.method === 'custom' ? '' : 'Fajr ' + m.fajr + '° · Isha ' + (m.ishaMin ? m.ishaMin + ' ' + t('min') : m.isha + '°') + ' — ') + t('method_hint');
@@ -558,7 +548,14 @@
   }
   bind('s-fmt', 'fmt'); bind('s-hijri', 'hijri', Number); bind('s-method', 'method'); bind('s-asr', 'asr'); bind('s-hl', 'highlats');
   bind('s-cfajr', 'cfajr'); bind('s-cisha', 'cisha'); bind('s-cishamin', 'cishamin'); bind('s-imsak', 'imsakMin');
-  bind('s-remind', 'remind', Number); bind('s-sound', 'sound'); $('s-sound').addEventListener('change', function () { buildVoices(); }); bind('s-vol', 'vol', Number);
+  bind('s-vol', 'vol', Number);
+  document.querySelectorAll('#s-tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('#s-tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      document.querySelectorAll('.spane').forEach(function (x) { x.classList.toggle('on', x.id === 'sp-' + b.getAttribute('data-s')); });
+      window.scrollTo(0, 0);
+    });
+  });
   $('s-vib').addEventListener('change', function () { S.vib = this.checked; save(); });
   $('s-lang').addEventListener('change', function () { S.lang = this.value; save(); applyLang(); renderAll(); });
   $('btnChangeCity').addEventListener('click', function () { adding = false; showOnb('city'); });
@@ -578,8 +575,8 @@
     try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {}
   }
   document.addEventListener('pointerdown', ensureAudio, { once: true });
-  function chime(force) {
-    if (S.sound === 'none' && !force) return; ensureAudio(); if (!actx) return;
+  function chime() {
+    ensureAudio(); if (!actx) return;
     var vol = Math.max(0.05, S.vol / 100) * 0.35, t0 = actx.currentTime + 0.02;
     [[523.25, 0], [659.25, .35], [783.99, .7], [1046.5, 1.1]].forEach(function (n) {
       var o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = n[0];
@@ -588,18 +585,19 @@
     });
   }
   var MAIN = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-  function fire(title, body, tag, key) {
-    if (S.sound === 'adhan' && key && MAIN.indexOf(key) >= 0) playAdhan(key); else chime(); if (S.vib && navigator.vibrate) navigator.vibrate([250, 120, 250]);
+  function fire(title, body, tag, key, mode) {
+    if (mode === 'athan') playAdhan(key); else chime(); if (S.vib && navigator.vibrate) navigator.vibrate([250, 120, 250]);
     if ('Notification' in window && Notification.permission === 'granted') {
       var opts = { body: body, icon: 'icon-192.png?v=2', tag: tag };
       if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(function (reg) { reg.showNotification(title, opts); }).catch(function () { new Notification(title, opts); });
       else new Notification(title, opts);
     }
   }
-  $('btnTest').addEventListener('click', function () { ensureAudio(); fire(t('test_title'), S.place ? S.place.name : '', 'athan-test', 'dhuhr'); });
+  $('btnTest').addEventListener('click', function () {
+    var k = ['dhuhr', 'asr', 'maghrib', 'isha', 'fajr'].filter(function (x) { return al(x).m === 'athan'; })[0];
+    ensureAudio(); fire(t('test_title'), S.place ? S.place.name : '', 'athan-test', k, k ? 'athan' : 'bell');
+  });
 
-
-  // ---------- Voces del athan ----------
   // grabaciones de audio/<nombre>.opus, agrupadas por país
   var ATHANS = ('af:1 bn:1 co:1 dz:3 eg:6 ge:1 iq:2 kw:2 ma:5 pk:1 ps:2 qa:5 sa:6 tn:1 tr:2 ye:1').split(' ');
   var FAJRS = ('dz:2 eg:2 iq:1 kw:3 ma:3 sa:3').split(' ');
@@ -609,26 +607,78 @@
     return out;
   }
   var SOUNDS = { voice: expand('athan', ATHANS).concat([{ id: 'takbeer_ma_1', cc: 'MA', n: 1, takbir: true }]), voiceF: expand('fajr', FAJRS) };
-  var SELECTS = { voice: ['s-voice', 'btnVoice'], voiceF: ['s-voicef', 'btnVoiceF'] };
   var curAudio = null, curBtn = null, customUrl = null;
   function soundLabel(v) {
     var flag = String.fromCodePoint(0x1F1A5 + v.cc.charCodeAt(0), 0x1F1A5 + v.cc.charCodeAt(1)), name = v.cc;
     try { name = new Intl.DisplayNames([loc()], { type: 'region' }).of(v.cc); } catch (e) {}
     return flag + ' ' + name + (v.takbir ? ' · ' + (loc() === 'ar' ? 'تكبير' : 'Takbir') : ' ' + v.n);
   }
-  function chosen(which) { // un valor antiguo o desconocido vuelve al primero de Marruecos
-    var ok = S[which] === 'custom' || SOUNDS[which].some(function (v) { return v.id === S[which]; });
-    return ok ? S[which] : DEF[which];
+
+  // ---------- Aviso de cada oración: silencio, campana o athan ----------
+  var ICONS = {
+    off: '<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10M10 20a2 2 0 0 0 4 0M4 3.5l16 17"/>',
+    bell: '<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10M10 20a2 2 0 0 0 4 0M12 4V2.5"/>',
+    athan: '<path d="M3 21h18M5 21v-8M19 21v-8M5 13c0-4 4.500-4.500 7-8 2.500 3.500 7 4 7 8zM12 5V2.500M10 21v-3a2 2 0 0 1 4 0v3"/>'
+  };
+  var MODE_NAMES = { off: 'snd_silent', bell: 'snd_chime', athan: 'snd_adhan' };
+  function modes(k) { return MAIN.indexOf(k) >= 0 ? ['off', 'bell', 'athan'] : ['off', 'bell']; }
+  function voiceList(k) { return k === 'fajr' ? SOUNDS.voiceF : SOUNDS.voice; }
+  function al(k) { // sin elegir nada: silencio
+    var a = S.al[k] || {}, def = k === 'fajr' ? DEF.voiceF : DEF.voice;
+    var v = a.v || (k === 'fajr' ? S.voiceF : S.voice);
+    if (v !== 'custom' && !voiceList(k).some(function (x) { return x.id === v; })) v = def;
+    return { m: modes(k).indexOf(a.m) >= 0 ? a.m : 'off', r: a.r != null ? a.r : (S.remind || 0), v: v };
   }
-  function buildVoices() {
-    Object.keys(SOUNDS).forEach(function (which) {
-      var sel = $(SELECTS[which][0]); sel.textContent = '';
-      SOUNDS[which].map(function (v) { return [v.id, soundLabel(v)]; }).sort(function (x, y) { return x[1].slice(4).localeCompare(y[1].slice(4), loc(), { numeric: true }); })
-        .concat([['custom', t('voice_custom')]]).forEach(function (v) { var o = document.createElement('option'); o.value = v[0]; o.textContent = v[1]; sel.appendChild(o); });
-      sel.value = chosen(which);
+  function setAl(k, prop, val) {
+    (S.al[k] = S.al[k] || {})[prop] = val; save(); stopAdhan();
+    if (prop === 'm' && val !== 'off') {
+      ensureAudio();
+      if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(updateNotifState);
+    }
+    renderAlerts(); renderTimes();
+  }
+  function modeButton(k) {
+    var m = al(k).m, b = el('button', null, 'amode ' + m); b.type = 'button';
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[m] + '</svg>';
+    b.setAttribute('aria-label', t(k) + ': ' + t(MODE_NAMES[m])); b.title = t(MODE_NAMES[m]);
+    b.addEventListener('click', function () { var l = modes(k); setAl(k, 'm', l[(l.indexOf(al(k).m) + 1) % l.length]); });
+    return b;
+  }
+  function field(label, options, value, onChange) {
+    var box = el('div'), l = el('label', label, 'f'), sel = document.createElement('select');
+    options.forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op); });
+    sel.value = value; sel.addEventListener('change', function () { onChange(this.value); });
+    l.appendChild(sel); box.appendChild(l); return box;
+  }
+  function renderAlerts() {
+    var list = $('alert-list'); list.textContent = '';
+    var custom = false;
+    KEYS.forEach(function (k) {
+      var a = al(k), box = el('div', null, 'alrow'), row = el('label', null, 'sw');
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = a.m !== 'off';
+      cb.addEventListener('change', function () { setAl(k, 'm', cb.checked ? 'bell' : 'off'); });
+      row.appendChild(el('span', t(k))); row.appendChild(cb); box.appendChild(row);
+      if (a.m !== 'off') {
+        var main = MAIN.indexOf(k) >= 0, opts = el('div', null, 'alopts'), two = el('div', null, 'grid2');
+        two.appendChild(field(t('remind_before'), [0, 5, 10, 15, 30].map(function (n) { return [n, n ? t('min_before', { n: n }) : t('none')]; }), a.r,
+          function (v) { setAl(k, 'r', Number(v)); }));
+        two.appendChild(field(t('sound'), modes(k).slice(1).map(function (m) { return [m, t(MODE_NAMES[m])]; }), a.m, function (v) { setAl(k, 'm', v); }));
+        opts.appendChild(two);
+        if (main) {
+          var names = voiceList(k).map(function (v) { return [v.id, soundLabel(v)]; })
+            .sort(function (x, y) { return x[1].slice(4).localeCompare(y[1].slice(4), loc(), { numeric: true }); }).concat([['custom', t('voice_custom')]]);
+          var line = el('div', null, 'voiceline');
+          line.appendChild(field(t(k === 'fajr' ? 'voice_fajr' : 'voice'), names, a.v, function (v) { (S.al[k] = S.al[k] || {}).v = v; setAl(k, 'm', 'athan'); }));
+          var play = el('button', '▶', 'secondary'); play.type = 'button'; play.setAttribute('aria-label', t('play'));
+          play.addEventListener('click', function () { if (curBtn === play) stopAdhan(); else { ensureAudio(); playAdhan(k, play); } });
+          line.appendChild(play); opts.appendChild(line);
+          if (a.v === 'custom') custom = true;
+        }
+        box.appendChild(opts);
+      }
+      list.appendChild(box);
     });
-    $('voice-box').classList.toggle('hidden', S.sound === 'none');
-    $('custom-box').classList.toggle('hidden', S.voice !== 'custom' && S.voiceF !== 'custom');
+    $('custom-box').classList.toggle('hidden', !custom);
   }
   // archivo propio guardado en IndexedDB
   function idb(mode, fn) {
@@ -651,27 +701,19 @@
   });
   function stopAdhan() {
     if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; }
-    curBtn = null; $('btnVoice').textContent = t('play'); $('btnVoiceF').textContent = t('play');
+    if (curBtn) curBtn.textContent = '▶';
+    curBtn = null;
   }
-  function playAdhan(key) {
+  function playAdhan(key, button) {
     stopAdhan();
-    var which = key === 'fajr' ? 'voiceF' : 'voice', id = chosen(which);
-    var src = id === 'custom' ? customUrl : 'audio/' + id + '.opus';
+    var id = al(key).v, src = id === 'custom' ? customUrl : 'audio/' + id + '.opus';
     var a = new Audio(), failed = false;
-    var fail = function () { if (failed || curAudio !== a) return; failed = true; stopAdhan(); chime(true); };
-    a.volume = Math.max(0.05, S.vol / 100); curAudio = a; curBtn = SELECTS[which][1];
+    var fail = function () { if (failed || curAudio !== a) return; failed = true; stopAdhan(); chime(); };
+    a.volume = Math.max(0.05, S.vol / 100); curAudio = a; curBtn = button || null;
     if (!src) { fail(); return; }
     a.addEventListener('error', fail); a.addEventListener('ended', function () { if (curAudio === a) stopAdhan(); });
-    a.src = src; a.play().catch(fail); $(curBtn).textContent = t('stop');
+    a.src = src; a.play().catch(fail); if (curBtn) curBtn.textContent = '■';
   }
-  Object.keys(SELECTS).forEach(function (which) {
-    var sel = SELECTS[which][0], btn = SELECTS[which][1];
-    $(btn).addEventListener('click', function () { if (curBtn === btn) stopAdhan(); else { ensureAudio(); playAdhan(which === 'voiceF' ? 'fajr' : 'dhuhr'); } });
-    $(sel).addEventListener('change', function () { // elegir un athan activa el sonido de athan
-      stopAdhan(); S[which] = this.value; S.sound = 'adhan'; $('s-sound').value = S.sound; save();
-      $('custom-box').classList.toggle('hidden', S.voice !== 'custom' && S.voiceF !== 'custom');
-    });
-  });
 
   function checkAlerts() {
     if (!S.place) return;
@@ -680,14 +722,14 @@
     if (fired.day !== day) fired = { day: day, k: {} };
     var r = computeDay(n), changed = false;
     KEYS.forEach(function (k) {
-      if (!S.notif[k] || isNaN(r.v[k])) return;
+      var a = al(k); if (a.m === 'off' || isNaN(r.v[k])) return;
       var T = r.v[k];
-      function due(at, id, title) {
+      function due(at, id, title, mode) {
         var late = (n.h - at) * 3600;
-        if (late >= 0 && late <= 90 && !fired.k[id]) { fired.k[id] = 1; changed = true; fire(title, S.place.name, id, id === k ? k : null); }
+        if (late >= 0 && late <= 90 && !fired.k[id]) { fired.k[id] = 1; changed = true; fire(title, S.place.name, id, k, mode); }
       }
-      if (S.remind > 0) due(T - S.remind / 60, 'r-' + k, t('remind_title', { p: t(k), n: S.remind }));
-      due(T, k, t(k) + ' · ' + fmt(T));
+      if (a.r > 0) due(T - a.r / 60, 'r-' + k, t('remind_title', { p: t(k), n: a.r }), 'bell');
+      due(T, k, t(k) + ' · ' + fmt(T), a.m);
     });
     if (changed) try { localStorage.setItem(FIRED, JSON.stringify(fired)); } catch (e) {}
   }

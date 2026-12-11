@@ -69,13 +69,27 @@ button { border:none; border-radius:10px; padding:10px 16px; font-size:.88rem; f
 .daynav { display:flex; align-items:center; justify-content:space-between; margin:16px 0 10px; }
 .daynav button { background:var(--card); border:1px solid var(--line); color:var(--text); width:42px; height:42px; padding:0; font-size:1.2rem; }
 .daynav .d { text-align:center; } .daynav .d b { display:block; font-size:1.05rem; } .daynav .d b::first-letter, #cday b::first-letter { text-transform:uppercase; } .daynav .d span { font-size:.82rem; color:var(--gold2); }
-.prow { display:grid; grid-template-columns:1fr auto; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px 16px; margin-bottom:8px; }
+.prow { display:grid; grid-template-columns:1fr 36px auto; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px 16px; margin-bottom:8px; }
 .prow .nm { display:flex; flex-direction:column; } .prow .nm b { font-weight:600; font-size:1.02rem; } .prow .nm .ar { color:var(--gold2); font-size:.98rem; opacity:.9; }
 .prow .tm { font-size:1.35rem; font-weight:600; font-variant-numeric:tabular-nums; }
 .prow.minor { background:transparent; padding:9px 16px; } .prow.minor .nm b { font-weight:500; font-size:.9rem; color:var(--muted); } .prow.minor .nm .ar { font-size:.85rem; opacity:.7; } .prow.minor .tm { font-size:1.05rem; font-weight:500; color:var(--muted); }
 .prow.past { opacity:.5; }
 .prow.now { background:linear-gradient(135deg,#24467a,#1b3560); border-color:var(--gold); box-shadow:0 0 0 1px var(--gold) inset,0 8px 24px rgba(0,0,0,.35); opacity:1; }
 .prow.now .tm { font-size:1.55rem; color:#fff; } .prow.now .nm b { color:#fff; }
+
+.amode { width:36px; height:36px; padding:6px; border-radius:50%; background:transparent; color:var(--muted); line-height:0; }
+.amode.bell, .amode.athan { color:var(--gold); background:var(--card2); }
+.amode svg { width:24px; height:24px; }
+
+/* Subpestañas de Ajustes y opciones de cada aviso */
+.seg { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; background:var(--card2); border-radius:14px; padding:4px; margin:0 0 4px; }
+.seg button { background:transparent; color:var(--muted); padding:9px 4px; font-size:.8rem; }
+.seg button.on { background:var(--card); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,.18); }
+.spane { display:none; } .spane.on { display:block; }
+.alrow { border-bottom:1px solid var(--line); } .alrow:last-child { border-bottom:0; } .alrow > .sw { border-bottom:0; }
+.alopts { border-top:1px solid var(--line); padding:0 0 12px; }
+.alopts label.f { margin-top:8px; } .alopts label.f select { display:block; margin-top:4px; }
+.voiceline { display:flex; align-items:flex-end; gap:8px; } .voiceline > div { flex:1; min-width:0; } .voiceline button { flex:none; height:41px; min-width:46px; }
 
 /* Varias ciudades */
 #tab-times { min-height:calc(100vh - var(--nav) - 40px); touch-action:pan-y; }
