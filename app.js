@@ -466,8 +466,9 @@
       rows.push({ cells: [two(d), two(hj.day), cap(fmtDate(o, { weekday: 'long' }))].concat(['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map(function (k) { return sheetTime(v[k]); })) });
     }
     var month = cap(fmtDate({ y: y, m: mo, d: 1 }, { month: 'long' }));
-    text(month + ' ' + y, W / 2, 62, 44, '#000', 535);
-    text(months.join(' – '), W / 2, 112, 25, '#000', 535);
+    text(mosqueTitle(c.place), W / 2, 34, 20, '#000', 535);
+    text(month + ' ' + y, W / 2, 76, 40, '#000', 535);
+    text(months.join(' – '), W / 2, 118, 24, '#000', 535);
     var widths = [52, 80, 68, 47, 52, 48, 44, 58, 44], total = widths.reduce(function (a, b) { return a + b; }), x = 30, cols = widths.map(function (w) {
       w = w * 535 / total; var col = { x: rtl ? W - x - w : x, w: w }; x += w; return col;
     });
@@ -651,6 +652,9 @@
     renderAlerts();
     updateNotifState();
   }
+  // Nombre que sale arriba en la tabla: el escrito; en Murillo, la mezquita; si no, la ciudad.
+  function mosqueSet(p) { return (S.mosqueName || {})[placeKey(p)] || ''; }
+  function mosqueTitle(p) { return mosqueSet(p) || (window.MOSQUE.matches(p) ? t('mosque_of', { c: p.name }) : p.name); }
   function renderJumua() {
     var box = $('jumua-list'); box.textContent = '';
     cities().forEach(function (c) {
@@ -665,6 +669,15 @@
         row.appendChild(del);
       }
       box.appendChild(row);
+      var name = document.createElement('input'); name.type = 'text'; name.className = 'mname'; name.maxLength = 60;
+      name.value = mosqueSet(c.place); name.placeholder = window.MOSQUE.matches(c.place) ? mosqueTitle(c.place) : t('mosque_name');
+      name.setAttribute('aria-label', t('mosque_name') + ' ' + c.place.name);
+      name.addEventListener('change', function () {
+        S.mosqueName = S.mosqueName || {};
+        var v = name.value.trim(); if (v) S.mosqueName[placeKey(c.place)] = v; else delete S.mosqueName[placeKey(c.place)];
+        save();
+      });
+      box.appendChild(name);
     });
   }
   function renderCities() {

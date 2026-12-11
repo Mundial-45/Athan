@@ -33,3 +33,9 @@
   var X = {es: ["Descargar horario", "Día"], fr: ["Télécharger les horaires", "Jour"], en: ["Download timetable", "Day"], ar: ["تنزيل التوقيت", "اليوم"], id: ["Unduh jadwal", "Hari"], ms: ["Muat turun jadual", "Hari"], tr: ["Vakit çizelgesini indir", "Gün"], ru: ["Скачать расписание", "День"], de: ["Zeitplan herunterladen", "Tag"], it: ["Scarica orario", "Giorno"], pt: ["Descarregar horário", "Dia"], nl: ["Rooster downloaden", "Dag"]};
   for (var k in X) { window.I18N[k].pdf_get = X[k][0]; window.I18N[k].pdf_day = X[k][1]; }
 })();
+
+/* Nombre de la mezquita en la tabla del mes */
+(function () {
+  var X = {es: ["Nombre de la mezquita", "Mezquita de {c}"], fr: ["Nom de la mosquée", "Mosquée de {c}"], en: ["Mosque name", "{c} Mosque"], ar: ["اسم المسجد", "مسجد {c}"], id: ["Nama masjid", "Masjid {c}"], ms: ["Nama masjid", "Masjid {c}"], tr: ["Caminin adı", "{c} Camii"], ru: ["Название мечети", "Мечеть: {c}"], de: ["Name der Moschee", "Moschee {c}"], it: ["Nome della moschea", "Moschea di {c}"], pt: ["Nome da mesquita", "Mesquita de {c}"], nl: ["Naam van de moskee", "Moskee van {c}"]};
+  for (var k in X) { window.I18N[k].mosque_name = X[k][0]; window.I18N[k].mosque_of = X[k][1]; }
+})();
