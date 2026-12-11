@@ -47,7 +47,7 @@
     var v = {}; parts.forEach(function (p) { if (p.type !== 'literal') v[p.type] = parseInt(p.value, 10); });
     return (Date.UTC(v.year, v.month - 1, v.day, v.hour, v.minute, v.second) - Math.floor(ref.getTime() / 1000) * 1000) / 3600000;
   }
-  function safeTz(ref, p) { p = p || S.place; try { return tzOffset(p.tz, ref); } catch (e) { return Math.round(p.lng / 15); } }
+  function safeTz(ref, p) { p = p || S.place; if (window.HABOUS.gmt(p, ref)) return 0; try { return tzOffset(p.tz, ref); } catch (e) { return Math.round(p.lng / 15); } }
   function placeNow(p) { // fecha y hora decimal locales del lugar (por defecto, la ciudad predeterminada)
     var off = safeTz(new Date(), p), d = new Date(Date.now() + off * 3600e3);
     return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600 };
@@ -85,8 +85,22 @@
     var m = PT.METHODS[method] || PT.METHODS.mwl, fajrA = m.fajr, ishaA = m.isha, ishaMin = m.ishaMin || 0;
     if (method === 'custom') { fajrA = parseFloat(S.cfajr) || 18; ishaA = parseFloat(S.cisha) || 17; ishaMin = parseInt(S.cishamin, 10) || 0; }
     var tz = safeTz(new Date(Date.UTC(o.y, o.m - 1, o.d, 12)), P);
-    var r = PT.compute({ lat: P.lat, lng: P.lng, tz: tz, year: o.y, month: o.m, day: o.d, fajrAngle: fajrA, ishaAngle: ishaA,
-      ishaMinutes: ishaMin, asr: S.asr, highLats: S.highlats });
+    var calc = function (lat, lng) {
+      return PT.compute({ lat: lat, lng: lng, tz: tz, year: o.y, month: o.m, day: o.d, fajrAngle: fajrA, ishaAngle: ishaA,
+        ishaMinutes: ishaMin, asr: S.asr, highLats: S.highlats });
+    };
+    var r = calc(P.lat, P.lng), source = null;
+    // Marruecos con su método: manda la tabla oficial; lejos de una ciudad con tabla, se corrige el cálculo.
+    var off = method === 'morocco' ? window.HABOUS.day(P, o) : null;
+    if (off) {
+      var ref = off.near ? null : calc(off.city.lat, off.city.lng), own = r;
+      r = {};
+      ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(function (k, i) {
+        var h = off.min[i] / 60 + tz;
+        r[k] = off.near ? h : own[k] + (h - ref[k]);
+      });
+      source = { near: off.near, city: off.city };
+    }
     // Murillo de Río Leza: los horarios son los de la hoja de la mezquita, no los calculados.
     var table = window.MOSQUE.matches(P);
     if (table) {
@@ -104,7 +118,12 @@
       var nl = ((v.fajr - v.maghrib) % 24 + 24) % 24;
       v.midnight = v.maghrib + nl / 2; v.lastthird = v.maghrib + 2 * nl / 3;
     }
-    return { v: v, tz: tz, bad: isNaN(r.fajr) || isNaN(r.isha) };
+    return { v: v, tz: tz, bad: isNaN(r.fajr) || isNaN(r.isha), source: source };
+  }
+  function habousNote(s) {
+    if (!s) return '';
+    var c = loc() === 'ar' ? s.city.ar : s.city.name;
+    return s.near ? t('habous_official') + ' · ' + c : t('habous_approx', { c: c });
   }
   function mosqueNote() { return window.MOSQUE.note[loc()] || window.MOSQUE.note.en; }
   function fmt(h) {
@@ -407,7 +426,7 @@
     var r = computeDay(day, c), isToday = ds(day) === ds(n);
     $('dLabel').innerHTML = ''; var b = document.createElement('b'); b.textContent = fmtDate(day, { weekday: 'long', day: 'numeric', month: 'long' });
     var sp = document.createElement('span'); sp.textContent = fmtHijri(day); $('dLabel').appendChild(b); $('dLabel').appendChild(sp);
-    $('mosque-note').textContent = window.MOSQUE.matches(P) ? mosqueNote() : '';
+    $('mosque-note').textContent = window.MOSQUE.matches(P) ? mosqueNote() : habousNote(r.source);
     var box = $('plist'); box.textContent = '';
     var nextKey = null;
     if (isToday) for (var i = 0; i < NEXT.length; i++) { var v = r.v[NEXT[i]]; if (v != null && !isNaN(v) && v > n.h) { nextKey = NEXT[i]; break; } }
@@ -505,10 +524,13 @@
       var y = d.getUTCFullYear(), mo = d.getUTCMonth() + 1, label = cap(fmtDate({ y: y, m: mo, d: 1 }, { month: 'long' })) + ' ' + y;
       var b = el('button', label, 'secondary'); b.type = 'button';
       b.addEventListener('click', function () {
-        hijriMonth(y, mo); sheet = makeSheet(y, mo);
+        hijriMonth(y, mo);
+        window.HABOUS.ensure((cities()[viewCity] || cities()[0]).place, y, mo).then(function () {
+        sheet = makeSheet(y, mo);
         $('pdf-title').textContent = label;
         box.classList.add('hidden'); $('pdf-actions').classList.remove('hidden');
         $('pdf-share').classList.toggle('hidden', !(navigator.canShare && navigator.canShare({ files: [sheet] })));
+        });
       });
       box.appendChild(b);
     })(new Date(Date.UTC(shownDay.y, shownDay.m - 1 + i, 1)));
@@ -1000,6 +1022,7 @@
   applyLang(); loadCustom();
   if (!S.lang) showOnb('lang'); else if (!S.place) showOnb('city'); else renderAll();
   renderSettings();
+  window.HABOUS.onload(renderAll);
   refreshHijri();
   setInterval(function () { renderHome(); if (ds(placeNow()) !== ds(viewDay || placeNow())) {} checkAlerts(); refreshHijri(); }, 5000);
   setInterval(function () { if (S.place && $('tab-times').classList.contains('on') && !viewDay) renderTimes(); }, 30000);
