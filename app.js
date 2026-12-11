@@ -6,7 +6,7 @@
 
   // ---------- Estado ----------
   var DEF = { lang: null, place: null, method: 'mwl', asr: 'standard', highlats: 'angle', imsakMin: '', cfajr: 18, cisha: 17, cishamin: 0,
-    adj: {}, extra: [], hijri: 0, fmt: '24', notif: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, remind: 0, sound: 'chime', voice: 'alafasy', vol: 70, vib: true };
+    adj: {}, extra: [], hijri: 0, fmt: '24', notif: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, remind: 0, sound: 'chime', voice: 'athan_ma_1', voiceF: 'fajr_ma_1', vol: 70, vib: true };
   var S = (function () {
     var s = {}; try { s = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) {}
     for (var k in DEF) if (s[k] === undefined) s[k] = DEF[k];
@@ -600,26 +600,35 @@
 
 
   // ---------- Voces del athan ----------
-  var VOICES = [
-    ['alafasy', 'Mishary Alafasy', 'مشاري العفاسي'], ['makkah', 'Makkah · Ali Mulla', 'مكة المكرمة · علي ملا'], ['madinah', 'Madinah · Essam Bukhari', 'المدينة المنورة · عصام بخاري'],
-    ['aqsa', 'Al-Aqsa · Jerusalem', 'المسجد الأقصى'], ['abdulbasit', 'Abdul Basit Abdus Samad', 'عبد الباسط عبد الصمد'], ['zahrani', 'Mansour Az-Zahrani', 'منصور الزهراني'],
-    ['qatami', 'Nasser Al-Qatami', 'ناصر القطامي'], ['ozcan', 'Hafiz Mustafa Özcan', 'حافظ مصطفى أوزجان'], ['rifat', 'Muhammad Rifat', 'محمد رفعت']
-  ];
-  var avail = {}, curAudio = null, customUrl = null;
-  function voiceLabel(v) { return (loc() === 'ar' ? v[2] : v[1]) + (avail[v[0]] === false ? ' — ' + t('voice_missing') : ''); }
-  function buildVoices() {
-    var sel = $('s-voice'); sel.textContent = '';
-    VOICES.forEach(function (v) { var o = document.createElement('option'); o.value = v[0]; o.textContent = voiceLabel(v); sel.appendChild(o); });
-    var c = document.createElement('option'); c.value = 'custom'; c.textContent = t('voice_custom'); sel.appendChild(c);
-    sel.value = S.voice || 'alafasy';
-    $('voice-box').classList.toggle('hidden', S.sound !== 'adhan');
-    $('custom-box').classList.toggle('hidden', S.voice !== 'custom');
+  // grabaciones de audio/<nombre>.opus, agrupadas por país
+  var ATHANS = ('af:1 bn:1 co:1 dz:3 eg:6 ge:1 iq:2 kw:2 ma:5 pk:1 ps:2 qa:5 sa:6 tn:1 tr:2 ye:1').split(' ');
+  var FAJRS = ('dz:2 eg:2 iq:1 kw:3 ma:3 sa:3').split(' ');
+  function expand(kind, list) {
+    var out = [];
+    list.forEach(function (x) { var p = x.split(':'); for (var n = 1; n <= +p[1]; n++) out.push({ id: kind + '_' + p[0] + '_' + n, cc: p[0].toUpperCase(), n: n }); });
+    return out;
   }
-  function probeVoices() {
-    if (location.protocol.indexOf('http') !== 0) return;
-    VOICES.forEach(function (v) {
-      fetch('audio/' + v[0] + '.mp3', { method: 'HEAD' }).then(function (r) { avail[v[0]] = r.ok; buildVoices(); }).catch(function () { avail[v[0]] = false; });
+  var SOUNDS = { voice: expand('athan', ATHANS).concat([{ id: 'takbeer_ma_1', cc: 'MA', n: 1, takbir: true }]), voiceF: expand('fajr', FAJRS) };
+  var SELECTS = { voice: ['s-voice', 'btnVoice'], voiceF: ['s-voicef', 'btnVoiceF'] };
+  var curAudio = null, curBtn = null, customUrl = null;
+  function soundLabel(v) {
+    var flag = String.fromCodePoint(0x1F1A5 + v.cc.charCodeAt(0), 0x1F1A5 + v.cc.charCodeAt(1)), name = v.cc;
+    try { name = new Intl.DisplayNames([loc()], { type: 'region' }).of(v.cc); } catch (e) {}
+    return flag + ' ' + name + (v.takbir ? ' · ' + (loc() === 'ar' ? 'تكبير' : 'Takbir') : ' ' + v.n);
+  }
+  function chosen(which) { // un valor antiguo o desconocido vuelve al primero de Marruecos
+    var ok = S[which] === 'custom' || SOUNDS[which].some(function (v) { return v.id === S[which]; });
+    return ok ? S[which] : DEF[which];
+  }
+  function buildVoices() {
+    Object.keys(SOUNDS).forEach(function (which) {
+      var sel = $(SELECTS[which][0]); sel.textContent = '';
+      SOUNDS[which].map(function (v) { return [v.id, soundLabel(v)]; }).sort(function (x, y) { return x[1].slice(4).localeCompare(y[1].slice(4), loc(), { numeric: true }); })
+        .concat([['custom', t('voice_custom')]]).forEach(function (v) { var o = document.createElement('option'); o.value = v[0]; o.textContent = v[1]; sel.appendChild(o); });
+      sel.value = chosen(which);
     });
+    $('voice-box').classList.toggle('hidden', S.sound === 'none');
+    $('custom-box').classList.toggle('hidden', S.voice !== 'custom' && S.voiceF !== 'custom');
   }
   // archivo propio guardado en IndexedDB
   function idb(mode, fn) {
@@ -640,19 +649,29 @@
     var f = this.files && this.files[0]; if (!f) return;
     idb('readwrite', function (st) { st.put({ name: f.name, blob: f }, 'custom'); }).then(loadCustom);
   });
-  function stopAdhan() { if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; } $('btnVoice').textContent = t('play'); }
+  function stopAdhan() {
+    if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; }
+    curBtn = null; $('btnVoice').textContent = t('play'); $('btnVoiceF').textContent = t('play');
+  }
   function playAdhan(key) {
     stopAdhan();
-    var srcs = [];
-    if (S.voice === 'custom') { if (customUrl) srcs.push(customUrl); }
-    else { if (key === 'fajr') srcs.push('audio/' + S.voice + '-fajr.mp3'); srcs.push('audio/' + S.voice + '.mp3'); }
-    var a = new Audio(); a.volume = Math.max(0.05, S.vol / 100); curAudio = a;
-    var i = 0, next = function () { if (i < srcs.length) { a.src = srcs[i++]; a.play().catch(next); } else { curAudio = null; $('btnVoice').textContent = t('play'); chime(true); } };
-    a.addEventListener('error', next); a.addEventListener('ended', stopAdhan);
-    next(); $('btnVoice').textContent = t('stop');
+    var which = key === 'fajr' ? 'voiceF' : 'voice', id = chosen(which);
+    var src = id === 'custom' ? customUrl : 'audio/' + id + '.opus';
+    var a = new Audio(), failed = false;
+    var fail = function () { if (failed || curAudio !== a) return; failed = true; stopAdhan(); chime(true); };
+    a.volume = Math.max(0.05, S.vol / 100); curAudio = a; curBtn = SELECTS[which][1];
+    if (!src) { fail(); return; }
+    a.addEventListener('error', fail); a.addEventListener('ended', function () { if (curAudio === a) stopAdhan(); });
+    a.src = src; a.play().catch(fail); $(curBtn).textContent = t('stop');
   }
-  $('btnVoice').addEventListener('click', function () { if (curAudio) stopAdhan(); else { ensureAudio(); playAdhan('dhuhr'); } });
-  $('s-voice').addEventListener('change', function () { S.voice = this.value; save(); $('custom-box').classList.toggle('hidden', S.voice !== 'custom'); stopAdhan(); });
+  Object.keys(SELECTS).forEach(function (which) {
+    var sel = SELECTS[which][0], btn = SELECTS[which][1];
+    $(btn).addEventListener('click', function () { if (curBtn === btn) stopAdhan(); else { ensureAudio(); playAdhan(which === 'voiceF' ? 'fajr' : 'dhuhr'); } });
+    $(sel).addEventListener('change', function () { // elegir un athan activa el sonido de athan
+      stopAdhan(); S[which] = this.value; S.sound = 'adhan'; $('s-sound').value = S.sound; save();
+      $('custom-box').classList.toggle('hidden', S.voice !== 'custom' && S.voiceF !== 'custom');
+    });
+  });
 
   function checkAlerts() {
     if (!S.place) return;
@@ -740,7 +759,7 @@
   // ---------- Arranque ----------
   function renderAll() { if (!S.place) return; renderHome(); renderTimes(); renderCalendar(); renderSettings(); drawCompass(); }
   $('h-note').addEventListener('click', function () { document.querySelector('.tabs button[data-tab=cal]').click(); });
-  applyLang(); probeVoices(); loadCustom();
+  applyLang(); loadCustom();
   if (!S.lang) showOnb('lang'); else if (!S.place) showOnb('city'); else renderAll();
   renderSettings();
   refreshHijri();
