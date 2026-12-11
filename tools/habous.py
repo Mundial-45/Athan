@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prueba: ¿se pueden leer las tablas oficiales de habous.gov.ma? Solo Casablanca y Rabat."""
-import json, os, re, sys, time, urllib.request, urllib.robotparser
+import json, os, re, ssl, sys, time, urllib.request, urllib.robotparser
 from html.parser import HTMLParser
 
 BASE = "https://habous.gov.ma"
@@ -51,9 +51,18 @@ class Page(HTMLParser):
             self.option[1] += data.strip()
 
 
+def context():
+    """Comprobación normal, más el intermedio ya verificado que el servidor omite."""
+    ctx = ssl.create_default_context()
+    extra = os.environ.get("HABOUS_CA")
+    if extra:
+        ctx.load_verify_locations(cafile=extra)
+    return ctx
+
+
 def get(url):
     request = urllib.request.Request(url, headers={"User-Agent": AGENT})
-    with urllib.request.urlopen(request, timeout=40) as response:
+    with urllib.request.urlopen(request, timeout=40, context=context()) as response:
         return response.status, response.read().decode("utf-8", "replace")
 
 

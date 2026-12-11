@@ -12,8 +12,19 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      # El servidor no envía su certificado intermedio. Se descarga y solo se usa si lo firma
+      # una autoridad en la que el sistema ya confía: la comprobación sigue activa.
+      - name: Completar la cadena de certificados
+        run: |
+          openssl s_client -connect habous.gov.ma:443 -servername habous.gov.ma </dev/null 2>/dev/null | openssl x509 > /tmp/servidor.pem
+          openssl x509 -in /tmp/servidor.pem -noout -issuer -enddate
+          url=$(openssl x509 -in /tmp/servidor.pem -noout -ext authorityInfoAccess | sed -n 's/.*CA Issuers - URI://p' | head -1)
+          curl -fsSL --max-time 30 "$url" -o /tmp/intermedio.bin
+          openssl x509 -inform DER -in /tmp/intermedio.bin -out /tmp/intermedio.pem || openssl x509 -in /tmp/intermedio.bin -out /tmp/intermedio.pem
+          openssl verify /tmp/intermedio.pem
+          openssl verify -untrusted /tmp/intermedio.pem /tmp/servidor.pem
       - name: Descargar Casablanca y Rabat
-        run: python3 tools/habous.py /tmp/salida
+        run: HABOUS_CA=/tmp/intermedio.pem python3 tools/habous.py /tmp/salida
       - name: Guardar el resultado en la rama habous-prueba
         run: |
           git config user.name Abdelhalim-45
