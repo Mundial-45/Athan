@@ -445,22 +445,34 @@
     $('r-when').textContent = during ? h.day + ' ' + hijriName(9) : inDaysText(ramHit.i);
   }
 
-  // ---------- Zikr (cambia solo cada 30 min; toca para otro) ----------
-  var zOff = 0, zShown = -1;
-  function zIndex() { return (Math.floor(Date.now() / 1800000) * 7 + zOff) % ADH.length; }
-  function renderZikr(force) {
-    var i = zIndex(); if (i === zShown && !force) return; zShown = i;
-    var z = ADH[i];
-    $('z-ar').textContent = z.ar;
-    var tl = z[loc()] ? loc() : 'en'; // idiomas sin traducción del zikr: se muestra la inglesa
-    $('z-tr').textContent = loc() === 'ar' ? '' : z[tl]; $('z-tr').lang = tl; $('z-tr').dir = 'auto';
+  // ---------- Zikr (cambia solo cada 15 s; ‹ › o tocar para cambiar; en árabe y transliterado) ----------
+  var zPos = 0, zBase = Math.floor(Date.now() / 1000) % ADH.length, zTimer = null, zGhostFor = '';
+  function zIndex() { return (((zBase + zPos * 7) % ADH.length) + ADH.length) % ADH.length; }
+  function zLabel(z) {
     var s = z.src, label;
     if (s[0] === 'q') label = t('src_quran') + ' ' + s[1];
     else label = s.slice(1).map(function (x) { return t('src_' + x); }).join(' · ');
+    var tl = z[loc()] ? loc() : 'en';
     if (z.by && z.by[tl]) label += ' · ' + z.by[tl];
-    $('z-src').textContent = label;
+    return label;
   }
-  $('zikr').addEventListener('click', function () { zOff++; renderZikr(true); });
+  function zFill(p, z) { $(p + '-ar').textContent = z.ar; $(p + '-lat').textContent = loc() === 'ar' ? '' : (z.lat || ''); $(p + '-src').textContent = zLabel(z); }
+  function renderZikr() {
+    var z = ADH[zIndex()];
+    zFill('z', z);
+    // El espacio lo marca el texto más largo, para que la tarjeta no cambie de tamaño al rotar.
+    if (zGhostFor !== loc()) {
+      zGhostFor = loc();
+      var big = ADH.reduce(function (m, x) { return (x.ar.length * 1.6 + (x.lat || '').length) > (m.ar.length * 1.6 + (m.lat || '').length) ? x : m; }, ADH[0]);
+      zFill('zg', big);
+    }
+  }
+  function zMove(k) { zPos += k; renderZikr(); zRestart(); }
+  function zRestart() { clearInterval(zTimer); zTimer = setInterval(function () { if (!document.hidden && $('tab-home').classList.contains('on')) { zPos++; renderZikr(); } }, 15000); }
+  $('zikr').addEventListener('click', function (e) { if (e.target.closest('.znav')) return; zMove(1); });
+  $('z-prev').addEventListener('click', function () { zMove(-1); });
+  $('z-next').addEventListener('click', function () { zMove(1); });
+  zRestart();
 
   // ---------- Horarios ----------
   var viewDay = null, PROWS = [['imsak', 'إمساك', 1], ['fajr', 'الفجر'], ['sunrise', 'الشروق', 1], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء'],

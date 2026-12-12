@@ -42,9 +42,11 @@ h3.sub { font-size:.8rem; letter-spacing:.1em; text-transform:uppercase; color:v
 #h-ramadan span { color:var(--teal); font-weight:700; }
 .zikr { margin-top:16px; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px 18px; text-align:center; cursor:pointer; }
 .zikr .ar-text { font-size:1.75rem; line-height:1.9; direction:rtl; color:var(--gold2); }
-.zikr .tr { margin-top:10px; font-size:.98rem; }
+.zikr .lat { margin-top:10px; font-size:.98rem; font-style:italic; color:var(--text); direction:ltr; unicode-bidi:isolate; }
+.zstack { display:grid; margin-top:8px; } .zstack > * { grid-area:1 / 1; } .zghost { visibility:hidden; pointer-events:none; }
+.zikr .ar-text { margin-top:0; }
+.znav { display:flex; justify-content:center; gap:14px; margin-top:8px; } .znav button { width:44px; height:30px; padding:0; border-radius:15px; background:var(--card2); color:var(--muted); font-size:1.2rem; line-height:1; border:1px solid var(--line); }
 .zikr .src { margin-top:10px; font-size:.78rem; color:var(--muted); }
-.zikr .hintx { margin-top:8px; font-size:.7rem; color:var(--muted); opacity:.7; }
 
 #h-jumua { display:inline-block; margin-top:10px; padding:5px 14px; border:1px solid var(--line); border-radius:20px; background:var(--card); font-size:.88rem; font-weight:600; color:var(--gold2); }
 .prow.night { grid-template-columns:1fr 1fr; text-align:center; }
@@ -233,3 +235,4 @@ html.fit #tab-home { padding-bottom:12px; }
 .myev { display:flex; justify-content:space-between; align-items:center; width:100%; margin-top:8px; padding:8px 12px; border-radius:10px; background:rgba(197,139,255,.14); border:1px solid #c58bff; color:var(--text); text-align:start; }
 .myev b { display:inline !important; } .myev span { display:inline !important; color:var(--muted) !important; font-size:.8rem !important; }
 .evrow.own { border-color:#c58bff; }
+.zlive { align-self:center; }
