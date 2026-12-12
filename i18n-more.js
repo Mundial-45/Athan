@@ -94,3 +94,22 @@
   };
   for (var l in X) K.forEach(function (k, i) { window.I18N[l][k] = X[l][i]; });
 })();
+
+(function () {
+  var K = ["ev_tone", "ev_tone_def", "ev_tone_pick"];
+  var X = {
+    es: ["Tono de los eventos del calendario", "Predeterminado del móvil", "Elegir un tono"],
+    fr: ["Sonnerie des événements du calendrier", "Par défaut du téléphone", "Choisir une sonnerie"],
+    en: ["Calendar event tone", "Phone default", "Choose a tone"],
+    ar: ["نغمة أحداث التقويم", "الافتراضي في الهاتف", "اختيار نغمة"],
+    id: ["Nada acara kalender", "Bawaan ponsel", "Pilih nada"],
+    ms: ["Nada acara kalendar", "Lalai telefon", "Pilih nada"],
+    tr: ["Takvim etkinliği sesi", "Telefon varsayılanı", "Ses seç"],
+    ru: ["Мелодия событий календаря", "По умолчанию на телефоне", "Выбрать мелодию"],
+    de: ["Ton für Kalendertermine", "Telefon-Standard", "Ton wählen"],
+    it: ["Suoneria degli eventi del calendario", "Predefinita del telefono", "Scegli una suoneria"],
+    pt: ["Toque dos eventos do calendário", "Predefinição do telemóvel", "Escolher um toque"],
+    nl: ["Toon voor agenda-afspraken", "Standaard van de telefoon", "Kies een toon"],
+  };
+  for (var l in X) K.forEach(function (k, i) { window.I18N[l][k] = X[l][i]; });
+})();
