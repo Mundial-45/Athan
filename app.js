@@ -292,7 +292,33 @@
       compassTab(b.getAttribute('data-tab') === 'qibla');
       renderCalendar();
       if (b.getAttribute('data-tab') === 'azkar' && window.AzkarUI) window.AzkarUI.open();
+      navPush();
     });
+  });
+
+  // ---------- Botón atrás: navega dentro de la app (pestaña, subpestaña de Ajustes, carpetas de Azkar) ----------
+  var restoring = false;
+  function navState() {
+    var tb = document.querySelector('.tabs button.on'), sb = document.querySelector('#s-tabs button.on');
+    return { tab: tb ? tb.getAttribute('data-tab') : 'home', s: sb ? sb.getAttribute('data-s') : null, az: window.AzkarUI ? window.AzkarUI.path() : [] };
+  }
+  function navPush() {
+    if (restoring) return;
+    var st = navState();
+    try { if (JSON.stringify(history.state) !== JSON.stringify(st)) history.pushState(st, ''); } catch (e) {}
+  }
+  window.athanNavPush = navPush;
+  try { history.replaceState(navState(), ''); } catch (e) {}
+  window.addEventListener('popstate', function (ev) {
+    var st = ev.state || { tab: 'home', s: null, az: [] };
+    restoring = true;
+    try {
+      var tb = document.querySelector('.tabs button[data-tab="' + st.tab + '"]');
+      if (tb) tb.click();
+      var sb = st.s && document.querySelector('#s-tabs button[data-s="' + st.s + '"]');
+      if (sb) sb.click();
+      if (st.tab === 'azkar' && window.AzkarUI) window.AzkarUI.setPath(st.az || []);
+    } finally { restoring = false; }
   });
 
   // ---------- Inicio ----------
@@ -755,6 +781,7 @@
       document.querySelectorAll('#s-tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
       document.querySelectorAll('.spane').forEach(function (x) { x.classList.toggle('on', x.id === 'sp-' + b.getAttribute('data-s')); });
       window.scrollTo(0, 0);
+      navPush();
     });
   });
   $('s-vib').addEventListener('change', function () { S.vib = this.checked; save(); });

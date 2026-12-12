@@ -19,7 +19,7 @@
     if (data) return cb();
     if (loading) return;
     loading = true;
-    fetch('azkar.json?v=42').then(function (r) { return r.json(); }).then(function (d) { data = d; loading = false; cb(); })
+    fetch('azkar.json?v=43').then(function (r) { return r.json(); }).then(function (d) { data = d; loading = false; cb(); })
       .catch(function () { loading = false; $('az-body').textContent = '…'; });
   }
 
@@ -32,18 +32,22 @@
     if (path.length) {
       var back = el('button', '', (document.documentElement.dir === 'rtl' ? '› ' : '‹ ') + (path.length === 1 ? ctx.t('tab_azkar') : title(data.folders.filter(function (f) { return f.id === path[0]; })[0])));
       back.id = 'az-back'; back.type = 'button';
-      back.addEventListener('click', function () { path.pop(); draw(); window.scrollTo(0, 0); });
+      back.addEventListener('click', function () {
+        var st = history.state;
+        if (st && st.az && st.az.length === path.length) history.back();
+        else { path.pop(); draw(); window.scrollTo(0, 0); }
+      });
       top.appendChild(back);
     }
     if (!path.length) {
       var list = el('div', 'az-list');
-      data.folders.forEach(function (f) { list.appendChild(row(f, f.children.length, function () { path = [f.id]; draw(); window.scrollTo(0, 0); })); });
+      data.folders.forEach(function (f) { list.appendChild(row(f, f.children.length, function () { path = [f.id]; draw(); window.scrollTo(0, 0); nav(); })); });
       body.appendChild(list);
     } else if (path.length === 1) {
       var f = data.folders.filter(function (x) { return x.id === path[0]; })[0];
       body.appendChild(el('h3', 'sub', title(f)));
       var l2 = el('div', 'az-list');
-      f.children.forEach(function (id) { var g = data.groups[id]; l2.appendChild(row(g, g.items.length, function () { path = [f.id, id]; draw(); window.scrollTo(0, 0); })); });
+      f.children.forEach(function (id) { var g = data.groups[id]; l2.appendChild(row(g, g.items.length, function () { path = [f.id, id]; draw(); window.scrollTo(0, 0); nav(); })); });
       body.appendChild(l2);
     } else {
       var g = data.groups[path[1]];
@@ -52,6 +56,7 @@
     }
   }
 
+  function nav() { if (window.athanNavPush) window.athanNavPush(); }
   function row(o, n, fn) {
     var b = el('button'); b.type = 'button';
     var txt = el('span'); txt.appendChild(document.createTextNode(title(o)));
@@ -85,5 +90,5 @@
     return card;
   }
 
-  window.AzkarUI = { init: function (c) { ctx = c; }, render: render, open: function () { counts = load(); render(); } };
+  window.AzkarUI = { init: function (c) { ctx = c; }, path: function () { return path.slice(); }, setPath: function (p) { path = p.slice(); draw(); window.scrollTo(0, 0); }, render: render, open: function () { counts = load(); render(); } };
 })();
