@@ -211,3 +211,11 @@ button { border:none; border-radius:10px; padding:10px 16px; font-size:.88rem; f
 .az-count button.tap { flex:1; background:var(--card2); color:var(--text); border:1px solid var(--line); padding:12px; font-size:1.05rem; }
 .az-count button.tap.done { background:var(--teal); color:#06231f; }
 .az-count button.reset { background:none; color:var(--muted); font-size:.78rem; padding:6px; }
+
+/* Inicio, Horarios y Qibla: sin scroll; el contenido se ajusta al alto de la pantalla (lo calcula app.js) */
+html.fit, html.fit body { overflow:hidden; height:100%; overscroll-behavior:none; }
+html.fit .app { min-height:0; height:100vh; height:100dvh; padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom)); box-sizing:border-box; overflow:hidden; }
+html.fit #tab-times { min-height:0; }
+html.fit .tab.on { overflow:hidden; }
+html.fit #h-ramadan { position:static; max-width:none; margin:12px 16px 0; }
+html.fit #tab-home { padding-bottom:12px; }

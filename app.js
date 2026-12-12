@@ -293,6 +293,7 @@
       renderCalendar();
       if (b.getAttribute('data-tab') === 'azkar' && window.AzkarUI) window.AzkarUI.open();
       navPush();
+      fitSoon();
     });
   });
 
@@ -320,6 +321,50 @@
       if (st.tab === 'azkar' && window.AzkarUI) window.AzkarUI.setPath(st.az || []);
     } finally { restoring = false; }
   });
+
+
+  // ---------- Inicio, Horarios y Qibla: sin scroll, el contenido se ajusta a la pantalla ----------
+  var fitBusy = false, fitQueued = false;
+  function fitRun() {
+    fitQueued = false; fitBusy = true;
+    var root = document.documentElement, on = document.querySelector('.tab.on');
+    var name = on ? on.id.replace('tab-', '') : '', isFit = name === 'home' || name === 'times' || name === 'qibla';
+    document.querySelectorAll('.tab').forEach(function (x) { x.style.zoom = ''; x.style.height = ''; });
+    var cw = document.querySelector('.compass-wrap'); if (cw) cw.style.maxWidth = '';
+    root.classList.toggle('fit', isFit);
+    if (!isFit) { fitBusy = false; return; }
+    var nav = document.querySelector('.tabs');
+    var avail = window.innerHeight - (nav ? nav.getBoundingClientRect().height : 0);
+    avail = Math.floor(avail);
+    if (avail < 100) { fitBusy = false; return; }
+    var s = 1, MIN = 0.5, MAX = 1.6, v;
+    function measure() {
+      on.style.zoom = s; on.style.height = 'auto';
+      if (name === 'qibla' && cw) cw.style.maxWidth = Math.round(avail / s * 0.5) + 'px';
+      return on.getBoundingClientRect().height;
+    }
+    for (var i = 0; i < 8; i++) {
+      v = measure();
+      var ns = Math.max(MIN, Math.min(MAX, s * Math.pow(avail / Math.max(1, v), 0.9)));
+      if (Math.abs(ns - s) < 0.004) { s = ns; break; }
+      s = ns;
+    }
+    v = measure();
+    for (var j = 0; j < 8 && v > avail + 0.5 && s > MIN; j++) { s = Math.max(MIN, s * avail / v * 0.995); v = measure(); }
+    on.style.height = (avail / s) + 'px';
+    window.scrollTo(0, 0);
+    fitBusy = false;
+  }
+  function fitSoon() { if (fitBusy || fitQueued) return; fitQueued = true; requestAnimationFrame(fitRun); }
+  window.athanFit = fitSoon;
+  window.addEventListener('resize', fitSoon);
+  window.addEventListener('orientationchange', fitSoon);
+  window.addEventListener('load', fitSoon);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
+  document.querySelectorAll('.tab').forEach(function (x) {
+    new MutationObserver(fitSoon).observe(x, { childList: true, subtree: true, characterData: true });
+  });
+  new MutationObserver(fitSoon).observe($('h-ramadan'), { attributes: true, attributeFilter: ['class', 'style'] });
 
   // ---------- Inicio ----------
   var NEXT = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
