@@ -236,3 +236,4 @@ html.fit #tab-home { padding-bottom:12px; }
 .myev b { display:inline !important; } .myev span { display:inline !important; color:var(--muted) !important; font-size:.8rem !important; }
 .evrow.own { border-color:#c58bff; }
 .zlive { align-self:center; }
+.az-list button > span { flex:1; min-width:0; } .az-list button .ar { text-align:right; }
