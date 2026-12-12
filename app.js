@@ -797,7 +797,7 @@
         if (ac.checked) { evSt.time = ''; evSt.alarm = false; } else { evSt.time = evSt.time || '08:00'; tm.value = evSt.time; }
         draw();
       });
-      var al2 = inp('checkbox'); al2.checked = !!evSt.alarm; al2.disabled = ac.checked;
+      var al2 = inp('checkbox'); al2.checked = !!evSt.alarm;
       var alr = r2(t('ev_alarm'), al2); alr.className = 'evf chk';
       var bs = document.createElement('select');
       [[0, 'ev_b0'], [10, 'ev_b10'], [60, 'ev_b60'], [1440, 'ev_b1440']].forEach(function (b) { bs.appendChild(new Option(t(b[1]), b[0])); });
