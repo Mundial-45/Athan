@@ -328,32 +328,35 @@
   var fitBusy = false, fitQueued = false;
   function fitRun() {
     fitQueued = false; fitBusy = true;
-    var root = document.documentElement, on = document.querySelector('.tab.on');
-    var name = on ? on.id.replace('tab-', '') : '', isFit = name === 'home' || name === 'times' || name === 'qibla';
-    document.querySelectorAll('.tab').forEach(function (x) { x.style.zoom = ''; x.style.height = ''; });
-    var cw = document.querySelector('.compass-wrap'); if (cw) cw.style.maxWidth = '';
-    root.classList.toggle('fit', isFit);
-    if (!isFit) { fitBusy = false; return; }
-    var nav = document.querySelector('.tabs');
-    var avail = window.innerHeight - (nav ? nav.getBoundingClientRect().height : 0);
-    avail = Math.floor(avail);
-    if (avail < 100) { fitBusy = false; return; }
-    var s = 1, MIN = 0.5, MAX = 1.6, v;
-    function measure() {
-      on.style.zoom = s; on.style.height = 'auto';
-      if (name === 'qibla' && cw) cw.style.maxWidth = Math.round(avail / s * 0.5) + 'px';
-      return on.getBoundingClientRect().height;
-    }
-    for (var i = 0; i < 8; i++) {
-      v = measure();
-      var ns = Math.max(MIN, Math.min(MAX, s * Math.pow(avail / Math.max(1, v), 0.9)));
-      if (Math.abs(ns - s) < 0.004) { s = ns; break; }
-      s = ns;
-    }
-    v = measure();
-    for (var j = 0; j < 8 && v > avail + 0.5 && s > MIN; j++) { s = Math.max(MIN, s * avail / v * 0.995); v = measure(); }
-    on.style.height = (avail / s) + 'px';
-    window.scrollTo(0, 0);
+    try {
+      var root = document.documentElement, on = document.querySelector('.tab.on');
+      var name = on ? on.id.replace('tab-', '') : '', isFit = name === 'home' || name === 'times' || name === 'qibla';
+      document.querySelectorAll('.tab').forEach(function (x) { x.style.transform = ''; x.style.transformOrigin = ''; x.style.width = ''; x.style.height = ''; });
+      var cw = document.querySelector('.compass-wrap'); if (cw) cw.style.maxWidth = '';
+      root.classList.toggle('fit', isFit);
+      if (!isFit) return;
+      var nav = document.querySelector('.tabs');
+      var avail = Math.floor((window.innerHeight || root.clientHeight) - (nav ? nav.offsetHeight : 0));
+      if (avail < 100) return;
+      var s = 1, MIN = 0.5, MAX = 1.6, h;
+      // Se mide a su ancho/escala y se reduce o amplía con transform (igual en todos los navegadores, también iPhone).
+      function measure() {
+        on.style.transformOrigin = '0 0'; on.style.width = (100 / s) + '%'; on.style.height = 'auto';
+        if (name === 'qibla' && cw) cw.style.maxWidth = Math.round(avail / s * 0.5) + 'px';
+        return on.offsetHeight * s; // alto visible
+      }
+      for (var i = 0; i < 8; i++) {
+        h = measure();
+        var ns = Math.max(MIN, Math.min(MAX, s * Math.pow(avail / Math.max(1, h), 0.9)));
+        if (Math.abs(ns - s) < 0.004) { s = ns; break; }
+        s = ns;
+      }
+      h = measure();
+      for (var j = 0; j < 8 && h > avail + 0.5 && s > MIN; j++) { s = Math.max(MIN, s * avail / h * 0.995); h = measure(); }
+      on.style.height = (avail / s) + 'px';
+      on.style.transform = 'scale(' + s + ')';
+      window.scrollTo(0, 0);
+    } catch (err) { /* sin ajuste: se queda con scroll normal */ }
     fitBusy = false;
   }
   function fitSoon() { if (fitBusy || fitQueued) return; fitQueued = true; requestAnimationFrame(fitRun); }
@@ -361,6 +364,8 @@
   window.addEventListener('resize', fitSoon);
   window.addEventListener('orientationchange', fitSoon);
   window.addEventListener('load', fitSoon);
+  window.addEventListener('pageshow', fitSoon);
+  document.addEventListener('visibilitychange', fitSoon);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
   document.querySelectorAll('.tab').forEach(function (x) {
     new MutationObserver(fitSoon).observe(x, { childList: true, subtree: true, characterData: true });

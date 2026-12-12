@@ -19,7 +19,7 @@
     if (data) return cb();
     if (loading) return;
     loading = true;
-    fetch('azkar.json?v=50').then(function (r) { return r.json(); }).then(function (d) { data = d; loading = false; cb(); })
+    fetch('azkar.json?v=51').then(function (r) { return r.json(); }).then(function (d) { data = d; loading = false; cb(); })
       .catch(function () { loading = false; $('az-body').textContent = '…'; });
   }
 
