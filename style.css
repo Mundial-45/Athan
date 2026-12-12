@@ -219,3 +219,17 @@ html.fit #tab-times { min-height:0; }
 html.fit .tab.on { overflow:hidden; }
 html.fit #h-ramadan { position:static; max-width:none; margin:12px 16px 0; }
 html.fit #tab-home { padding-bottom:12px; }
+
+/* Eventos propios */
+#evdlg { position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(0,0,0,.55); }
+#evdlg.hidden { display:none; } #evdlg .card { max-width:400px; width:100%; margin:0; max-height:92vh; overflow:auto; }
+#evbox .evh { display:block; font-size:1.05rem; margin-bottom:10px; } #evbox select, #evbox input { margin-bottom:8px; }
+.evf { display:block; } .evf > span { display:block; font-size:.78rem; color:var(--muted); margin:4px 0 3px; }
+.evf.chk { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 0; } .evf.chk > span { margin:0; font-size:.92rem; color:var(--text); }
+.evf.chk input { width:auto; margin:0; } .evf.hidden { display:none; }
+.evdate { display:grid; grid-template-columns:1fr 2fr 1.2fr; gap:6px; } .evdate select, .evdate input { margin-bottom:0 !important; }
+#evbox .seg { margin:8px 0; } .evact { margin-top:10px; } .evact button { flex:1 1 auto; } button.danger { color:#ff8a80; border-color:#ff8a80; }
+.cal button.own i { background:#c58bff; } .cal button.ev.own i { box-shadow:8px 0 0 #c58bff; }
+.myev { display:flex; justify-content:space-between; align-items:center; width:100%; margin-top:8px; padding:8px 12px; border-radius:10px; background:rgba(197,139,255,.14); border:1px solid #c58bff; color:var(--text); text-align:start; }
+.myev b { display:inline !important; } .myev span { display:inline !important; color:var(--muted) !important; font-size:.8rem !important; }
+.evrow.own { border-color:#c58bff; }

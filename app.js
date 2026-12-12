@@ -13,6 +13,7 @@
     if (s.lang && !I[s.lang]) s.lang = 'en'; // idioma retirado de la app
     return s;
   })();
+  if (!Array.isArray(S.events)) S.events = [];
   function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
 
   // ---------- Idioma ----------
@@ -663,6 +664,143 @@
     return n + ' ' + (r >= 3 && r <= 10 ? 'أيام' : r >= 11 ? 'يومًا' : 'يوم');
   }
 
+  // ---------- Eventos propios (citas, ocasiones islámicas...) en fecha hijri o gregoriana ----------
+  var PRESETS = [
+    { m: 3, d: 12, ar: 'المولد النبوي', lat: 'Mawlid an-Nabawi' }, { m: 8, d: 15, ar: 'ليلة النصف من شعبان', lat: 'Laylat an-Nisf min Sha‘ban' },
+    { m: 1, d: 9, ar: 'تاسوعاء', lat: 'Tasu‘a' }, { m: 7, d: 1, ar: 'غرة رجب', lat: 'Ghurrat Rajab' }, { m: 9, d: 17, ar: 'غزوة بدر', lat: 'Ghazwat Badr' },
+    { m: 9, d: 21, ar: 'ليلة 21 رمضان', lat: 'Laylat 21 Ramadan' }, { m: 9, d: 23, ar: 'ليلة 23 رمضان', lat: 'Laylat 23 Ramadan' }, { m: 9, d: 25, ar: 'ليلة 25 رمضان', lat: 'Laylat 25 Ramadan' },
+    { m: 9, d: 29, ar: 'ليلة 29 رمضان', lat: 'Laylat 29 Ramadan' }, { m: 12, d: 18, ar: 'عيد الغدير', lat: 'Ghadir' }
+  ].filter(function (p) { return p.m !== 12; });
+  function presetName(p) { return loc() === 'ar' ? p.ar : p.lat + ' · ' + p.ar; }
+  function evOn(ev, o, h) {
+    if (ev.cal === 'g') return ev.m === o.m && ev.d === o.d && (ev.yearly || ev.y === o.y);
+    h = h || hijriOf(o);
+    return h.month === ev.m && h.day === ev.d && (ev.yearly || h.year === ev.y);
+  }
+  // Eventos propios entre "from" y los siguientes "days" días.
+  function customFrom(from, days) {
+    var out = [];
+    if (!S.events.length) return out;
+    for (var i = 0; i < days; i++) {
+      var o = addDays(from, i), h = null;
+      S.events.forEach(function (ev) {
+        if (ev.cal === 'h' && !h) h = hijriOf(o);
+        if (evOn(ev, o, h)) out.push({ o: o, ev: ev, i: i });
+      });
+    }
+    return out.sort(function (x, y) { return x.i - y.i || (x.ev.time || '').localeCompare(y.ev.time || ''); });
+  }
+  function gregOf(hy, hm, hd) { // fecha gregoriana de una fecha hijri
+    var est = new Date(Date.UTC(622, 6, 16) + ((hy - 1) * 354.367 + (hm - 1) * 29.53 + hd - 1) * 864e5), best = null;
+    for (var k = -45; k <= 45; k++) {
+      var o = addDays({ y: est.getUTCFullYear(), m: est.getUTCMonth() + 1, d: est.getUTCDate() }, k), h = hijriOf(o);
+      if (h.year === hy && h.month === hm && h.day === hd) return o;
+      if (!best && h.year === hy && h.month === hm) best = o;
+    }
+    return best || { y: est.getUTCFullYear(), m: est.getUTCMonth() + 1, d: est.getUTCDate() };
+  }
+  function evWhen(ev) { return ev.time ? ev.time + (ev.alarm ? ' 🔔' : '') : ''; }
+  function evText(ev) { return ev.title; }
+  var evSt = null;
+  function openEvent(ev, o) {
+    var today = placeNow(), base = o || today;
+    var h0 = hijriOf(base);
+    evSt = ev ? JSON.parse(JSON.stringify(ev)) : { id: 'e' + Date.now(), title: '', cal: 'g', y: base.y, m: base.m, d: base.d, yearly: false, time: '', alarm: false, before: 0, isNew: true };
+    var box = $('evbox'); box.textContent = '';
+    function row(label, node) { var r = el('label', null, 'evf'); r.appendChild(el('span', label)); r.appendChild(node); box.appendChild(r); return r; }
+    function inp(type, val) { var i = document.createElement('input'); i.type = type; if (val != null) i.value = val; return i; }
+    box.appendChild(el('b', t(ev ? 'ev_edit' : 'ev_add'), 'evh'));
+    if (!ev) {
+      var ps = document.createElement('select'); ps.appendChild(new Option(t('ev_presets'), ''));
+      PRESETS.forEach(function (p, i) { ps.appendChild(new Option(presetName(p), i)); });
+      ps.addEventListener('change', function () {
+        if (ps.value === '') return; var p = PRESETS[+ps.value];
+        evSt.cal = 'h'; evSt.m = p.m; evSt.d = p.d; evSt.y = hijriOf(today).year; evSt.yearly = true; evSt.title = presetName(p); draw();
+      });
+      box.appendChild(ps);
+    }
+    var body = el('div'); box.appendChild(body);
+    function draw() {
+      body.textContent = '';
+      function r2(label, node) { var r = el('label', null, 'evf'); r.appendChild(el('span', label)); r.appendChild(node); body.appendChild(r); return r; }
+      var ti = inp('text', evSt.title); ti.maxLength = 80; ti.addEventListener('input', function () { evSt.title = ti.value; }); r2(t('ev_title'), ti);
+      var seg = el('div', null, 'seg');
+      [['h', 'ev_hijri'], ['g', 'ev_greg']].forEach(function (c) {
+        var b = el('button', t(c[1]), evSt.cal === c[0] ? 'on' : ''); b.type = 'button';
+        b.addEventListener('click', function () {
+          if (evSt.cal === c[0]) return;
+          var cur = evSt.cal === 'g' ? { y: evSt.y, m: evSt.m, d: evSt.d } : gregOf(evSt.y, evSt.m, evSt.d), hh = hijriOf(cur);
+          if (c[0] === 'h') { evSt.cal = 'h'; evSt.y = hh.year; evSt.m = hh.month; evSt.d = hh.day; }
+          else { evSt.cal = 'g'; evSt.y = cur.y; evSt.m = cur.m; evSt.d = cur.d; }
+          draw();
+        });
+        seg.appendChild(b);
+      });
+      body.appendChild(seg);
+      if (evSt.cal === 'g') {
+        var di = inp('date', evSt.y + '-' + String(evSt.m).padStart(2, '0') + '-' + String(evSt.d).padStart(2, '0'));
+        di.addEventListener('change', function () { var p = di.value.split('-'); if (p.length === 3) { evSt.y = +p[0]; evSt.m = +p[1]; evSt.d = +p[2]; } });
+        r2(t('ev_date'), di);
+      } else {
+        var line = el('div', null, 'evdate');
+        var dd = document.createElement('select'); for (var i = 1; i <= 30; i++) dd.appendChild(new Option(i, i)); dd.value = evSt.d;
+        var mm = document.createElement('select'); for (var k = 1; k <= 12; k++) mm.appendChild(new Option(hijriName(k), k)); mm.value = evSt.m;
+        var yy = inp('number', evSt.y); yy.min = 1300; yy.max = 1600;
+        dd.addEventListener('change', function () { evSt.d = +dd.value; }); mm.addEventListener('change', function () { evSt.m = +mm.value; });
+        yy.addEventListener('input', function () { evSt.y = +yy.value || evSt.y; });
+        line.appendChild(dd); line.appendChild(mm); line.appendChild(yy);
+        r2(t('ev_date'), line);
+      }
+      var yc = inp('checkbox'); yc.checked = !!evSt.yearly; yc.addEventListener('change', function () { evSt.yearly = yc.checked; });
+      var yr = r2(t('ev_repeat'), yc); yr.className = 'evf chk';
+      var ac = inp('checkbox'); ac.checked = !evSt.time;
+      var tm = inp('time', evSt.time || ''); tm.addEventListener('input', function () { evSt.time = tm.value; });
+      var ar = r2(t('ev_allday'), ac); ar.className = 'evf chk';
+      var tr = r2(t('ev_time'), tm); tr.classList.toggle('hidden', ac.checked);
+      ac.addEventListener('change', function () {
+        if (ac.checked) { evSt.time = ''; evSt.alarm = false; } else { evSt.time = evSt.time || '08:00'; tm.value = evSt.time; }
+        draw();
+      });
+      var al2 = inp('checkbox'); al2.checked = !!evSt.alarm; al2.disabled = ac.checked;
+      var alr = r2(t('ev_alarm'), al2); alr.className = 'evf chk';
+      var bs = document.createElement('select');
+      [[0, 'ev_b0'], [10, 'ev_b10'], [60, 'ev_b60'], [1440, 'ev_b1440']].forEach(function (b) { bs.appendChild(new Option(t(b[1]), b[0])); });
+      bs.value = String(evSt.before || 0); bs.addEventListener('change', function () { evSt.before = +bs.value; });
+      var br = r2(' ', bs); br.classList.toggle('hidden', !evSt.alarm);
+      al2.addEventListener('change', function () {
+        evSt.alarm = al2.checked;
+        if (evSt.alarm && !evSt.time) evSt.time = '08:00';
+        if (evSt.alarm && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(updateNotifState);
+        draw();
+      });
+    }
+    draw();
+    var acts = el('div', null, 'row2 evact');
+    var sv = el('button', t('ev_save'), 'primary'); sv.type = 'button';
+    sv.addEventListener('click', function () {
+      evSt.title = (evSt.title || '').trim(); if (!evSt.title) { var f = box.querySelector('input[type=text]'); if (f) f.focus(); return; }
+      if (evSt.cal === 'g' && !(evSt.m >= 1 && evSt.d >= 1)) return;
+      var rec = { id: evSt.id, title: evSt.title, cal: evSt.cal, y: evSt.y, m: evSt.m, d: evSt.d, yearly: !!evSt.yearly, time: evSt.time || '', alarm: !!(evSt.alarm && evSt.time), before: evSt.before || 0 };
+      var idx = S.events.findIndex(function (x) { return x.id === rec.id; });
+      if (idx >= 0) S.events[idx] = rec; else S.events.push(rec);
+      save(); $('evdlg').classList.add('hidden');
+      var g = rec.cal === 'g' ? { y: rec.y, m: rec.m, d: rec.d } : gregOf(rec.y, rec.m, rec.d);
+      calSel = g; calMonth = { y: g.y, m: g.m }; renderCalendar();
+    });
+    acts.appendChild(sv);
+    if (ev) {
+      var dl = el('button', t('ev_delete'), 'secondary danger'); dl.type = 'button';
+      dl.addEventListener('click', function () { S.events = S.events.filter(function (x) { return x.id !== ev.id; }); save(); $('evdlg').classList.add('hidden'); renderCalendar(); });
+      acts.appendChild(dl);
+    }
+    var cn = el('button', t('ev_cancel'), 'secondary'); cn.type = 'button'; cn.addEventListener('click', function () { $('evdlg').classList.add('hidden'); });
+    acts.appendChild(cn);
+    box.appendChild(acts);
+    $('evdlg').classList.remove('hidden');
+  }
+  $('cAdd').addEventListener('click', function () { openEvent(null, calSel || placeNow()); });
+  $('evdlg').addEventListener('click', function (e) { if (e.target === this) this.classList.add('hidden'); });
+
   function renderCalendar() {
     if (!S.place || !$('tab-cal').classList.contains('on')) return;
     var n = placeNow(), today = { y: n.y, m: n.m, d: n.d };
@@ -681,11 +819,11 @@
     for (var w = 0; w < 7; w++) grid.appendChild(el('div', fmtDate(addDays(monday, w), { weekday: loc() === 'ar' ? 'narrow' : 'short' }), 'dow'));
     var lead = (new Date(Date.UTC(calMonth.y, calMonth.m - 1, 1)).getUTCDay() + 6) % 7;
     for (var b = 0; b < lead; b++) grid.appendChild(el('div'));
-    var events = eventsFrom(first, len);
+    var events = eventsFrom(first, len), mineEv = customFrom(first, len);
     for (var d = 1; d <= len; d++) {
       (function (o) {
-        var h = hijriOf(o), mine = events.filter(function (e) { return same(e.o, o); });
-        var cell = el('button', null, (mine.length ? 'ev' : '') + (mine.some(function (e) { return e.eid; }) ? ' eid' : '') + (same(o, today) ? ' today' : '') + (same(o, calSel) ? ' sel' : ''));
+        var h = hijriOf(o), mine = events.filter(function (e) { return same(e.o, o); }), own = mineEv.some(function (e) { return same(e.o, o); });
+        var cell = el('button', null, (mine.length ? 'ev' : '') + (own ? ' own' : '') + (mine.some(function (e) { return e.eid; }) ? ' eid' : '') + (same(o, today) ? ' today' : '') + (same(o, calSel) ? ' sel' : ''));
         cell.type = 'button';
         cell.setAttribute('aria-label', fmtDate(o, { day: 'numeric', month: 'long' }) + ', ' + fmtHijri(o));
         cell.appendChild(el('span', o.d)); cell.appendChild(el('small', h.day)); cell.appendChild(el('i'));
@@ -698,13 +836,27 @@
     box.appendChild(el('b', fmtDate(calSel, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })));
     box.appendChild(el('span', fmtHijri(calSel)));
     eventsFrom(calSel, 1).forEach(function (e) { box.appendChild(el('em', t(e.key))); });
+    customFrom(calSel, 1).forEach(function (c) {
+      var b = el('button', null, 'myev'); b.type = 'button';
+      b.appendChild(el('b', c.ev.title)); if (c.ev.time) b.appendChild(el('span', evWhen(c.ev)));
+      b.addEventListener('click', function () { openEvent(c.ev, calSel); });
+      box.appendChild(b);
+    });
 
-    var list = $('cnext'), seen = {}; list.textContent = '';
+    var list = $('cnext'), seen = {}, rows = []; list.textContent = '';
     eventsFrom(today, 385).forEach(function (e) {
       if (seen[e.key]) return; seen[e.key] = true; // solo la próxima vez de cada uno
-      var row = el('button', null, 'evrow' + (e.eid ? ' eid' : '')); row.type = 'button';
-      var info = el('div'); info.appendChild(el('b', t(e.key)));
-      info.appendChild(el('span', fmtDate(e.o, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })));
+      rows.push({ i: e.i, o: e.o, name: t(e.key), eid: e.eid });
+    });
+    customFrom(today, 385).forEach(function (c) {
+      if (seen[c.ev.id]) return; seen[c.ev.id] = true;
+      rows.push({ i: c.i, o: c.o, name: c.ev.title, own: true, time: c.ev.time ? evWhen(c.ev) : '', ev: c.ev });
+    });
+    rows.sort(function (x, y) { return x.i - y.i; });
+    rows.forEach(function (e) {
+      var row = el('button', null, 'evrow' + (e.eid ? ' eid' : '') + (e.own ? ' own' : '')); row.type = 'button';
+      var info = el('div'); info.appendChild(el('b', e.name));
+      info.appendChild(el('span', fmtDate(e.o, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + (e.time ? ' · ' + e.time : '')));
       info.appendChild(el('span', fmtHijri(e.o)));
       row.appendChild(info);
       row.appendChild(el('em', e.i === 0 ? t('today') : e.i === 1 ? t('tomorrow') : inDaysText(e.i)));
@@ -1024,6 +1176,19 @@
       }
       if (a.r > 0) due(T - a.r / 60, 'r-' + k, t('remind_title', { p: t(k), n: a.r }), 'bell');
       due(T, k, t(k) + ' · ' + fmt(T), a.m);
+    });
+    S.events.forEach(function (ev) {
+      if (!ev.alarm || !ev.time) return;
+      var hm = ev.time.split(':'), eh = (+hm[0]) + (+hm[1]) / 60;
+      for (var df = 0; df <= 2; df++) {
+        var o = addDays(n, df);
+        if (!evOn(ev, o)) continue;
+        var late = (n.h - (df * 24 + eh - (ev.before || 0) / 60)) * 3600, id = 'ev-' + ev.id + '-' + ds(o);
+        if (late >= 0 && late <= 90 && !fired.k[id]) {
+          fired.k[id] = 1; changed = true;
+          fire(ev.title, ev.time + (ev.before ? ' · ' + t('ev_b' + ev.before) : ''), id, null, 'bell');
+        }
+      }
     });
     if (changed) try { localStorage.setItem(FIRED, JSON.stringify(fired)); } catch (e) {}
   }

@@ -55,3 +55,23 @@
   var X = {es: ['Azkar', 'Reiniciar'], fr: ['Azkar', 'Réinitialiser'], en: ['Azkar', 'Reset'], ar: ['الأذكار', 'إعادة'], id: ['Zikir', 'Atur ulang'], ms: ['Zikir', 'Tetap semula'], tr: ['Zikir', 'Sıfırla'], ru: ['Азкары', 'Сбросить'], de: ['Azkar', 'Zurücksetzen'], it: ['Azkar', 'Azzera'], pt: ['Azkar', 'Repor'], nl: ['Azkar', 'Resetten']};
   for (var k in X) { window.I18N[k].tab_azkar = X[k][0]; window.I18N[k].az_reset = X[k][1]; }
 })();
+
+/* Eventos propios del calendario */
+(function () {
+  var K = ["ev_add", "ev_edit", "ev_title", "ev_hijri", "ev_greg", "ev_repeat", "ev_allday", "ev_time", "ev_alarm", "ev_b0", "ev_b10", "ev_b60", "ev_b1440", "ev_save", "ev_cancel", "ev_delete", "ev_presets", "ev_date", "ev_year", "ev_mine"];
+  var X = {
+    es: ["Añadir evento", "Editar evento", "Título", "Hijri", "Gregoriano", "Repetir cada año", "Todo el día", "Hora", "Alarma", "A la hora", "10 min antes", "1 h antes", "1 día antes", "Guardar", "Cancelar", "Eliminar", "Ocasión islámica…", "Fecha", "Año", "Mis eventos"],
+    fr: ["Ajouter un événement", "Modifier l’événement", "Titre", "Hégirien", "Grégorien", "Répéter chaque année", "Toute la journée", "Heure", "Alarme", "À l’heure", "10 min avant", "1 h avant", "1 jour avant", "Enregistrer", "Annuler", "Supprimer", "Occasion islamique…", "Date", "Année", "Mes événements"],
+    en: ["Add event", "Edit event", "Title", "Hijri", "Gregorian", "Repeat every year", "All day", "Time", "Alarm", "At the time", "10 min before", "1 h before", "1 day before", "Save", "Cancel", "Delete", "Islamic occasion…", "Date", "Year", "My events"],
+    ar: ["إضافة حدث", "تعديل الحدث", "العنوان", "هجري", "ميلادي", "تكرار كل سنة", "طوال اليوم", "الوقت", "منبّه", "في الوقت", "قبل 10 دقائق", "قبل ساعة", "قبل يوم", "حفظ", "إلغاء", "حذف", "مناسبة إسلامية…", "التاريخ", "السنة", "أحداثي"],
+    id: ["Tambah acara", "Ubah acara", "Judul", "Hijriah", "Masehi", "Ulangi setiap tahun", "Sepanjang hari", "Waktu", "Alarm", "Tepat waktu", "10 menit sebelumnya", "1 jam sebelumnya", "1 hari sebelumnya", "Simpan", "Batal", "Hapus", "Hari besar Islam…", "Tanggal", "Tahun", "Acara saya"],
+    ms: ["Tambah acara", "Edit acara", "Tajuk", "Hijrah", "Masihi", "Ulang setiap tahun", "Sepanjang hari", "Masa", "Penggera", "Pada masanya", "10 minit sebelum", "1 jam sebelum", "1 hari sebelum", "Simpan", "Batal", "Padam", "Peristiwa Islam…", "Tarikh", "Tahun", "Acara saya"],
+    tr: ["Etkinlik ekle", "Etkinliği düzenle", "Başlık", "Hicri", "Miladi", "Her yıl tekrarla", "Tüm gün", "Saat", "Alarm", "Tam vaktinde", "10 dk önce", "1 saat önce", "1 gün önce", "Kaydet", "İptal", "Sil", "İslami gün…", "Tarih", "Yıl", "Etkinliklerim"],
+    ru: ["Добавить событие", "Изменить событие", "Название", "Хиджра", "Григорианский", "Повторять каждый год", "Весь день", "Время", "Будильник", "Вовремя", "За 10 мин", "За 1 час", "За 1 день", "Сохранить", "Отмена", "Удалить", "Исламская дата…", "Дата", "Год", "Мои события"],
+    de: ["Termin hinzufügen", "Termin bearbeiten", "Titel", "Hidschri", "Gregorianisch", "Jedes Jahr wiederholen", "Ganztägig", "Uhrzeit", "Wecker", "Zur Uhrzeit", "10 Min. vorher", "1 Std. vorher", "1 Tag vorher", "Speichern", "Abbrechen", "Löschen", "Islamischer Anlass…", "Datum", "Jahr", "Meine Termine"],
+    it: ["Aggiungi evento", "Modifica evento", "Titolo", "Egirico", "Gregoriano", "Ripeti ogni anno", "Tutto il giorno", "Ora", "Sveglia", "All’ora", "10 min prima", "1 ora prima", "1 giorno prima", "Salva", "Annulla", "Elimina", "Ricorrenza islamica…", "Data", "Anno", "I miei eventi"],
+    pt: ["Adicionar evento", "Editar evento", "Título", "Hegírico", "Gregoriano", "Repetir todos os anos", "Dia todo", "Hora", "Alarme", "À hora", "10 min antes", "1 h antes", "1 dia antes", "Guardar", "Cancelar", "Eliminar", "Ocasião islâmica…", "Data", "Ano", "Os meus eventos"],
+    nl: ["Gebeurtenis toevoegen", "Gebeurtenis bewerken", "Titel", "Hijri", "Gregoriaans", "Elk jaar herhalen", "Hele dag", "Tijd", "Alarm", "Op het tijdstip", "10 min eerder", "1 uur eerder", "1 dag eerder", "Opslaan", "Annuleren", "Verwijderen", "Islamitische gelegenheid…", "Datum", "Jaar", "Mijn gebeurtenissen"],
+  };
+  for (var l in X) K.forEach(function (k, i) { window.I18N[l][k] = X[l][i]; });
+})();
