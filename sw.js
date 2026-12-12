@@ -1,5 +1,5 @@
-const CACHE = 'athan-v45';
-const FILES = ['./', 'index.html', 'prayer-times.js?v=45', 'style.css?v=45', 'i18n.js?v=45', 'i18n-more.js?v=45', 'adhkar.js?v=45', 'calendar.js?v=45', 'mosque.js?v=45', 'habous.js?v=45', 'azkar-ui.js?v=45', 'azkar.json?v=45', 'fonts/AmiriQuran-Regular.woff', 'app.js?v=45', 'manifest.webmanifest', 'icon.svg?v=2', 'icon-192.png?v=2', 'icon-512.png?v=2'];
+const CACHE = 'athan-v46';
+const FILES = ['./', 'index.html', 'prayer-times.js?v=46', 'style.css?v=46', 'i18n.js?v=46', 'i18n-more.js?v=46', 'adhkar.js?v=46', 'calendar.js?v=46', 'mosque.js?v=46', 'habous.js?v=46', 'azkar-ui.js?v=46', 'azkar.json?v=46', 'fonts/AmiriQuran-Regular.woff', 'app.js?v=46', 'manifest.webmanifest', 'icon.svg?v=2', 'icon-192.png?v=2', 'icon-512.png?v=2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
