@@ -75,3 +75,22 @@
   };
   for (var l in X) K.forEach(function (k, i) { window.I18N[l][k] = X[l][i]; });
 })();
+
+(function () {
+  var K = ["ev_personal", "ev_islamic", "ev_other"];
+  var X = {
+    es: ["Personal", "Islámica", "Otra (personalizar)…"],
+    fr: ["Personnel", "Islamique", "Autre (personnaliser)…"],
+    en: ["Personal", "Islamic", "Other (customize)…"],
+    ar: ["شخصي", "إسلامي", "أخرى (تخصيص)…"],
+    id: ["Pribadi", "Islami", "Lainnya (sesuaikan)…"],
+    ms: ["Peribadi", "Islam", "Lain-lain (ubah suai)…"],
+    tr: ["Kişisel", "İslami", "Diğer (özelleştir)…"],
+    ru: ["Личное", "Исламское", "Другое (настроить)…"],
+    de: ["Persönlich", "Islamisch", "Andere (anpassen)…"],
+    it: ["Personale", "Islamico", "Altro (personalizza)…"],
+    pt: ["Pessoal", "Islâmico", "Outra (personalizar)…"],
+    nl: ["Persoonlijk", "Islamitisch", "Andere (aanpassen)…"],
+  };
+  for (var l in X) K.forEach(function (k, i) { window.I18N[l][k] = X[l][i]; });
+})();

@@ -671,6 +671,7 @@
     { m: 9, d: 21, ar: 'ليلة 21 رمضان', lat: 'Laylat 21 Ramadan' }, { m: 9, d: 23, ar: 'ليلة 23 رمضان', lat: 'Laylat 23 Ramadan' }, { m: 9, d: 25, ar: 'ليلة 25 رمضان', lat: 'Laylat 25 Ramadan' },
     { m: 9, d: 29, ar: 'ليلة 29 رمضان', lat: 'Laylat 29 Ramadan' }, { m: 12, d: 18, ar: 'عيد الغدير', lat: 'Ghadir' }
   ].filter(function (p) { return p.m !== 12; });
+  function presetIndex(title) { for (var i = 0; i < PRESETS.length; i++) if (presetName(PRESETS[i]) === title) return i; return -1; }
   function presetName(p) { return loc() === 'ar' ? p.ar : p.lat + ' · ' + p.ar; }
   function evOn(ev, o, h) {
     if (ev.cal === 'g') return ev.m === o.m && ev.d === o.d && (ev.yearly || ev.y === o.y);
@@ -705,25 +706,48 @@
   function openEvent(ev, o) {
     var today = placeNow(), base = o || today;
     var h0 = hijriOf(base);
-    evSt = ev ? JSON.parse(JSON.stringify(ev)) : { id: 'e' + Date.now(), title: '', cal: 'g', y: base.y, m: base.m, d: base.d, yearly: false, time: '', alarm: false, before: 0, isNew: true };
+    evSt = ev ? JSON.parse(JSON.stringify(ev)) : { id: 'e' + Date.now(), kind: 'p', title: '', cal: 'g', y: base.y, m: base.m, d: base.d, yearly: false, time: '', alarm: false, before: 0, isNew: true };
     var box = $('evbox'); box.textContent = '';
     function row(label, node) { var r = el('label', null, 'evf'); r.appendChild(el('span', label)); r.appendChild(node); box.appendChild(r); return r; }
     function inp(type, val) { var i = document.createElement('input'); i.type = type; if (val != null) i.value = val; return i; }
     box.appendChild(el('b', t(ev ? 'ev_edit' : 'ev_add'), 'evh'));
-    if (!ev) {
-      var ps = document.createElement('select'); ps.appendChild(new Option(t('ev_presets'), ''));
-      PRESETS.forEach(function (p, i) { ps.appendChild(new Option(presetName(p), i)); });
-      ps.addEventListener('change', function () {
-        if (ps.value === '') return; var p = PRESETS[+ps.value];
-        evSt.cal = 'h'; evSt.m = p.m; evSt.d = p.d; evSt.y = hijriOf(today).year; evSt.yearly = true; evSt.title = presetName(p); draw();
-      });
-      box.appendChild(ps);
-    }
     var body = el('div'); box.appendChild(body);
     function draw() {
       body.textContent = '';
       function r2(label, node) { var r = el('label', null, 'evf'); r.appendChild(el('span', label)); r.appendChild(node); body.appendChild(r); return r; }
-      var ti = inp('text', evSt.title); ti.maxLength = 80; ti.addEventListener('input', function () { evSt.title = ti.value; }); r2(t('ev_title'), ti);
+      var kseg = el('div', null, 'seg');
+      [['p', 'ev_personal'], ['i', 'ev_islamic']].forEach(function (c) {
+        var b = el('button', t(c[1]), (evSt.kind || 'p') === c[0] ? 'on' : ''); b.type = 'button';
+        b.addEventListener('click', function () {
+          if ((evSt.kind || 'p') === c[0]) return;
+          evSt.kind = c[0];
+          if (c[0] === 'i') {
+            if (evSt.cal !== 'h') { var cur = { y: evSt.y, m: evSt.m, d: evSt.d }, hh = hijriOf(cur); evSt.cal = 'h'; evSt.y = hh.year; evSt.m = hh.month; evSt.d = hh.day; }
+            evSt.yearly = true; evSt.title = '';
+          } else if (presetIndex(evSt.title) >= 0) evSt.title = '';
+          draw();
+        });
+        kseg.appendChild(b);
+      });
+      body.appendChild(kseg);
+      var pIdx = presetIndex(evSt.title);
+      if ((evSt.kind || 'p') === 'i') {
+        var ps = document.createElement('select');
+        ps.appendChild(new Option(t('ev_presets'), ''));
+        PRESETS.forEach(function (p, i) { ps.appendChild(new Option(presetName(p), i)); });
+        ps.appendChild(new Option(t('ev_other'), 'o'));
+        ps.value = pIdx >= 0 ? String(pIdx) : (evSt.other || evSt.title ? 'o' : '');
+        ps.addEventListener('change', function () {
+          if (ps.value === '') { evSt.title = ''; evSt.other = false; }
+          else if (ps.value === 'o') { evSt.other = true; if (presetIndex(evSt.title) >= 0) evSt.title = ''; }
+          else { var p = PRESETS[+ps.value]; evSt.other = false; evSt.cal = 'h'; evSt.m = p.m; evSt.d = p.d; evSt.y = hijriOf(today).year; evSt.yearly = true; evSt.title = presetName(p); }
+          draw();
+        });
+        r2(t('ev_islamic'), ps);
+      }
+      if ((evSt.kind || 'p') === 'p' || ps.value === 'o') {
+        var ti = inp('text', evSt.title); ti.maxLength = 80; ti.addEventListener('input', function () { evSt.title = ti.value; }); r2(t('ev_title'), ti);
+      }
       var seg = el('div', null, 'seg');
       [['h', 'ev_hijri'], ['g', 'ev_greg']].forEach(function (c) {
         var b = el('button', t(c[1]), evSt.cal === c[0] ? 'on' : ''); b.type = 'button';
@@ -778,9 +802,9 @@
     var acts = el('div', null, 'row2 evact');
     var sv = el('button', t('ev_save'), 'primary'); sv.type = 'button';
     sv.addEventListener('click', function () {
-      evSt.title = (evSt.title || '').trim(); if (!evSt.title) { var f = box.querySelector('input[type=text]'); if (f) f.focus(); return; }
+      evSt.title = (evSt.title || '').trim(); if (!evSt.title) { var f = box.querySelector('input[type=text]') || box.querySelector('select'); if (f) f.focus(); return; }
       if (evSt.cal === 'g' && !(evSt.m >= 1 && evSt.d >= 1)) return;
-      var rec = { id: evSt.id, title: evSt.title, cal: evSt.cal, y: evSt.y, m: evSt.m, d: evSt.d, yearly: !!evSt.yearly, time: evSt.time || '', alarm: !!(evSt.alarm && evSt.time), before: evSt.before || 0 };
+      var rec = { id: evSt.id, kind: evSt.kind || 'p', title: evSt.title, cal: evSt.cal, y: evSt.y, m: evSt.m, d: evSt.d, yearly: !!evSt.yearly, time: evSt.time || '', alarm: !!(evSt.alarm && evSt.time), before: evSt.before || 0 };
       var idx = S.events.findIndex(function (x) { return x.id === rec.id; });
       if (idx >= 0) S.events[idx] = rec; else S.events.push(rec);
       save(); $('evdlg').classList.add('hidden');
